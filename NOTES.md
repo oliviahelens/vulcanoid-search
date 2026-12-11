@@ -63,3 +63,80 @@ Caveat (affects step 2): Level-2 br11 already has an 11-day running background r
 only be injected before *our own* background and star subtraction. A slow-moving object could be partly absorbed by an
 11-day lowest-25% background; vulcanoids cross the HI-1 field in days, so this should be small, but I will check it
 with the fakes (and Level-1 data would be the fallback).
+
+## 2026-12-11 — Pilot week (2008-12-10 to 2008-12-16, 247 frames, ~1 GB)
+
+### Known asteroids recovered with Horizons positions seen from STEREO-A (@-234)
+Screened 13,238 asteroids with H < 12.5 (SBDB orbits, 2-body) for passage through the frames; ~30 predicted brighter
+than V = 14.5. Measured the 11 brightest that stay in the field: star-subtracted frames stacked along each object's
+Horizons @-234 track (astrometric ICRF RA/Dec → header WCS key A).
+
+| object | frames | V (Horizons) | phase | stack SNR | offset dx, dy (px) |
+|---|---|---|---|---|---|
+| 19 Fortuna | 247 | 12.22 | 3.4 | 29.0 | −0.18, +0.14 |
+| 416 Vaticana | 247 | 12.58 | 4.6 | 39.6 | −0.37, +0.47 |
+| 67 Asia | 247 | 12.65 | 6.2 | 5.6 | −0.01, −0.10 |
+| 346 Hermentaria | 70 | 12.64 | 8.8 | 16.2 | +0.28, −0.20 |
+| 51 Nemausa | 247 | 12.97 | 8.0 | 4.4 | −0.04, −0.17 |
+| 17 Thetis | 59 | 12.93 | 9.4 | 5.1 | +0.07, +0.08 |
+| 28 Bellona | 247 | 13.07 | 2.2 | 9.7 | −0.05, +0.06 |
+| 234 Barbara | 247 | 13.10 | 6.7 | 2.5 | +0.00, +0.02 |
+| 124 Alkeste | 247 | 13.11 | 3.7 | 6.8 | −0.05, −0.12 |
+| 47 Aglaja | 247 | 13.30 | 7.2 | 2.1 | +0.15, +0.49 |
+| 626 Notburga | 24 | 13.79 | 10.8 | 1.5 | failed (near edge, star residuals) |
+
+- 10 of 11 are visible as point sources at the predicted position (stack image: `data/pilot/png/known_stacks_*.png`).
+  Astrometry: all offsets ≤ 0.5 px (0.01°). Horizons @-234 + the Level-2 WCS (key A) are good enough for 1-px tracks.
+- The low SNRs (Barbara, Aglaja) are not misses: the stacks show the asteroid clearly, but the control apertures used
+  for noise land on horizontal streaks left by imperfect star subtraction. **Star residuals, not photon noise, set the
+  noise floor.** This is where the effort must go (step 4).
+
+### Photometric zero point (V of a source giving 1 DN/s)
+- From the 8 well-measured asteroids (r = 2.5 px aperture, after our processing): 11.21–11.70, median 11.49, scatter 0.15.
+- From the 2022 calibration (`_2t` files are in S10 units; `2t/24` ≈ 780 at field centre, pixel 3.99e-4 deg²):
+  a V = 10 solar-type star gives 3.21 DN/s → ZP = 11.27 (total flux).
+- Adopted **ZP = 11.27** for injecting fakes (total flux). It is the more conservative choice: fakes get ~15% fewer
+  counts than the asteroid-based value would give. Difference is consistent with aperture/self-subtraction losses.
+- Albedo convention: p = 0.05 taken as the geometric albedo in the HI-1 band with neutral (solar) colours, as in
+  Steffl et al. (p_R = 0.05). Mercury phase curve from Mallama et al. 2002.
+
+### Instrument facts measured
+- Star FWHM 1.4–1.5 px (≈ 100″) everywhere in the field; undersampled. Trial tracks must be right to ~0.5 px.
+- High-pass noise per pixel 0.013 DN/s (outer edge) to 0.04 DN/s (sunward edge, streamer).
+- Vulcanoid zone (elongation 4.2°–12.6° from STEREO-A at 0.96 AU) is only the sunward half of the field: x ≳ 580,
+  |ecliptic latitude| ≲ 4°. Stacking region used: y 280–760, x 480–1024.
+- Vulcanoid motions over 1 day: dx −93…+115 px, dy ±35 px, curvature up to 17 px at mid-window.
+
+### Things that failed / workarounds
+- CDS (VizieR, cdsarc) returns "page unavailable" and redirects to a mirror (vizier.idia.ac.za) that the network does not
+  allow → no Tycho-2/Gaia catalogue. Worked around with known asteroids + S10 calibration. Catalogue still wanted
+  later for star masking checks.
+- Horizons truncates TLIST queries silently (got 80 of 103 epochs) → queries now chunked by 40.
+- Horizons column names are `R.A.___(ICRF)` / `DEC____(ICRF)` with EXTRA_PREC → parser now matches by prefix.
+- 15×15 median filter took 2.3 s/frame → replaced by 16×16 block median + interpolation; preprocessing now 0.85 s/frame.
+
+### Design: two-level shift-and-stack
+- Level 1: sub-stacks of 6 frames (4 h) along 570 linear velocities (0.2 px/frame grid), bilinear shifts.
+- Level 2: tracks = per-sub-window (integer offset, velocity cell), from a Monte Carlo library of vulcanoid orbits
+  (a 0.07–0.21 AU, e ≤ 0.15, i ≤ 15°), grouped in 32×32-px tiles.
+- Library size (distinct quantised tracks; region above):
+  | window | samples | in region | distinct tracks | new orbits already covered |
+  |---|---|---|---|---|
+  | 0.5 d (18 frames, 3 sub-windows) | 1e7 | 2.44e6 | 0.99e6 | ~75% |
+  | 1.0 d (36 frames, 6 sub-windows) | 1e7 | 2.43e6 | 2.28e6 | ~6% (far from complete) |
+- 1-day windows need ≫ 1e7 tracks each (curvature near the Sun); 0.5-day windows saturate near a few 1e6.
+  **Choice: 0.5-day windows** (SNR per window √2 lower than 1 day; recovered by linking windows into orbits).
+- Timing (synthetic data, 3 free cores): level 1 ≈ 0.75 s per sub-window; level 2 ≈ 1.1e9 adds/s → ~8 s for 3e6 tracks.
+
+### Runtime estimate
+Base season 2008-12-10 → 2009-02-28 (~2,900 frames):
+| step | estimate |
+|---|---|
+| download (~10 GB, sequential, 1 s pauses; observed ~12 files/min) | ~4 h (overlaps with the rest) |
+| preprocessing, real + with-fakes | ~0.5 h |
+| motion libraries (one per ~5 days, 3e7 samples each) | ~1.5–4 h |
+| stacking: 320 half-day windows × ~11 s × (real, fakes, 3 time-shuffles) | ~5 h |
+| linking, orbit fits, vetting, figures | ~2–3 h |
+| **total** | **~12–16 h** |
+Each additional 80-day season: ~12 h more (+ ~10 GB download). Raw frames can be deleted after preprocessing, so disk
+is not the limit. Uncertainty ±50% (timings on synthetic data).
