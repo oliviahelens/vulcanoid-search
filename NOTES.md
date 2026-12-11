@@ -95,8 +95,14 @@ Horizons @-234 track (astrometric ICRF RA/Dec → header WCS key A).
 - From the 8 well-measured asteroids (r = 2.5 px aperture, after our processing): 11.21–11.70, median 11.49, scatter 0.15.
 - From the 2022 calibration (`_2t` files are in S10 units; `2t/24` ≈ 780 at field centre, pixel 3.99e-4 deg²):
   a V = 10 solar-type star gives 3.21 DN/s → ZP = 11.27 (total flux).
-- Adopted **ZP = 11.27** for injecting fakes (total flux). It is the more conservative choice: fakes get ~15% fewer
-  counts than the asteroid-based value would give. Difference is consistent with aperture/self-subtraction losses.
+- Adopted **ZP = 11.27** for injecting fakes (total flux). It is the more conservative choice: fakes get ~20% fewer
+  counts than the asteroid-based value would give.
+- *Correction (self-review):* I first wrote that the 0.2 mag difference is "consistent with aperture/self-subtraction
+  losses". That is backwards: losses would make the asteroid-based ZP *smaller*, but it is *larger* (asteroids look
+  ~0.2 mag brighter than the S10 calibration predicts, even within a 2.5 px aperture). Likely causes: asteroid colours
+  are redder than solar and the HI-1 band (630–730 nm) is red; H/G errors. Either way 11.27 stays the cautious choice.
+  Fakes are pure Gaussians (no PSF wings), which would make them easier to detect than real objects of the same total
+  flux; the ~0.2 mag margin above roughly offsets this. To be re-checked with fakes vs. real asteroids in the same frames.
 - Albedo convention: p = 0.05 taken as the geometric albedo in the HI-1 band with neutral (solar) colours, as in
   Steffl et al. (p_R = 0.05). Mercury phase curve from Mallama et al. 2002.
 
@@ -140,3 +146,28 @@ Base season 2008-12-10 → 2009-02-28 (~2,900 frames):
 | **total** | **~12–16 h** |
 Each additional 80-day season: ~12 h more (+ ~10 GB download). Raw frames can be deleted after preprocessing, so disk
 is not the limit. Uncertainty ±50% (timings on synthetic data).
+
+## 2026-12-12 — Self-review of work so far (user asked to check for mistakes)
+
+Found and fixed:
+1. Horizons *vector* tables are labelled in TDB, but I interpolated them with UTC frame times (TDB − UTC = 65–66 s).
+   Effect ≈ 2,000 km of STEREO-A motion ≈ 0.04 px — negligible, but fixed in `run_chunk.observer()`. (Observer-table
+   queries for known asteroids already used TIME_TYPE=UT, so the pilot astrometry is unaffected.)
+2. Zero-point reasoning in the pilot entry was backwards (see correction above). The adopted value is unchanged.
+
+Found, not a bug but a limitation to handle:
+3. **Time-shuffled stacks cannot see false alarms from star residuals.** Residuals of stars move coherently at the
+   sidereal rate in real time order, so a track with star-like motion can pile them up; shuffling the frames destroys
+   that coherence. Warm pixels (fixed in the frame) are coherent in both orders, so shuffles do count those.
+   Plan: a sidereal-motion veto (reject tracks within ~0.3 px/frame of the local star drift in every sub-window),
+   applied identically to real candidates and fakes so the efficiency includes it; plus a check of the real-order
+   peak counts at the sidereal velocity against the shuffled counts.
+4. Fast vulcanoids (inner orbits) can exceed the velocity grid (u −3.4…+4.0, v ±1.4 px/frame) and are then not in the
+   track library at all. The fake tables record `in_grid` so the efficiency loss is measured, not hidden.
+5. Pipeline development time was not in the 5–7 h estimate for the 3-session run; it adds ~1–2 h before the workers
+   start processing.
+
+Checked and OK: ecliptic→equatorial rotation, orbit orientation (P, Q vectors), light-time iteration, phase-angle
+definition, H(D, p) formula, Mallama 2002 Mercury phase polynomial, library/stacker offset and tile conventions,
+sub-stack shift direction, velocity-cell rounding (≤ 0.25 px over a sub-window), fake trailing over 30 sub-exposures,
+hidden flag split (600 / 600).

@@ -35,7 +35,8 @@ def vectors(command, start, stop, step="1h", center="500@10", tlist=None):
     if tlist is not None and len(tlist) > 40:   # Horizons truncates long TLISTs: chunk
         parts = [vectors(command, None, None, center=center, tlist=tlist[i:i + 40]) for i in range(0, len(tlist), 40)]
         return tuple(np.concatenate(x) for x in zip(*parts))
-    """Heliocentric (default) ICRF equatorial state vectors, AU and AU/day. Returns jd, xyz (N,3), vxyz (N,3)."""
+    """Heliocentric (default) ICRF equatorial state vectors, AU and AU/day. Returns jd, xyz (N,3), vxyz (N,3).
+    NOTE: TLIST epochs and the returned jd are TDB (TDB - UTC = 65-66 s in 2008-09); convert if mixing with UTC."""
     p = {"COMMAND": f"'{command}'", "EPHEM_TYPE": "VECTORS", "CENTER": f"'{center}'",
          "REF_PLANE": "FRAME", "REF_SYSTEM": "ICRF", "VEC_TABLE": "2", "OUT_UNITS": "AU-D", "VEC_CORR": "NONE"}
     if tlist is not None:

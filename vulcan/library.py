@@ -5,7 +5,7 @@ the sub-window reference time relative to its position at sub-window 0, and the 
 Entries are grouped by the tile that holds the track's sub-window-0 position.
 """
 import numpy as np
-from . import orbits, stack, ephem
+from . import orbits, stack, ephem, fastorb
 
 STEP = stack.FRAME_DT
 
@@ -19,17 +19,16 @@ def window_geometry(jd_frames, S):
 
 
 def track_samples(el, epoch, tref, hdr_ref, obs_fn):
-    """Pixel positions and velocities at each reference time. obs_fn(jd array) -> STEREO-A xyz (n,3).
-    hdr_ref: list of headers whose WCS to use at each reference time."""
+    """Pixel positions and velocities (px / frame) at each reference time. obs_fn(jd array) -> STEREO-A xyz (n,3).
+    hdr_ref: headers whose WCS to use at each reference time."""
     t3 = np.concatenate([tref - STEP / 2, tref, tref + STEP / 2])
-    obs = obs_fn(t3)
-    rel, _ = orbits.apparent(el, epoch, t3, obs)
+    n_ = len(el["a"])
+    rel, _ = fastorb.apparent(el["a"], el["e"], el["i"], el["om"], el["w"], el["ma"], np.full(n_, epoch), t3, obs_fn(t3))
     n = len(tref)
-    hdr3 = list(hdr_ref) * 3
-    px, py = orbits.to_pixels(rel, hdr3)
+    px, py = orbits.to_pixels(rel, list(hdr_ref) * 3)
     x0, x1, x2 = px[:, :n], px[:, n:2 * n], px[:, 2 * n:]
     y0, y1, y2 = py[:, :n], py[:, n:2 * n], py[:, 2 * n:]
-    return x1, y1, x2 - x0, y2 - y0     # position at tref, velocity (px / frame)
+    return x1, y1, x2 - x0, y2 - y0
 
 
 def build(tref, hdr_ref, obs_fn, region, tile, n_samples, rng, batch=200000, epoch=None, report=None):
