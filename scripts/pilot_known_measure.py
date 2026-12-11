@@ -66,6 +66,8 @@ for ax, nm in zip(axs.flat, names):
     for _ in range(24):
         ox, oy = rng.uniform(-60, 60, 2)
         ok = [i for i, k in enumerate(inside) if HW + 2 < px[k] + ox < 1001 - HW and HW + 2 < py[k] + oy < 1001 - HW]
+        if len(ok) < 5:
+            continue
         c = np.nanmean([cut(diff[inside[i]], px[inside[i]] + ox, py[inside[i]] + oy) for i in ok], axis=0)
         ctrl.append(np.nansum(c[ap] - np.nanmedian(c[ann])))
     sflux = np.nansum(st[ap] - np.nanmedian(st[ann]))

@@ -67,7 +67,9 @@ def observer_radec(command, jd_list, observer="@-234"):
                 return float(d.get(k, "nan"))
             except ValueError:
                 return np.nan
-        out.append((g("R.A._(ICRF)"), g("DEC__(ICRF)"), g("r"), g("delta"), g("S-T-O"),
+        kra = next(k for k in d if k.startswith("R.A."))
+        kde = next(k for k in d if k.startswith("DEC"))
+        out.append((g(kra), g(kde), g("r"), g("delta"), g("S-T-O"),
                     g("APmag") if "APmag" in d else g("T-mag")))
     return np.array(out), hdr
 
