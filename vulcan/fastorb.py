@@ -36,3 +36,9 @@ def apparent(a, e, inc, om, w, ma0, epoch, t, obs):
             rel[k, j, 0] = dx; rel[k, j, 1] = dy; rel[k, j, 2] = dz
             hel[k, j, 0] = X; hel[k, j, 1] = Y; hel[k, j, 2] = Z
     return rel, hel
+
+
+# Same code compiled without threads: for one or a few orbits (orbit fits call this thousands of times) the thread
+# start-up of the parallel version costs 10-20x the work. Results are bit-identical (checked). Not cached: a cache
+# entry would share the name and line of `apparent`.
+apparent_serial = nb.njit(parallel=False, fastmath=False)(apparent.py_func)

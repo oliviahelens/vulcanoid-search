@@ -24,6 +24,8 @@ FIT_MAX = TRIM = link.TRIM_PX
 COARSE_PX = 150.0     # anchor admissible-state cloud must come this close to every peak of the other chain
 PASS_GAP = 3.0        # days: chains whose times are this far apart are in different passes
 N_CONFIRM = 3         # passes, other than the anchor's, needed to confirm a candidate
+LOO_PX = 2.0         # leave-one-pass-out: max median offset (px) of a pass predicted by the orbit fitted without it
+                     # (visible fakes1, chunks A–C: 193 passes, median 0.62, max 1.15 px; see NOTES)
 
 OUT = REPO / "results" / "analysis"; OUT.mkdir(parents=True, exist_ok=True)
 
@@ -160,7 +162,52 @@ def _final(args):
     rs = {run_of(runs, b[2], pk.sc[b[1][0]]) for b in kept} - {rA, -1}
     n_pass = link.count_disjoint([runs[k][1:] for k in rs], exclude=runs[rA][1:] if rA >= 0 else None)
     fit = {k: f[k] for k in ("state", "epoch", "rms", "maxres", "elements", "chi2", "dof")}
-    return dict(n_pass=n_pass, kept=[b[0] for b in kept], fit=fit, runs=runs)
+    groups = {}
+    for b in kept:
+        groups.setdefault(run_of(runs, b[2], pk.sc[b[1][0]]), []).append(b[0])
+    return dict(n_pass=n_pass, kept=[b[0] for b in kept], fit=fit, runs=runs, groups=groups, rA=rA,
+                kept_rows=np.r_[f["rows"], f["extra_rows"]].astype(int))
+
+
+def _loo(args):
+    """Leave one pass out: for every counted pass k, fit the anchor plus the chains of all other passes (not k) and
+    predict pass k's peaks (only those the joint fit kept). Returns {k: (median, max) per-peak offset in px, or inf}."""
+    rowsA, groups, kept_rows, x0 = args          # groups: {run index: [rows of each chain]}
+    pk, ctx = _CTX
+    keep = set(np.asarray(kept_rows).tolist())
+    out = {}
+    for k, chs in groups.items():
+        rest = [np.asarray(c, int) for kk, cs in groups.items() if kk != k for c in cs]
+        f = link.fit_orbit(pk, rowsA, ctx, extra_rows=np.concatenate(rest) if rest else (), trim=True, x0=x0)
+        rows = np.array([r for c in chs for r in c if r in keep], int)
+        if f is None or not len(rows):
+            out[k] = (np.inf, np.inf); continue
+        t, x, y = pk.obs(rows)
+        px, py = link.predict(f["state"][None], f["epoch"], t, ctx, pk.obs_sc(rows))
+        d = np.hypot(px[0] - x, py[0] - y).reshape(-1, 3).max(axis=1)
+        out[k] = (float(np.median(d)), float(d.max()))
+    return out
+
+
+def loo_confirm(res, trk, pool):
+    """Apply the leave-one-pass-out test to every record with >= N_CONFIRM geometric passes; confirmed then needs
+    >= N_CONFIRM mutually disjoint passes (other than the anchor's) whose median offset is <= LOO_PX."""
+    byid = {t["id"]: t for t in trk}
+    todo = [r for r in res if r.get("final") and r["final"]["n_pass"] >= N_CONFIRM]
+    args = []
+    for r in todo:
+        fin = r["final"]
+        groups = {k: [byid[i]["rows"] for i in ids] for k, ids in fin["groups"].items() if k not in (fin["rA"], -1)}
+        args.append((byid[r["A"]]["rows"], groups, fin["kept_rows"], fin["fit"]["state"]))
+    for r, o in zip(todo, pool.imap(_loo, args)):
+        fin = r["final"]; runs = fin["runs"]
+        r["loo"] = o
+        if LOO_PX is None:          # calibration run: record the offsets only
+            continue
+        ok = [k for k, (med, mx) in o.items() if med <= LOO_PX]
+        r["n_pass_loo"] = link.count_disjoint([runs[k][1:] for k in ok], exclude=runs[fin["rA"]][1:] if fin["rA"] >= 0 else None)
+        r["confirmed"] = r["n_pass_loo"] >= N_CONFIRM
+    return res
 
 
 def stage1_ok(t, nind):
@@ -254,6 +301,7 @@ def stage2(mode, chunks):
         res.append(r)
         if r["confirmed"]:
             confirmed_fakes.add(A["fake"])
+    loo_confirm(res, trk, pool)
     pool.close()
     print(f"{mode}: anchors {len(anchors)}, tested pairs {sum(len(r['links']) for r in res)}, "
           f"accepted {sum(l['ok'] for r in res for l in r['links'])}, confirmed {sum(r['confirmed'] for r in res)}"

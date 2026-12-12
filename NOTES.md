@@ -324,3 +324,50 @@ Season analysis with two spacecraft (vulcan.link, scripts/analyse.py):
   true pass counts use the same rule.
 - Regression check: chunk A shuffle2 stage 1/2 and the simulated multi-pass tests give identical results before and
   after the change.
+
+## 2026-12-12 — Chunks B and C in; per-chunk sanity checks (visible fakes and shuffle2 only)
+
+Workers finished chunk B (979 frames) and chunk C (989 frames); results are copied into this branch.
+Noise peaks in the shuffle2 stacks fall steadily through the season (median per window: A 155, C 24; total
+A 15287, B 6153, C 2867). This is expected: in December HI-1A's field contains the Galactic centre, and by
+February it has moved off it.
+
+Chunk C on its own (pipeline unchanged; only visible fakes were inspected):
+
+| | A | C |
+|---|---|---|
+| shuffle2: stage-1 chains / good orbit | 24 / 0 | 4 / 0 |
+| visible fakes in field, stage 1, 4–6 km | 0.40 | 0.52 |
+| same, 6–20 km | 0.67–0.84 | 0.87–1.00 |
+| same, D ≥ 6 km at a 0.07–0.10 | 0.57 | 0.67 |
+| any chain, 2–4 km | 0.02 | 0.07 |
+
+The single-pass floor is about 4–5 km in both chunks: no visible fake below 4 km reaches stage 1.
+Warnings in the worker logs ("All-NaN slice" in align.py; "overflow encountered in cast" at the float16 store)
+are the known, harmless ones (see the float16 overflow check above).
+
+## 2026-12-12 — Leave-one-pass-out test added to stage 2 (before any real-mode stage 2)
+The brief asks for reappearances "at predicted positions on 3+ separate passes that weren't used to fit its orbit".
+Before this change, each other-pass chain was predicted from the anchor pass alone (its admissible-orbit cloud must
+come within 150 px), and then fitted together with the anchor. That is a loose prediction, and the chain is part of
+the fit that accepts it. Added: for every counted pass, refit the anchor plus the chains of all *other* passes, predict
+this pass's peaks (the ones the joint fit kept), and require a median offset ≤ **LOO_PX = 2.0 px**. Confirmed now
+means ≥ 3 mutually disjoint passes (other than the anchor's) that each pass this test.
+- Calibration (visible fakes1, chunks A–C, HI-1A only): 47 confirmed fakes, 193 passes; median offset 0.62 px,
+  99th percentile 1.08, max 1.15 px (per-peak max offsets: median 0.99, max 3.06 px). 2.0 px keeps all of them.
+  Hidden fakes were not looked at.
+- In fakes mode a fake whose first confirmed anchor fails this test is not retried with its other anchors
+  (conservative: it can only lower the measured efficiency).
+- Shuffle2 over chunks A–C (80 days): 47 stage-1 chains, 0 with a good orbit, 0 anchors, 0 confirmed.
+
+First multi-pass efficiency, chunks A–C only (HI-1A, 80 days; visible fakes1, before this test, which changes none of them):
+5–6 km 0.50, 6–8 km 0.83, 8–10 km 0.78, 10–20 km ~0.57. Of the D ≥ 6 km fakes at a > 0.16 AU only 0–11% have
+≥ 4 true passes in 80 days (periods 23–35 d), so none is confirmed; at a 0.07–0.10 0.62, 0.10–0.13 0.94. Given ≥ 4
+true passes, 0.78–0.83 of fakes ≥ 6 km are confirmed. The season extension and STEREO-B add passes.
+
+## 2026-12-12 — Analysis speed-up (results unchanged)
+Profiling stage-1 orbit fits: ~75% of the time was thread start-up in the parallel numba propagator
+(`fastorb.apparent`), called thousands of times per fit with one state. Added `fastorb.apparent_serial` (same code,
+no threads; bit-identical output for n = 1…5000) and `link.predict` uses it for ≤ 64 states. Chunk C fakes1 stage 1:
+924 s → 168 s; all 347 fits identical (state to 1e-12, same rms). Projected full-season analysis (9 chunks, 3 fake
+sets) drops from ~15 h to ~4 h.

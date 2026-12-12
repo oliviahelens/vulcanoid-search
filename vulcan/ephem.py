@@ -11,7 +11,7 @@ EPS = np.deg2rad(84381.448 / 3600)  # J2000 obliquity
 C_AU_D = 173.1446326846693        # speed of light, AU/day
 
 
-def _hz(params, retries=4):
+def _hz(params, retries=8):   # ~6.5 min of backoff: survives short proxy/Horizons outages
     p = {"format": "text", "MAKE_EPHEM": "YES", "OBJ_DATA": "NO", "CSV_FORMAT": "YES"}
     p.update(params)
     for k in range(retries):
@@ -25,7 +25,7 @@ def _hz(params, retries=4):
         except Exception:
             if k == retries - 1:
                 raise
-            time.sleep(5 * 2 ** k)
+            time.sleep(min(5 * 2 ** k, 120))
 
 
 def _soe(t):
