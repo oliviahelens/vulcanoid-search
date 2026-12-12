@@ -9,7 +9,7 @@ from . import align, fastorb, fakes, frames, CONF
 REGION = CONF["region"]               # y0, y1, x0, x1 in full-frame pixels (vulcanoid zone + margin); A: 280,760,480,1024
 PSF_SIGMA = 0.62                       # matched-filter Gaussian sigma (star FWHM 1.45 px)
 FAKE_SIGMA = 0.57                      # intrinsic PSF for fakes (star FWHM in y, no drift); trailing added explicitly
-ZP = 11.27                             # V magnitude of a 1 DN/s source (2022 S10 calibration; conservative)
+ZP = CONF["zp"]                        # V magnitude of a 1 DN/s source for fake injection (per camera, see SCCONF)
 BETA = 0.15                            # star-residual noise: sigma_res = BETA * reference star brightness
 SAT_REF = 30.0                         # DN/s: mask around stars brighter than this in the reference (bleed/halo)
 NEIGH = (-12, -9, -6, 6, 9, 12)        # neighbour frames for the star reference

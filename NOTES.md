@@ -427,3 +427,30 @@ Visible fakes1, A–F (n per bin is small: 6–25 above 4 km):
 D ≥ 6 km by a: 0.07–0.10 0.76 confirmed (n 21), 0.10–0.21 1.00 (n 42). Every visible fake now has ≥ 4 true passes
 (80 days gave 0–11% at a > 0.16). Compared with A–C alone (5–6 km 0.50, 6–8 km 0.83), the extension mostly lifts the
 multi-pass step; the floor (nothing below 4 km) is set by single-pass sensitivity and does not move.
+
+## 2026-12-12 — HI-1B photometry: fakes were too bright; HI-1B fake sets re-run
+Question: HI-1B fakes were injected with HI-1A's zero point (ZP 11.27). Is that right for HI-1B?
+Both cameras' Level-2 frames are in DN/s/CCDPIX with no conversion to physical units, so each camera's own
+sensitivity matters.
+- **Method.** The pilot's known-asteroid method (`scripts/zp_check.py`): star-subtract each frame with sidereally
+  aligned neighbours, subtract a 15-px median, stack cutouts along the Horizons track (seen from each spacecraft),
+  r = 2.5 px aperture, ZP = V + 2.5 log10(flux). Same code and same days for both cameras: asteroids with V < 13.5
+  in the field ≥ 20 frames, centroid within 1.5 px. Logs: `results/calib/`.
+- **Results.**
+
+  | days | HI-1A | HI-1B | A − B |
+  |---|---|---|---|
+  | 2008-12-12 → 12-15 | median 11.51 (9 objects, sd 0.21) | 11.26 (7, sd 0.20) | 0.25 |
+  | 2008-12-29 → 01-01 | 11.42 (6; asteroid 47 excluded: it sits on Mercury's track, flux ×20) | 11.17 (6, sd 0.12) | 0.25 (means 0.28) |
+
+  The same asteroid measured on the two date ranges repeats to ±0.15 mag. The PSF width is the same in both cameras
+  (moment sigma of the stacks 1.10–1.13 vs 1.04–1.12 px), so the deficit is sensitivity, not a broader PSF.
+  Apertures of r = 4.5 px are too noisy to use (the 15-px median filter eats the wings).
+- **Consequence.** With ZP 11.27, HI-1A fakes are ~0.23 mag *fainter* than real objects of the same V (the
+  deliberate margin, which offsets the fakes' ideal Gaussian PSF), but HI-1B fakes were about as bright as real
+  objects, i.e. ~0.25 mag brighter than the HI-1A convention. That would flatter the efficiency.
+- **Fix.** Per-camera injection ZP (`SCCONF[...]["zp"]`): A 11.27 (unchanged), B 11.27 − 0.25 = **11.02**. If the
+  offset were not real, the change only makes the HI-1B fakes fainter (more conservative). Re-run for SB1–SB3: fake
+  preprocessing and stacks of fakes1–3 only; the real and shuffled stacks do not involve the ZP and are kept.
+  Cached prepared fake frames are deleted first (the prep step skips existing day files).
+- Neither the hidden fakes nor any real-mode output were looked at for this.
