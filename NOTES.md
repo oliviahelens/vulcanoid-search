@@ -194,3 +194,50 @@ hidden flag split (600 / 600).
   prefilter (the target frame keeps its NaNs, so they are masked in its difference image). Rerun: S/N std 1.31,
   masked fraction 0.017.
 - Pilot-week results in `results/chunk_PILOT/` were made before these two changes (no planet in that week).
+
+## 2026-12-12 — Second stage design and pre-registered criteria (fixed before any real-mode candidate is seen)
+
+Developed on the pilot week (shuffle1 and the *visible* half of fakes1 only). Code: `vulcan/link.py`,
+`scripts/analyse.py`; known objects: `scripts/known_objects.py`, `scripts/sungrazers.py`.
+
+**What failed on the way**
+- Connected components of the link graph merged several fakes (400 fakes per set is crowded): replaced by greedy
+  assignment of links (best-scored first, one successor and one predecessor per peak). Mutual-best links fragmented
+  tracks badly (fakes seen in 7–12 independent windows gave chains of 2–5); greedy assignment recovers nearly
+  complete chains.
+- Single-pass orbit fits from a plain (distance, distance-rate) grid with the line of sight held fixed gave clouds
+  that missed the true orbit by up to hundreds of px 15 days later; a Gauss–Newton step on the four line-of-sight
+  parameters of every grid state (systematic ranging) fixed it. Short arcs still leave a/e poorly fixed (a 0.12 AU
+  fake fit as 0.56 AU without a prior), hence the orbit prior below.
+- 2-body positions of catalogue asteroids (2026 epoch) are 20–80 px off in 2008–09: used only to screen; positions
+  for vetting come from Horizons @-234.
+- Time-shuffled stacks still contain bright, slowly moving *real* objects (main-belt asteroids move 0.2–0.8 px/frame
+  in this Sun-fixed frame and survive shuffling within half a day). In the pilot shuffle all chains with ≥ 3
+  independent windows were known asteroids (Fortuna, Asia, Bellona, …). Known objects are therefore vetoed in every
+  mode before linking.
+
+**Pre-registered pipeline and criteria**
+1. Peaks: stored local maxima, S/N ≥ 5 in a half-day window.
+2. Vetoes (all modes alike, so the fake efficiency includes them):
+   - sidereal: all three sub-window velocities within 0.3 px/frame of the star drift (1.43, 0.03) px/frame;
+   - known objects within a radius at any of the three sub-window positions: asteroids (SBDB H < 12.5, screened
+     2-body, Horizons @-234 positions) 5 + 2.5·max(0, 13.5 − V) px; comets (SBDB q < 1.3 AU, perihelion 2008-05 …
+     2009-09; all 35 SOHO sungrazers with perihelion 2008-12-01 … 2009-03-08, MPEC parabolic orbits) 25 px;
+     planets 60 px (90 px and an 8-px column band if V < 0).
+3. Links between windows ≤ 1.05 d apart, compared at the midpoint with each peak's kinematic fit (positions and
+   velocity cells of its three sub-windows): position within 2.5 / 4 / 6.5 / 8.5 px and velocity within
+   0.4 / 0.5 / 0.75 / 0.8 px/frame for 1 / 2 / 3 / 4 window steps (99th percentiles of visible-fake pairs).
+   Chains by greedy assignment; parallel chains of side peaks merged.
+4. **Stage 1 (single-pass detection):** chain with ≥ 3 mutually non-overlapping half-day windows, and an orbit fit
+   (systematic ranging + least squares, prior 0.04 < a < 0.35 AU, e < 0.5, outlier peaks > 3 px dropped while ≥ 3
+   independent windows remain) with rms < 0.8 px and largest residual ≤ 3 px.
+   Pilot: all 28 visible-fake stage-1 chains pass the fit; 11 of 13 chains not matched to a fake fail it.
+5. **Stage 2 (confirmation = the brief's rule):** the stage-1 orbit (one pass) predicts other passes; a chain with
+   ≥ 2 independent windows in another pass (≥ 3 d away) counts as a reappearance if the anchor's admissible orbits
+   come within 150 px of all its peaks and a joint fit of both passes has rms < 0.8 px and largest residual ≤ 3 px.
+   A candidate is **confirmed** with reappearances in ≥ 3 other passes. (Fakes modes test only chains of the same
+   fake; real and shuffle modes test all pairs with the same criteria.)
+6. Threshold rule, fixed now: stage 1 uses n_ind ≥ 3 unless the three season shuffles give more than 1 stage-1
+   false alarm per season on average; then n_ind is raised to 4 (then 5) until they do not. Decided from the
+   shuffles alone, before the real-mode stage-1 list is produced.
+7. Efficiency vs diameter on the hidden fakes, for stage 1 (≥ 1 pass detected) and stage 2 (confirmed).
