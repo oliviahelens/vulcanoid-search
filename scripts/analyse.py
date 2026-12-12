@@ -10,6 +10,7 @@ MODE = real | shuffleN | fakesN. CHUNKS default "A,B,C". Criteria are module con
 tracklets are looked at; see NOTES.md).
 """
 import sys, time, pickle
+from multiprocessing import Pool
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import numpy as np
@@ -66,6 +67,28 @@ def match_fake(pk, rows, tr):
     return j if frac[j] >= 0.8 else -1
 
 
+NPROC = 3
+_CTX = None
+
+
+def _fit1(rows):
+    pk, pt, obs = _CTX
+    f = link.fit_orbit(pk, rows, pt, obs)
+    if f is not None:
+        f.pop("cov", None)
+    return f
+
+
+def _fit2(args):
+    pk, pt, obs = _CTX
+    rowsA, rowsB = args
+    f = link.fit_orbit(pk, rowsA, pt, obs, extra_rows=rowsB, trim=True)
+    if f is None:
+        return False, None
+    ok = f["rms"] < FIT_RMS and f["maxres"] <= FIT_MAX and link.n_independent(pk.t0[f["extra_rows"]]) >= NIND_CONFIRM
+    return bool(ok), f["rms"]
+
+
 def stage1(mode, chunks):
     t0 = time.time()
     pt, obs, kn = context(chunks)
@@ -79,11 +102,12 @@ def stage1(mode, chunks):
         t["id"] = k
         t["fake"] = match_fake(pk, t["rows"], tr) if tr is not None else -1
         t["fit"] = None
-        if t["n_ind"] >= NIND_STAGE1:
-            f = link.fit_orbit(pk, t["rows"], pt, obs)
-            if f is not None:
-                f.pop("cov", None)
-                t["fit"] = f
+    todo = [t for t in trk if t["n_ind"] >= NIND_STAGE1]
+    global _CTX
+    _CTX = (pk, pt, obs)
+    with Pool(NPROC) as pool:
+        for t, f in zip(todo, pool.imap(_fit1, [t["rows"] for t in todo], chunksize=4)):
+            t["fit"] = f
     s1 = [t for t in trk if t["n_ind"] >= NIND_STAGE1]
     good = [t for t in s1 if t["fit"] is not None and t["fit"]["rms"] < FIT_RMS and t["fit"]["maxres"] <= FIT_MAX]
     print(f"{mode}: peaks {len(pk.df)}, kept {keep.sum()} (sidereal {pk.sidereal.sum()}, known {pk.known.sum()}), "
@@ -107,26 +131,30 @@ def stage2(mode, chunks):
     anchors = [t for t in trk if t["fit"] is not None and t["fit"]["rms"] < FIT_RMS and t["fit"]["maxres"] <= FIT_MAX]
     others = [t for t in trk if t["n_ind"] >= NIND_CONFIRM]
     fakes = mode.startswith("fakes")
-    res = []
+    if fakes:      # strongest anchor of each fake first; a fake needs only one confirmed anchor
+        anchors = sorted([a for a in anchors if a["fake"] >= 0], key=lambda a: (a["fake"], -a["n_ind"]))
+    global _CTX
+    _CTX = (pk, pt, obs)
+    res, confirmed_fakes = [], set()
+    pool = Pool(NPROC)
     for A in anchors:
+        if fakes and A["fake"] in confirmed_fakes:
+            continue
         tA = 0.5 * (A["t_first"] + A["t_last"])
-        links = []
+        cand = []
         for B in others:
             if B["id"] == A["id"]:
                 continue
-            if fakes and (A["fake"] < 0 or B["fake"] != A["fake"]):
+            if fakes and B["fake"] != A["fake"]:
                 continue
             tB = 0.5 * (B["t_first"] + B["t_last"])
             if abs(tB - tA) < PASS_GAP:
                 continue
             dc = link.cloud_distance(A["fit"], pk, B["rows"], pt, obs)
-            if dc > COARSE_PX:
-                continue
-            f = link.fit_orbit(pk, A["rows"], pt, obs, extra_rows=B["rows"], trim=True)
-            ok = f is not None and f["rms"] < FIT_RMS and f["maxres"] <= FIT_MAX and \
-                link.n_independent(pk.t0[f["extra_rows"]]) >= NIND_CONFIRM
-            links.append(dict(B=B["id"], tB=tB, coarse=dc, ok=bool(ok), rms=None if f is None else f["rms"]))
-        # distinct other passes among accepted links
+            if dc <= COARSE_PX:
+                cand.append((B, tB, dc))
+        out = pool.map(_fit2, [(A["rows"], B["rows"]) for B, _, _ in cand]) if cand else []
+        links = [dict(B=B["id"], tB=tB, coarse=dc, ok=ok, rms=rms) for (B, tB, dc), (ok, rms) in zip(cand, out)]
         tl = sorted(l["tB"] for l in links if l["ok"])
         passes = []
         for t in tl:
@@ -134,7 +162,11 @@ def stage2(mode, chunks):
                 passes.append([t])
             else:
                 passes[-1].append(t)
-        res.append(dict(A=A["id"], fake=A["fake"], links=links, n_pass=len(passes), confirmed=len(passes) >= N_CONFIRM))
+        r = dict(A=A["id"], fake=A["fake"], links=links, n_pass=len(passes), confirmed=len(passes) >= N_CONFIRM)
+        res.append(r)
+        if r["confirmed"]:
+            confirmed_fakes.add(A["fake"])
+    pool.close()
     print(f"{mode}: anchors {len(anchors)}, tested pairs {sum(len(r['links']) for r in res)}, "
           f"accepted {sum(l['ok'] for r in res for l in r['links'])}, confirmed {sum(r['confirmed'] for r in res)}"
           f"  [{time.time() - t0:.0f} s]", flush=True)

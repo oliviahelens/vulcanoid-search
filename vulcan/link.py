@@ -407,9 +407,12 @@ def range_grid(pk, rows, pointing, obs, extra=None, nrho=200, nrdot=161, rmax=0.
     R, RD = np.meshgrid(rho, rdot, indexing="ij"); R = R.ravel(); RD = RD.ravel()
     e1 = np.cross([0., 0., 1.], L0); e1 /= np.linalg.norm(e1); e2 = np.cross(L0, e1)
     E = np.stack([e1, e2])
-    t, x, y = pk.obs(rows)
+    sub = rows if len(rows) <= 8 else rows[np.linspace(0, len(rows) - 1, 8).astype(int)]   # ranging: <= 8 peaks
+    t, x, y = pk.obs(sub)
     if extra is not None:
-        t, x, y = np.r_[t, extra[0]], np.r_[x, extra[1]], np.r_[y, extra[2]]
+        k = len(extra[0]) // 3
+        e = np.arange(len(extra[0])) if k <= 4 else (3 * np.linspace(0, k - 1, 4).astype(int)[:, None] + np.arange(3)).ravel()
+        t, x, y = np.r_[t, extra[0][e]], np.r_[x, extra[1][e]], np.r_[y, extra[2][e]]
     D = np.zeros((len(R), 4))
 
     def build(D):
