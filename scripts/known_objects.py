@@ -36,7 +36,12 @@ def pointing():
 
 
 def screen_asteroids(hdrs, jds, obs_fn):
-    d = json.load(open(DATA / "catalogs/sbdb_bright_asteroids.json"))
+    f = DATA / "catalogs/sbdb_bright_asteroids.json"
+    if f.exists():
+        d = json.load(open(f))
+    else:                         # committed copy of the same SBDB query (for worker sessions without data/)
+        import gzip
+        d = json.load(gzip.open(REPO / "catalogs/sbdb_bright_asteroids.json.gz", "rt"))
     cols = {k: i for i, k in enumerate(d["fields"])}
     col = lambda k: np.array([float(r[cols[k]]) if r[cols[k]] not in (None, "") else np.nan for r in d["data"]])
     a, e, inc, om, w, ma, ep, H, G = (col(k) for k in ("a", "e", "i", "om", "w", "ma", "epoch", "H", "G"))
