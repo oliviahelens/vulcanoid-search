@@ -329,8 +329,8 @@ Season analysis with two spacecraft (vulcan.link, scripts/analyse.py):
 
 Workers finished chunk B (979 frames) and chunk C (989 frames); results are copied into this branch.
 Noise peaks in the shuffle2 stacks fall steadily through the season (median per window: A 155, C 24; total
-A 15287, B 6153, C 2867). This is expected: in December HI-1A's field contains the Galactic centre, and by
-February it has moved off it.
+A 15287, B 6153, C 2867). ~~This is expected: in December HI-1A's field contains the Galactic centre, and by
+February it has moved off it.~~ Wrong; corrected in "Noise sources by chunk" below (it is mainly Mercury).
 
 Chunk C on its own (pipeline unchanged; only visible fakes were inspected):
 
@@ -371,3 +371,31 @@ Profiling stage-1 orbit fits: ~75% of the time was thread start-up in the parall
 no threads; bit-identical output for n = 1…5000) and `link.predict` uses it for ≤ 64 states. Chunk C fakes1 stage 1:
 924 s → 168 s; all 347 fits identical (state to 1e-12, same rms). Projected full-season analysis (9 chunks, 3 fake
 sets) drops from ~15 h to ~4 h.
+
+## 2026-12-12 — Chunk E in; noise sources by chunk (correction)
+Worker C finished chunk E (1010 frames, 97 known objects: 71 asteroids, 20 comets). Stored peaks:
+
+| chunk | shuffle2 | shuffle3 | real | real / shuffle |
+|---|---|---|---|---|
+| A | 15286 | 15435 | 29437 | 1.9 |
+| B | 6152 | 5766 | 18077 | 3.0 |
+| C | 2866 | 2765 | 14238 | 5.1 |
+| D | 5930 | 5797 | 18883 | 3.2 |
+| E | 15948 | 15229 | 38421 | 2.5 |
+| F | 10221 | 9369 | 36847 | 3.8 |
+
+(The real excess is mostly known asteroids, comets and planets; real-mode peaks were only counted, not inspected.)
+
+**Correction.** I wrote above that chunk A is noisy because HI-1A's field holds the Galactic centre. It does not:
+the search region (from the stored WCS, region centre) is at b ≈ −34° → −54° in A, −55° → −60° in B–C,
+−25° → +1° in E and +1° → +25° in F. What the shuffle2 noise peaks show:
+- **A:** peaks sit in a band at y ≈ 400–460, strongest next to the occulter. That is Mercury's track (V ≈ −1.4,
+  enters at x ≈ 1003 on 12-24 and leaves past x ≈ 453 on 01-06) despite its 30-px mask. Windows with Mercury within
+  150 px of the region: median 180 peaks (70 windows); other windows: 85 (38 windows). The remaining excess over C (23)
+  is not pinned down; Jupiter (V −1.9) sits just behind the occulter edge at the start of A and Venus (V −4.0)
+  ~6° beyond the far edge.
+- **A–D:** 59–73% of peaks fall in the third of the region nearest the Sun (coronal residuals).
+- **E–F:** peaks spread evenly over the field (each third 29–37%): the region crosses the Galactic plane near the
+  anticentre (l ≈ 180°) at the end of April.
+The shuffles measure all of this directly, so the threshold rule needs no change; it matters for the README's
+"what limited the search".
