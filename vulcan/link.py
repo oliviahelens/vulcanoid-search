@@ -30,8 +30,8 @@ SID = np.array([1.43, 0.03])   # star drift, px / frame (uniform over the region
 SID_TOL = 0.3
 # linking tolerances vs window separation in steps: 99th percentiles of visible-fake pairs (pilot week)
 K_TAB = np.array([1., 2., 3., 4.])
-TP_TAB = np.array([2.5, 4.0, 6.5, 8.5])
-TV_TAB = np.array([0.4, 0.5, 0.75, 0.8])
+TP_TAB = 1.3 * np.array([2.5, 4.0, 6.5, 8.5])      # x1.3: accelerating fakes were split at the 99th pctl
+TV_TAB = 1.3 * np.array([0.4, 0.5, 0.75, 0.8])
 MAX_LINK_DT = 4.2 * STEP
 MU = ephem.K_GAUSS ** 2
 CHUNK_CORES = {"A": ("2008-12-10", "2009-01-05"), "B": ("2009-01-06", "2009-02-01"),
@@ -214,28 +214,42 @@ def veto_radius(kind, V):
     """Pixel radius around a known object inside which peaks are attributed to it."""
     V = np.where(np.isfinite(V), V, 12.0)
     if kind == "planet":
-        return np.where(V < 0, 90.0, 60.0)
+        return np.where(V < 0, 150.0, 60.0)      # Mercury (V -1.4) raises the shuffle peak density to 150 px
     if kind == "comet":
         return np.full(V.shape, 25.0)
     return 5.0 + 2.5 * np.clip(13.5 - V, 0, None)
 
 
+VETO_VLIM = 17.0    # known objects fainter than this (when V is known) cannot make a peak: not used for vetoes
+VETO_DV = 0.6       # px/frame: a peak is attributed to a known object only if its velocity also matches
+
+
 def veto_known(pk, known, pointing, obs_pos):
-    """Flag peaks near known objects (any of the three sub-window positions), and in the saturation column of
-    bright planets."""
+    """Flag peaks attributed to known objects: within veto_radius of the object at the peak's own sub-window times
+    and with matching velocity (sub-window 0), for objects with V <= VETO_VLIM or unknown V. Planets: position only
+    (ghosts and bleed do not move with the planet), plus the saturation column of planets brighter than V = 0."""
     ts = np.unique(pk.t0)
     tidx = {t: k for k, t in enumerate(ts)}
     cols = np.array([tidx[t] for t in pk.t0])
-    for name, kind, X, Y, V in known.at(ts, pointing, obs_pos):
-        x, y, v = X[cols], Y[cols], V[cols]
-        ok = np.isfinite(x)
+    m = len(ts)
+    T = np.concatenate([ts + s * SUB * DT for s in range(3)] + [ts - DT / 2, ts + DT / 2])
+    for name, kind, X, Y, V in known.at(T, pointing, obs_pos):
+        xs = np.stack([X[s * m:(s + 1) * m] for s in range(3)], 1)[cols]          # (n_peaks, 3)
+        ys = np.stack([Y[s * m:(s + 1) * m] for s in range(3)], 1)[cols]
+        v = V[:m][cols]
+        ok = np.isfinite(xs).all(axis=1)
         if not ok.any():
             continue
         R = veto_radius(kind, v)
-        d = np.hypot(pk.P[:, :, 0] - x[:, None], pk.P[:, :, 1] - y[:, None]).min(axis=1)
-        hit = ok & (d < R)
+        d = np.hypot(pk.P[:, :, 0] - xs, pk.P[:, :, 1] - ys).min(axis=1)
         if kind == "planet":
-            hit |= ok & (v < 0) & (np.abs(pk.P[:, :, 0] - x[:, None]).min(axis=1) < 8)
+            hit = ok & (d < R)
+            hit |= ok & (v < 0) & (np.abs(pk.P[:, :, 0] - xs).min(axis=1) < 8)
+        else:
+            ux = (X[4 * m:5 * m] - X[3 * m:4 * m])[cols]; uy = (Y[4 * m:5 * m] - Y[3 * m:4 * m])[cols]
+            dv = np.hypot(pk.U[:, 0, 0] - ux, pk.U[:, 0, 1] - uy)
+            bright = ~np.isfinite(v) | (v <= VETO_VLIM)
+            hit = ok & bright & (d < R) & (dv < VETO_DV)
         pk.known |= hit
         pk.known_name[hit] = name
 
@@ -302,6 +316,25 @@ def tracklets(pk, I, J, SC):
                         snr_sum=float(pk.snr[sel].sum()), snr_max=float(pk.snr[sel].max()),
                         t_first=float(pk.t0[sel].min()), t_last=float(pk.t0[sel].max())))
     return merge_parallel(pk, out)
+
+
+SID_CHAIN_TOL = 0.15   # px/frame
+
+
+def chain_motion(pk, rows):
+    """Mean motion (px/frame) of a chain: least-squares line through all its sub-window positions."""
+    t, x, y = pk.obs(rows)
+    tf = (t - t.mean()) / DT
+    if np.ptp(tf) == 0:
+        return np.array([np.nan, np.nan])
+    return np.array([np.polyfit(tf, x, 1)[0], np.polyfit(tf, y, 1)[0]])
+
+
+def sidereal_chain(pk, rows):
+    """Chains whose mean motion equals the star drift: star residuals that are coherent in time order even when
+    the per-window velocity cells are biased (seen in the pilot: cells 1.0-1.2, chain motion 1.39-1.52 px/frame)."""
+    m = chain_motion(pk, rows)
+    return bool(np.hypot(*(m - SID)) < SID_CHAIN_TOL)
 
 
 def merge_parallel(pk, trk, rmax=3.0):

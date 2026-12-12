@@ -89,6 +89,13 @@ def _fit2(args):
     return bool(ok), f["rms"]
 
 
+def stage1_ok(t, nind):
+    """Stage-1 detection: >= nind independent windows, not moving with the stars, good orbit fit."""
+    f = t.get("fit")
+    return (t["n_ind"] >= nind and not t.get("sidereal", False) and f is not None and f["rms"] < FIT_RMS
+            and f["maxres"] <= FIT_MAX)
+
+
 def stage1(mode, chunks):
     t0 = time.time()
     pt, obs, kn = context(chunks)
@@ -102,14 +109,16 @@ def stage1(mode, chunks):
         t["id"] = k
         t["fake"] = match_fake(pk, t["rows"], tr) if tr is not None else -1
         t["fit"] = None
-    todo = [t for t in trk if t["n_ind"] >= NIND_STAGE1]
+        t["motion"] = link.chain_motion(pk, t["rows"])
+        t["sidereal"] = link.sidereal_chain(pk, t["rows"])
+    todo = [t for t in trk if t["n_ind"] >= NIND_STAGE1 and not t["sidereal"]]
     global _CTX
     _CTX = (pk, pt, obs)
     with Pool(NPROC) as pool:
         for t, f in zip(todo, pool.imap(_fit1, [t["rows"] for t in todo], chunksize=4)):
             t["fit"] = f
     s1 = [t for t in trk if t["n_ind"] >= NIND_STAGE1]
-    good = [t for t in s1 if t["fit"] is not None and t["fit"]["rms"] < FIT_RMS and t["fit"]["maxres"] <= FIT_MAX]
+    good = [t for t in s1 if stage1_ok(t, NIND_STAGE1)]
     print(f"{mode}: peaks {len(pk.df)}, kept {keep.sum()} (sidereal {pk.sidereal.sum()}, known {pk.known.sum()}), "
           f"chains {len(trk)}, n_ind>=2 {sum(t['n_ind'] >= 2 for t in trk)}, stage1 {len(s1)}, good orbit {len(good)}"
           f"  [{time.time() - t0:.0f} s]", flush=True)
@@ -128,8 +137,8 @@ def stage2(mode, chunks):
     pk = link.Peaks(chunks, mode)
     d = pickle.load(open(OUT / f"{mode}_stage1.pkl", "rb"))
     trk = d["tracklets"]
-    anchors = [t for t in trk if t["fit"] is not None and t["fit"]["rms"] < FIT_RMS and t["fit"]["maxres"] <= FIT_MAX]
-    others = [t for t in trk if t["n_ind"] >= NIND_CONFIRM]
+    anchors = [t for t in trk if stage1_ok(t, NIND_STAGE1)]
+    others = [t for t in trk if t["n_ind"] >= NIND_CONFIRM and not t["sidereal"]]
     fakes = mode.startswith("fakes")
     if fakes:      # strongest anchor of each fake first; a fake needs only one confirmed anchor
         anchors = sorted([a for a in anchors if a["fake"] >= 0], key=lambda a: (a["fake"], -a["n_ind"]))

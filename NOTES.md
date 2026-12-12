@@ -241,3 +241,20 @@ Developed on the pilot week (shuffle1 and the *visible* half of fakes1 only). Co
    false alarm per season on average; then n_ind is raised to 4 (then 5) until they do not. Decided from the
    shuffles alone, before the real-mode stage-1 list is produced.
 7. Efficiency vs diameter on the hidden fakes, for stage 1 (≥ 1 pass detected) and stage 2 (confirmed).
+
+### Changes after the pilot check of the second stage (2026-12-12, still before any real-mode candidate)
+Tuned on visible fakes1 and shuffle1 of the pilot week and on chunk A shuffle1 only:
+- Link tolerances ×1.3 (2.5/4/6.5/8.5 px → 3.3/5.2/8.5/11 px; velocities likewise): a strongly accelerating fake
+  (u 0 → 2.8 px/frame in 1.2 d) was split because one link missed by 0.1 px, and a neighbouring chain took its
+  remaining peaks. Pilot: stage-1 chains with good orbits 50 → 59 (visible fakes 28 → 30); shuffle still 0.
+- Known-object veto now also requires the peak's velocity to match the object's (within 0.6 px/frame) and skips
+  objects fainter than V = 17 (79P at V 21.7 and the 25-px zone around P/2008 Y12 were removing bright fakes).
+  Planets keep a position-only veto.
+- **Chain-level sidereal veto:** chains whose mean motion (line fit to all positions) is within 0.15 px/frame of the
+  star drift. In the pilot fakes1 run, 15 unmatched chains with good orbit fits moved at 1.39–1.52 px/frame along x
+  over 1–2.5 days although their velocity cells read 1.0–1.2: star residuals, coherent only in time order (so the
+  shuffles cannot show them). No visible-fake chain is within 0.15 (closest 0.18).
+- **Mercury:** in chunk A shuffle1 the peak density near Mercury (V −1.4, in the field from ~Dec 22) is 70–80× the
+  baseline within 60 px, 10× at 60–90, 4.5× at 90–120, 1.5× at 120–150 px and normal beyond. The pixel mask
+  (30 px disk + column) is fine, but the halo is not subtracted. Peak-level veto radius for planets brighter than
+  V = 0 raised from 90 to 150 px. This removes ~27% of the region while Mercury is in it.
