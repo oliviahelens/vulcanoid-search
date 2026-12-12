@@ -46,7 +46,7 @@ def main():
     summ = {}
     # ---- false alarms
     fa = {}
-    for k in (1, 2, 3):
+    for k in (1, 2, 3):          # shuffle1 was used to design the criteria; the false-alarm rate uses 2 and 3
         s1, s2 = load(f"shuffle{k}")
         if s1 is None:
             continue
@@ -60,7 +60,7 @@ def main():
     if fa:
         for n in (3, 4, 5):
             nthr = n
-            if np.mean([fa[k][n] for k in fa]) <= 1:
+            if np.mean([fa[k][n] for k in fa if k != 1] or [fa[k][n] for k in fa]) <= 1:
                 break
     summ["nind_threshold"] = nthr
     print("stage-1 threshold n_ind >=", nthr)

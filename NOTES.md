@@ -258,3 +258,9 @@ Tuned on visible fakes1 and shuffle1 of the pilot week and on chunk A shuffle1 o
   baseline within 60 px, 10× at 60–90, 4.5× at 90–120, 1.5× at 120–150 px and normal beyond. The pixel mask
   (30 px disk + column) is fine, but the halo is not subtracted. Peak-level veto radius for planets brighter than
   V = 0 raised from 90 to 150 px. This removes ~27% of the region while Mercury is in it.
+- Chunk A shuffle1 (first full-chunk shuffle): 17 chains with ≥ 3 independent windows, one with an acceptable orbit
+  (rms 0.77 px, a at the prior edge). Most are three alternate windows with nothing in the overlapping windows
+  between them. Visible pilot fakes: orbit rms ≤ 0.47 px, and always ≥ 2 detections in overlapping windows
+  (n_win − n_ind ≥ 2). Added: **orbit rms < 0.6 px** (was 0.8) and **n_win ≥ n_ind + 1**.
+- Because shuffle1 has now been used to design criteria, **the false-alarm rate is taken from shuffles 2 and 3**
+  (shuffle1 reported separately), and the n_ind-raising rule uses shuffles 2 and 3.

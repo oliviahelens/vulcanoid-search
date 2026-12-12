@@ -19,7 +19,7 @@ from vulcan import link, fastorb, REPO
 SNR_MIN = 5.0         # peaks used for linking (= storage threshold)
 NIND_STAGE1 = 3       # single-pass detection: >= 3 mutually non-overlapping half-day windows
 NIND_CONFIRM = 2      # a reappearance in another pass: chain with >= 2 independent windows
-FIT_RMS = 0.8         # px: orbit fit acceptance (fakes give 0.25-0.45)
+FIT_RMS = 0.6         # px: orbit fit acceptance (visible pilot fakes: 0.23-0.47)
 FIT_MAX = TRIM = link.TRIM_PX
 COARSE_PX = 150.0     # anchor admissible-state cloud must come this close to every peak of the other chain
 PASS_GAP = 3.0        # days: chains whose times are this far apart are in different passes
@@ -90,10 +90,12 @@ def _fit2(args):
 
 
 def stage1_ok(t, nind):
-    """Stage-1 detection: >= nind independent windows, not moving with the stars, good orbit fit."""
+    """Stage-1 detection: >= nind independent windows plus at least one overlapping window between them (an object
+    seen in two independent windows is also seen in the window that shares half of each one's frames; visible fakes
+    always have >= 2 such), not moving with the stars, good orbit fit."""
     f = t.get("fit")
-    return (t["n_ind"] >= nind and not t.get("sidereal", False) and f is not None and f["rms"] < FIT_RMS
-            and f["maxres"] <= FIT_MAX)
+    return (t["n_ind"] >= nind and t["n_win"] >= t["n_ind"] + 1 and not t.get("sidereal", False) and f is not None
+            and f["rms"] < FIT_RMS and f["maxres"] <= FIT_MAX)
 
 
 def stage1(mode, chunks):
