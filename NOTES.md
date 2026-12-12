@@ -184,3 +184,13 @@ hidden flag split (600 / 600).
   The known-asteroid pilot was not affected (each frame used its own WCS at its own mid-time; offsets ≤ 0.5 px).
 - Consequence: libraries and fake runs made before the fix are discarded; first shuffle false-alarm counts (≈200 peaks
   ≥ 6σ per window) were made with wrong velocity cells and are superseded.
+
+### More fixes before the production run (2026-12-12)
+- **Planet mask.** Mercury crosses the vulcanoid zone from ~Dec 22 into January (x 1082 → 524). Planets (Mercury–Saturn,
+  Horizons @-234, V < 6) are masked: disk r = 30 px, plus a ±4 px column band for V < 0 (saturation bleed). Residual
+  ghosts near Mercury remain; any candidate near a planet track is vetted explicitly.
+- **NaN rows.** Some frames have missing (NaN) rows; the cubic-spline prefilter spread them over the whole frame, so every
+  neighbour reference became NaN and the full day was masked (all of 2008-12-27). Fixed by zeroing NaNs before the
+  prefilter (the target frame keeps its NaNs, so they are masked in its difference image). Rerun: S/N std 1.31,
+  masked fraction 0.017.
+- Pilot-week results in `results/chunk_PILOT/` were made before these two changes (no planet in that week).

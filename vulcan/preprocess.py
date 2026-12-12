@@ -95,7 +95,27 @@ def highpass_full(img):
     return (img - align.smooth_background(img)).astype(np.float32)
 
 
-def process(raw, filt, hdrs, k, beta=BETA):
+PLANET_R = 30          # px: masked disk around a bright planet
+PLANET_COL = 4         # px: masked half-width of the CCD bleed column band (full height) for V < 0 planets
+
+
+def planet_mask(shape, planets, region=REGION):
+    """planets: list of (x, y, V) in full-frame pixels. Returns boolean mask on the region grid."""
+    y0, y1, x0, x1 = region
+    m = np.zeros(shape, bool)
+    if not planets:
+        return m
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    for x, y, V in planets:
+        if not np.isfinite(x):
+            continue
+        m |= np.hypot(xx - x, yy - y) <= PLANET_R
+        if V < 0:
+            m |= np.abs(xx - x) <= PLANET_COL
+    return m
+
+
+def process(raw, filt, hdrs, k, beta=BETA, planets=None):
     """S/N image (REGION) for frame k of `raw` (raw frames, fakes already injected if wanted); `filt` are the
     spline-prefiltered frames (same indexing)."""
     d, ref = align.star_subtract_pm(raw, filt, hdrs, k, REGION)
@@ -104,7 +124,7 @@ def process(raw, filt, hdrs, k, beta=BETA):
     d = d - align.smooth_background(d)
     d = d - radial_median(d, sun_pixel(hdrs[k]))
     refhp = np.clip(ref - align.smooth_background(ref), 0, None)
-    mask = bad | binary_dilation(refhp > SAT_REF, iterations=2)
+    mask = bad | binary_dilation(refhp > SAT_REF, iterations=2) | planet_mask(d.shape, planets)
     sbg = block_std(np.where(mask, 0, d))
     var = sbg ** 2 + (beta * refhp) ** 2
     w = np.where(mask, 0, 1 / np.maximum(var, 1e-8))

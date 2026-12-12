@@ -31,6 +31,7 @@ NMIN = 12             # minimum frames in a window
 LIB_DAYS = 2.0
 LIB_SAMPLES = int(2e7)
 TILE = 32
+CLIP = 4.0            # per-frame S/N clip before stacking (cosmic rays, transient spots)
 SNR_STORE = 5.0       # store local maxima above this (final threshold is set later from shuffles)
 NPROC = 3
 DT = stack.FRAME_DT
@@ -85,6 +86,30 @@ def load_fakes(setno=None):
     return f
 
 
+PLANETS = (("Mercury", "199"), ("Venus", "299"), ("Earth", "399"), ("Mars", "499"), ("Jupiter", "599"),
+           ("Saturn", "699"))
+
+
+def planets():
+    """Pixel positions and V of bright planets in every frame (Horizons, observer STEREO-A @-234), cached."""
+    cache = DATA / f"planets_{CH}.npz"
+    if not cache.exists():
+        idx = index()
+        out = np.full((len(idx["jd"]), len(PLANETS), 3), np.nan)
+        for p, (name, cmd) in enumerate(PLANETS):
+            e, _ = ephem.observer_radec(cmd, idx["jd"])
+            for k, h in enumerate(idx["hdrs"]):
+                x, y = frames.wcs_radec(h).world_to_pixel_values(e[k, 0], e[k, 1])
+                out[k, p] = (x, y, e[k, 5])
+        np.savez(cache, xyv=out)
+    return np.load(cache)["xyv"]
+
+
+def frame_planets(xyv_k, margin=60):
+    return [tuple(v) for v in xyv_k if np.isfinite(v[0]) and -margin < v[0] < 1024 + margin
+            and -margin < v[1] < 1024 + margin and v[2] < 6]
+
+
 # ---------------------------------------------------------------- preprocessing
 def _prep_day(args):
     day, mode = args
@@ -104,8 +129,11 @@ def _prep_day(args):
         if fk is not None:
             img = preprocess.inject_all(img, h, fk, obs_fn, idx["hdrs"], idx["jd"])
         raw.append(preprocess.highpass_full(img)); hdrs.append(h)
-    filt = [spline_filter(r.astype(np.float64), order=3).astype(np.float32) for r in raw]
-    snr = np.array([preprocess.process(raw, filt, hdrs, i - lo) for i in core], np.float16)
+    # missing pixels (NaN rows in some frames) would spread through the spline prefilter: zero them there; the
+    # target frame keeps its NaNs so they are masked in its difference image
+    filt = [spline_filter(np.nan_to_num(r, nan=0.0).astype(np.float64), order=3).astype(np.float32) for r in raw]
+    pl = planets()
+    snr = np.array([preprocess.process(raw, filt, hdrs, i - lo, planets=frame_planets(pl[i])) for i in core], np.float16)
     tmp = out.with_suffix(".tmp.npz")
     np.savez(tmp, snr=snr, jd=idx["jd"][core], names=np.array([idx["files"][i].name for i in core]))
     os.replace(tmp, out)
@@ -114,7 +142,7 @@ def _prep_day(args):
 
 def prep(mode):
     (PREP / mode).mkdir(parents=True, exist_ok=True)
-    idx = index(); observer()
+    idx = index(); observer(); planets()
     days = sorted(set(f.parent.name for f in idx["files"]))
     t = time.time()
     with Pool(NPROC) as pool:
@@ -209,7 +237,7 @@ def stack_mode(mode):
         data = {i: store.get(i, idx) for i in allm}
         # remove structure fixed in the (Sun-fixed) frame: per-pixel median over the window's frames
         med = np.median(np.array([data[i] for i in allm]), axis=0)
-        data = {i: data[i] - med for i in allm}
+        data = {i: np.clip(data[i] - med, -CLIP, CLIP) for i in allm}   # no single frame may dominate a track
         if shuffle_seed is not None:      # shuffled time order: permute frame data among the window's time slots
             perm = np.random.default_rng(shuffle_seed * 100000 + w["w"]).permutation(allm)
             data = {i: data[j] for i, j in zip(allm, perm)}
