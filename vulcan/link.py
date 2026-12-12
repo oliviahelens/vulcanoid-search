@@ -468,7 +468,8 @@ def predict(state, epoch, ts, ctx, sc):
     px = np.full((len(a), len(ts)), np.nan); py = px.copy()
     for s_, m in groups:
         tt = ts[m]
-        rel, _ = fastorb.apparent(a, e, inc, om, w, ma, np.full(len(a), epoch), tt, ctx.obs[s_][0](tt))
+        app = fastorb.apparent_serial if len(a) <= 64 else fastorb.apparent
+        rel, _ = app(a, e, inc, om, w, ma, np.full(len(a), epoch), tt, ctx.obs[s_][0](tt))
         px[:, m], py[:, m] = ctx.pt[s_].to_pixels(rel, tt)
     px[bad] = np.nan; py[bad] = np.nan
     return px, py

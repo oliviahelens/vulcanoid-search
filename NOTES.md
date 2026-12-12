@@ -364,3 +364,10 @@ First multi-pass efficiency, chunks A–C only (HI-1A, 80 days; visible fakes1, 
 5–6 km 0.50, 6–8 km 0.83, 8–10 km 0.78, 10–20 km ~0.57. Of the D ≥ 6 km fakes at a > 0.16 AU only 0–11% have
 ≥ 4 true passes in 80 days (periods 23–35 d), so none is confirmed; at a 0.07–0.10 0.62, 0.10–0.13 0.94. Given ≥ 4
 true passes, 0.78–0.83 of fakes ≥ 6 km are confirmed. The season extension and STEREO-B add passes.
+
+## 2026-12-12 — Analysis speed-up (results unchanged)
+Profiling stage-1 orbit fits: ~75% of the time was thread start-up in the parallel numba propagator
+(`fastorb.apparent`), called thousands of times per fit with one state. Added `fastorb.apparent_serial` (same code,
+no threads; bit-identical output for n = 1…5000) and `link.predict` uses it for ≤ 64 states. Chunk C fakes1 stage 1:
+924 s → 168 s; all 347 fits identical (state to 1e-12, same rms). Projected full-season analysis (9 chunks, 3 fake
+sets) drops from ~15 h to ~4 h.
