@@ -560,3 +560,10 @@ fakes2 + shuffle1; worker C fakes3.
   spacecraft these fits are unconstrained (e up to 0.89); none of the five is near a catalogued sungrazer.
 - All five lie at the edge of the fit prior (e = 0.50 for 267, 1390, 2081; a = 0.35 for 155, 235) or are retrograde
   (155, 267), which also argues against real vulcanoids. The pre-registered decision is stage 2.
+
+## 2026-12-12 — Real-mode stage 2 complete: nothing confirmed
+- Split three ways (worker B part 0, worker C part 1, here part 2), merged with `analyse.py merge2 real 3`.
+- Pairs tested per detection (other-pass chains inside each detection's predicted region): 155 8,127; 235 7,763;
+  267 6,872; 1390 5,163; 2081 8,283 (36,208 in all). **Accepted 0, confirmed 0.** None reappears on any other pass.
+- Final `real_vet.json` (with the merged stage 2): all five fail "reappears in 0 other passes (need 3)".
+- Verdict: null result. The size limit is the one scored on the hidden fakes above (D90 5.2 km). README.md written.
