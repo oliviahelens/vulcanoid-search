@@ -6,7 +6,8 @@
 1. Asteroids: SBDB orbits (H < 12.5, data/catalogs/sbdb_bright_asteroids.json) propagated 2-body every 3 h; objects
    that come within MARGIN px of the stacking region with 2-body V < VMAX are kept. (2-body positions from the 2026
    catalogue epoch are off by 20-80 px in 2008-09, hence the wide margin.)
-2. Comets: SBDB comets with q < 1.3 AU and perihelion between 2008-05 and 2009-09 (all of them; few).
+2. Comets: SBDB comets with q < 1.3 AU and perihelion in the chunk's season window (vulcan.SEASONS comet_tp;
+   2009: 2008-05 to 2009-09) (all of them; few).
 3. For every kept object an hourly Horizons observer table from STEREO-A (UT) over the chunk.
 Writes results/known/known_<CHUNK>.npz: names, jd (hourly grid), ra, dec, V (nobj, ntime).
 Planets are handled separately (run_chunk.planets)."""
@@ -19,7 +20,7 @@ CH = sys.argv[1]
 sys.argv = [sys.argv[0], CH]
 sys.path.insert(0, str(Path(__file__).resolve().parent)); sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import run_chunk as rc
-from vulcan import ephem, frames, DATA, REPO
+from vulcan import ephem, frames, DATA, REPO, SEASONS, season_of_chunk
 from astropy.time import Time
 
 MARGIN, VMAX = 150, 16.0
@@ -67,7 +68,7 @@ def screen_asteroids(hdrs, jds, obs_fn):
 
 def comets():
     p = {"fields": "pdes,full_name", "sb-kind": "c",
-         "sb-cdata": json.dumps({"AND": ["q|LT|1.3", "tp|RG|2454600|2455100"]})}
+         "sb-cdata": json.dumps({"AND": ["q|LT|1.3", "tp|RG|%d|%d" % SEASONS[season_of_chunk(CH)]["comet_tp"]]})}
     d = requests.get("https://ssd-api.jpl.nasa.gov/sbdb_query.api", params=p, timeout=120).json()
     return [r[0].strip() for r in d["data"]]
 

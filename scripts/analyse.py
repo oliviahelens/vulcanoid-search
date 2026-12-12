@@ -14,7 +14,7 @@ from multiprocessing import Pool
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import numpy as np
-from vulcan import link, fastorb, REPO
+from vulcan import link, fastorb, REPO, ANALYSIS
 
 SNR_MIN = 5.0         # peaks used for linking (= storage threshold)
 NIND_STAGE1 = 3       # single-pass detection: >= 3 mutually non-overlapping half-day windows
@@ -27,7 +27,7 @@ N_CONFIRM = 3         # passes, other than the anchor's, needed to confirm a can
 LOO_PX = 2.0         # leave-one-pass-out: max median offset (px) of a pass predicted by the orbit fitted without it
                      # (visible fakes1, chunks A–C: 193 passes, median 0.62, max 1.15 px; see NOTES)
 
-OUT = REPO / "results" / "analysis"; OUT.mkdir(parents=True, exist_ok=True)
+OUT = ANALYSIS; OUT.mkdir(parents=True, exist_ok=True)      # per season: results/analysis[/y2010] (VULCAN_SEASON)
 
 
 def context(chunks):

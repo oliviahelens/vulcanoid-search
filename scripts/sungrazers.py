@@ -2,7 +2,8 @@
 """Sungrazing (SOHO/STEREO) comets with perihelion in the search season: elements from the MPECs linked in the NRL
 Sungrazer Project tables, positions seen from STEREO-A (two-body parabolic, light time) on an hourly grid.
 
-  sungrazers.py [SC]       -> results/known/sungrazers.npz (SC = A, default) or sungrazers_<SC>.npz (STEREO-B):
+  sungrazers.py [SC] [SEASON] -> results/known/sungrazers.npz (SC = A, default; season 2009, default),
+                              sungrazers_<SC>.npz (STEREO-B), sungrazers[_<SC>]_<SEASON>.npz (other seasons):
                               names, jd, ra, dec, V=nan, kind='comet' 
 
 JPL Horizons has orbits for only a few of these comets, so they are not in known_<CHUNK>.npz.
@@ -13,9 +14,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import numpy as np
 import requests
 from astropy.time import Time
-from vulcan import DATA, REPO, ephem, link
+from vulcan import DATA, REPO, SEASONS, ephem, link, sungrazer_file
 
-T0, T1 = "2008-12-01", "2009-05-25"          # perihelion window (season 2008-12-10 .. 2009-05-20, plus margins)
+# perihelion window and NRL tables per season: vulcan.SEASONS (2009: 2008-12-01 .. 2009-05-25, tables 2008, 2009)
 CACHE = DATA / "catalogs" / "sungrazer"; CACHE.mkdir(parents=True, exist_ok=True)
 MONTHS = {m: i + 1 for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "June", "July", "Aug", "Sept", "Oct",
                                             "Nov", "Dec"])}
@@ -29,9 +30,10 @@ def get(url, name):
     return f.read_text(errors="replace")
 
 
-def table_rows():
+def table_rows(season="2009"):
+    T0, T1 = SEASONS[season]["sg_window"]
     out = []
-    for y in (2008, 2009):
+    for y in SEASONS[season]["sg_years"]:
         t = get(f"https://sungrazer.nrl.navy.mil/index.php/comets_table_{y}", f"table_{y}.html")
         for r in re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S)[1:]:
             cells = re.findall(r"<td[^>]*>(.*?)</td>", r, re.S)
@@ -89,10 +91,12 @@ def parabolic_eq(el, t):
     return ephem.ecl_to_eq(xp[:, None] * P[None] + yp[:, None] * Q[None])
 
 
-def main(sc="A"):
-    rows = table_rows()
-    obs_pos, _ = link.observer_season(sc=sc)
-    jd = np.arange(Time(link.SEASON[0]).jd, Time(link.SEASON[1]).jd - 0.5, 1 / 24)
+def main(sc="A", season="2009"):
+    rows = table_rows(season)
+    T0, T1 = SEASONS[season]["sg_window"]
+    obs_pos, _ = link.observer_season(sc=sc, season=season)
+    span = SEASONS[season]["span"]
+    jd = np.arange(Time(span[0]).jd, Time(span[1]).jd - 0.5, 1 / 24)
     S = obs_pos(jd)
     names, ra_all, dec_all, missing = [], [], [], []
     for r in rows:
@@ -109,7 +113,7 @@ def main(sc="A"):
         ra, dec = ephem.radec_from_vec(rel)
         names.append(r["desig"]); ra_all.append(ra); dec_all.append(dec)
     n = len(names)
-    out = REPO / "results" / "known" / ("sungrazers.npz" if sc == "A" else f"sungrazers_{sc}.npz")
+    out = sungrazer_file(sc, season)
     np.savez_compressed(out, names=np.array(names), jd=jd,
                         ra=np.array(ra_all), dec=np.array(dec_all), V=np.full((n, len(jd)), np.nan),
                         kind=np.array(["comet"] * n))
@@ -117,4 +121,4 @@ def main(sc="A"):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1].upper() if len(sys.argv) > 1 else "A")
+    main(sys.argv[1].upper() if len(sys.argv) > 1 else "A", sys.argv[2] if len(sys.argv) > 2 else "2009")
