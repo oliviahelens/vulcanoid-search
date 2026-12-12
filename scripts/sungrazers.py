@@ -6,7 +6,8 @@ Sungrazer Project tables, positions seen from STEREO-A (two-body parabolic, ligh
                               sungrazers_<SC>.npz (STEREO-B), sungrazers[_<SC>]_<SEASON>.npz (other seasons):
                               names, jd, ra, dec, V=nan, kind='comet' 
 
-JPL Horizons has orbits for only a few of these comets, so they are not in known_<CHUNK>.npz.
+JPL Horizons has orbits for only a few of these comets, so they are not in known_<CHUNK>.npz. Rows with no MPEC
+link (many in 2010) take their elements from the comet's MPC object page.
 Downloads are saved under data/catalogs/sungrazer/ and reused."""
 import sys, re, html, time
 from pathlib import Path
@@ -77,6 +78,23 @@ def mpec_elements(url):
     return out
 
 
+def mpc_elements(desig):
+    """Elements from the MPC object page (for comets whose NRL table row has no MPEC link), or None."""
+    try:
+        t = get("https://minorplanetcenter.net/db_search/show_object?object_id=" + desig.replace("/", "%2F").replace(" ", "+"),
+                "obj_" + desig.replace("/", "_").replace(" ", "_") + ".html")
+    except Exception:
+        return None
+    t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", t)))
+    num = lambda key: re.search(re.escape(key) + r" (-?[\d.]+)", t)
+    keys = dict(T="perihelion JD", q="perihelion distance (AU)", e="eccentricity", w="argument of perihelion (°)",
+                node="ascending node (°)", inc="inclination (°)")
+    m = {k: num(v) for k, v in keys.items()}
+    if not all(m.values()):
+        return None
+    return {k: float(v.group(1)) for k, v in m.items()}
+
+
 def parabolic_eq(el, t):
     """Heliocentric ICRF position (n, 3) of a parabolic orbit at times t (n,)."""
     k = ephem.K_GAUSS
@@ -100,10 +118,9 @@ def main(sc="A", season="2009"):
     S = obs_pos(jd)
     names, ra_all, dec_all, missing = [], [], [], []
     for r in rows:
-        if not r["mpec"]:
-            missing.append(r["desig"]); continue
-        els = mpec_elements(r["mpec"])
-        el = els.get(packed(r["desig"]))
+        el = mpec_elements(r["mpec"]).get(packed(r["desig"])) if r["mpec"] else None
+        if el is None and "?" not in r["desig"]:              # no MPEC link in the NRL table: MPC object page
+            el = mpc_elements(r["desig"])
         if el is None or abs(el["e"] - 1) > 0.01:
             missing.append(r["desig"]); continue
         tt = jd.copy()
