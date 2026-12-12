@@ -20,10 +20,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent)); sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np
 from astropy.time import Time
-from vulcan import link, REPO, SCCONF
+from vulcan import link, REPO, SCCONF, ANALYSIS
 import analyse as an
 
-A = REPO / "results" / "analysis"
+A = ANALYSIS                       # per season (VULCAN_SEASON)
 def free_fit(pk, rows, ctx):
     keep = link.A_RNG, link.E_MAX
     link.A_RNG, link.E_MAX = (0.04, 50.0), 0.89

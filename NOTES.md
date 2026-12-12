@@ -526,3 +526,79 @@ fakes2 + shuffle1; worker C fakes3.
   short, fast passes close to the Sun (bright background, fewer independent windows) are.
 - Hidden and visible fakes agree (visible: confirmed 0.51 at 4–5 km vs 0.43 hidden; 0.93 vs 0.80 at 5–6 km). The
   visible 6–8 km dip (0.77) is small-number scatter (31 fakes).
+
+## 2026-12-12 — Vetting the five real stage-1 detections (stage 2 part 2/3 done here: 1 anchor, 6,872 pairs, 0 accepted)
+- **Known objects, deeper than the veto list.** JPL sb_ident (two-pass, numerical orbits; observer = STEREO-A/B
+  heliocentric ICRF state from Horizons; 3°×3° box, V ≤ 18) at each detection's strongest window: nothing within
+  11 px of any of them (`results/analysis/real_sbident.json`). Nearest: 2081 → 36 px, 155 → 30 px (769 Tatjana,
+  V 14.5; offset grows 22 → 38 px over the day, so not it), 235 → 13.5 px (2459 Spellmann, V 17.1), 267 → 11.3 px
+  (7889 1994 LX, V 16.8) and 12.4 px (983 Gunila, V 15.7), 1390 → 18.8 px (V 17.8).
+- **Brightness check.** S/N of real-mode peaks attributed to known asteroids vs Horizons V
+  (`results/analysis/real_known_snr_vs_V.csv`): median S/N 11 at V 12.5–13 (HI-1A), 10 at V 12–13 (HI-1B); peaks
+  "attributed" to objects fainter than V ≈ 14 have S/N 6 whatever V is (chance coincidences inside the veto radius).
+  The detections' strongest windows (S/N 7–12) therefore correspond to V ≈ 12.5–14. Any asteroid that bright is
+  catalogued, and sb_ident lists none: they are not unknown main-belt asteroids.
+- **Images** (`results/figures/candidates/real_c*_<chunk>.png`, half-day stacks along each peak's own track,
+  S/N units; the "S/N 0.0" row labels are a display bug: the requests carry no S/N):
+  - 235 (E) and 267 (E): clusters of blobs and short streaks that change from window to window; the field is the
+    Galactic plane near the anticentre (late April). Star-subtraction residuals in a crowded field.
+  - 1390 (C): a vertical +/− pair in the first window next to the bright inner corona (x ≈ 930 of 1024), faint
+    blobs after; one sub-window masked. Artefact.
+  - 155 (SB3): a pair of blobs ~9 px apart with dark lobes, in all five windows, moving steadily at 1.05 px/frame
+    (stars 1.39). Checked in 50 raw Level-2 frames (2009-02-05 16:09 → 02-07 00:49, `data/raw/sb3_check`): the two
+    blobs are **a pair of bright stars** (RA/Dec from the frame WCS constant to 0.02° over 33 h; together ~50 DN/s,
+    V ≈ 7). The detection's fitted track slides across them (`results/figures/candidates/real_c155_raw_check.png`):
+    the stacks picked up their subtraction residuals at 0.36 px/frame off the star rate, just outside the peak-level
+    (0.3) and chain-level (0.15) sidereal tolerances. (A first look along the fitted track alone suggested a
+    transient V ≈ 7 source; frame-by-frame centroids showed the drift relative to the track, i.e. stars.)
+  - 2081 (SB2): a sharp vertical stripe through every window. Checked in 29 raw Level-2 frames (2009-01-26 12:09 →
+    01-27 06:49, downloaded to `data/raw/sb2_check`): shifted along 2081's track they show a **curved arc ~250 px
+    long**, concave towards Venus (V −4.5, just outside the region), moving at −1.87 px/frame while Venus moves at
+    +1.67. The point-source filter picked up the arc's vertical apex. A reflection ghost of Venus, not an object
+    (`results/figures/candidates/real_c2081_venus_ghost.png`).
+- Free (unconstrained) orbit fits: 267 and 1390 give sungrazer-like q < 0.06 AU, but over 1–3 days from one
+  spacecraft these fits are unconstrained (e up to 0.89); none of the five is near a catalogued sungrazer.
+- All five lie at the edge of the fit prior (e = 0.50 for 267, 1390, 2081; a = 0.35 for 155, 235) or are retrograde
+  (155, 267), which also argues against real vulcanoids. The pre-registered decision is stage 2.
+
+## 2026-12-12 — Real-mode stage 2 complete: nothing confirmed
+- Split three ways (worker B part 0, worker C part 1, here part 2), merged with `analyse.py merge2 real 3`.
+- Pairs tested per detection (other-pass chains inside each detection's predicted region): 155 8,127; 235 7,763;
+  267 6,872; 1390 5,163; 2081 8,283 (36,208 in all). **Accepted 0, confirmed 0.** None reappears on any other pass.
+- Final `real_vet.json` (with the merged stage 2): all five fail "reappears in 0 other passes (need 3)".
+- Verdict: null result. The size limit is the one scored on the hidden fakes above (D90 5.2 km). README.md written.
+
+## 2026-12-12 — Second HI-1A year (2009-12-10 → 2010-12-08): plan fixed before any year-2 data are processed
+Asked for: add more HI-1A years; scope agreed: one more year, then decide. Written before any year-2 frame was
+preprocessed or stacked.
+- **Data.** HI-1A Level-2 `h1A_br11`, 13 chunks Y01–Y13 of 28-day cores from 2009-12-10 to 2010-12-08 (frames core
+  ± 1 day; `run_chunk.CHUNKS`). Availability probe: 36 frames/day in 2009–2010. Geometry check on raw headers: Sun at
+  (1225.2, 519.4) px on 2008-12-10, (1224.3, 519.5) on 2009-05-20, (1225.7, 519.6) on 2009-12-09; plate scale 71.93″/px
+  on all three. So the stacking region, Sun position and velocity grids are unchanged.
+- **Same pipeline and parameters**: preprocessing, track library, stacking, S/N store, linking tolerances, stage-1 and
+  stage-2 criteria, LOO 2 px, fit priors. Only season-dependent inputs change (`vulcan.SEASONS`, chunks Y* → season
+  2010): observer tables over 2009-12-05 → 2010-12-13; sungrazers with perihelion 2009-12-01 → 2010-12-15 (NRL
+  tables 2009, 2010); SBDB comets with q < 1.3 AU and perihelion 2009-06 → 2011-06; the star-drift table
+  (`sid_table`) extended with year-2 entries measured from the year-2 WCS by the same method (9-day bins of 1-day
+  baselines); outputs in `results/analysis/y2010/` and `results/figures/y2010/`.
+- **Fakes.** The same 1,200 fakes (`fakes/fakes.csv`: fixed orbits, propagated to each frame) with the same hidden
+  flags. Injection ZP 11.27 unless the known-asteroid check (`scripts/zp_check.py`, same method, on 2009-12-12 → 12-15
+  and 2009-12-29 → 2010-01-01, the base season's days one year on; base: 11.51 and 11.42) shows HI-1A has lost more
+  than 0.1 mag; then the year-2 ZP is lowered by the measured loss (fainter fakes: conservative). A gain keeps 11.27.
+- **False alarms and threshold.** One shuffled stack per chunk (shuffle2's seeds; shuffles 1 and 3 are not run, for
+  time). Keep n_ind ≥ 3 if the year-2 shuffle gives ≤ 2 stage-1 false alarms (the base season allowed ≤ 1 per ~162
+  days; 2 per 364 days is the same rate); otherwise the smallest n_ind with ≤ 2. Real-mode year-2 detections are not
+  looked at before this is fixed.
+- **Linking.** Within year 2 only: a year-2 candidate needs ≥ 3 other year-2 passes, as before. Base-season and
+  year-2 detections are not linked to each other.
+- **Scoring.** (a) Year 2 alone: `summary.py` (VULCAN_SEASON=2010), same fit and bootstrap. (b) Combined: a hidden fake
+  counts as confirmed if it is confirmed in either season (`scripts/combine.py 2009 2010`), same fit; the headline is
+  the combined confirmed D90 (all a), with D50 and ε(5.7 km). Base-season numbers stay in the report as they are.
+- **Disk.** Raw frames of a chunk are deleted once all its modes are preprocessed (`VULCAN_DROP_RAW=1`), prepared fake
+  frames once stacked; base-season raw HI-1A/B frames here are deleted (re-downloadable). Real prepared frames are
+  kept for cutouts.
+- **Split.** Here Y01–Y05; worker B Y06–Y09; worker C Y10–Y13 (one chunk at a time, the next chunk's download
+  overlapping the current run).
+- Code: season config in `vulcan/__init__.py`; `link.Ctx`/`Known`, `sungrazers.py`, `known_objects.py`,
+  `analyse.py`, `summary.py` (also writes per-fake outcomes `fake_outcomes.json`), `vet.py` made season-aware;
+  base-season `summary.py` re-run after the change: `summary.json` and `efficiency.png` unchanged byte for byte.

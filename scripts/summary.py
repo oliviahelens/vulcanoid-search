@@ -11,11 +11,12 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from vulcan import REPO
+from vulcan import REPO, ANALYSIS, SEASONS, SEASON_ID
 import analyse as an
 
-A = REPO / "results" / "analysis"
-FIG = REPO / "results" / "figures"; FIG.mkdir(parents=True, exist_ok=True)
+A = ANALYSIS                                   # per season (VULCAN_SEASON)
+FIG = REPO / "results" / "figures" / ("" if SEASON_ID == "2009" else f"y{SEASON_ID}"); FIG.mkdir(parents=True, exist_ok=True)
+FA_MAX = SEASONS[SEASON_ID]["fa_max"]          # stage-1 false alarms allowed per shuffled season at the threshold
 DBINS = np.array([0.5, 1, 2, 3, 4, 5, 6, 8, 10, 14, 20.0])
 
 
@@ -111,7 +112,7 @@ def main():
     if fa:
         for n in (3, 4, 5):
             nthr = n
-            if np.mean([fa[k][n] for k in fa if k != 1] or [fa[k][n] for k in fa]) <= 1:
+            if np.mean([fa[k][n] for k in fa if k != 1] or [fa[k][n] for k in fa]) <= FA_MAX:
                 break
     summ["nind_threshold"] = nthr
     print("stage-1 threshold n_ind >=", nthr)
@@ -187,6 +188,8 @@ def main():
         ax[1].set_xscale("log"); ax[1].set_xlabel("diameter (km)"); ax[1].set_ylim(0, 1.02); ax[1].legend(fontsize=6)
         ax[1].set_title("Hidden fakes by semimajor axis")
         fig.tight_layout(); fig.savefig(FIG / "efficiency.png", dpi=130); plt.close(fig)
+        # per-fake outcomes, for combining seasons (scripts/combine.py)
+        json.dump(rows, open(A / "fake_outcomes.json", "w"))
     json.dump(summ, open(A / "summary.json", "w"), indent=1)
 
 
