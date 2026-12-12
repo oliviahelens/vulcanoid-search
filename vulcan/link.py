@@ -491,7 +491,7 @@ def range_grid(pk, rows, pointing, obs, extra=None, nrho=200, nrdot=161, rmax=0.
 TRIM_PX = 3.0     # peaks with a sub-window residual above this are dropped (one at a time) and the orbit refitted
 
 
-def fit_orbit(pk, rows, pointing, obs, extra_rows=(), trim=True, max_trim=4, nstart=5, x0=()):
+def fit_orbit(pk, rows, pointing, obs, extra_rows=(), trim=True, max_trim=4, nstart=5, x0=(), rmax=0.40):
     """Least-squares orbit (Cartesian state at the anchor time) to the sub-window positions of peaks `rows` (the
     anchor tracklet, used for ranging) plus `extra_rows` (peaks of other tracklets, e.g. other passes). Orbit prior
     as soft penalties. With trim, the worst peak is dropped while its largest residual exceeds TRIM_PX, as long as
@@ -501,7 +501,7 @@ def fit_orbit(pk, rows, pointing, obs, extra_rows=(), trim=True, max_trim=4, nst
     fewer chains), tried besides the ranging starts."""
     obs_pos = obs[0]
     rows = np.asarray(rows, int); extra_rows = np.asarray(extra_rows, int)
-    g = range_grid(pk, rows, pointing, obs, extra=pk.obs(extra_rows) if len(extra_rows) else None)
+    g = range_grid(pk, rows, pointing, obs, extra=pk.obs(extra_rows) if len(extra_rows) else None, rmax=rmax)
     if g is None:
         return None
     st0, ep, _ = g

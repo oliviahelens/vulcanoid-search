@@ -324,14 +324,21 @@ if __name__ == "__main__":
     elif cmd == "stack":
         stack_mode(sys.argv[3])
     elif cmd == "all":
-        # rerunnable: libraries and prepared days are skipped file by file, finished stack modes are skipped whole
+        # rerunnable: libraries and prepared days are skipped file by file, finished stack modes are skipped whole.
+        # Every stage runs in a fresh process: the stacker starts OpenMP threads, and a process that has done so
+        # cannot fork the preprocessing pool ("fork() called from a process already using GNU OpenMP").
+        import subprocess
+
+        def run(*a):
+            subprocess.run([sys.executable, "-I", __file__, CH, *a], check=True)
+
         def done(m):
             return (RES / f"windows_{m}.csv").exists()
-        build_libs()
-        prep("real")
+        run("lib")
+        run("prep", "real")
         for m in ("shuffle1", "shuffle2", "shuffle3"):
-            if not done(m): stack_mode(m)
+            if not done(m): run("stack", m)
         for m in ("fakes1", "fakes2", "fakes3"):
-            if not done(m): prep(m); stack_mode(m)
-        if not done("real"): stack_mode("real")
+            if not done(m): run("prep", m); run("stack", m)
+        if not done("real"): run("stack", "real")
         log("ALL DONE")

@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Vet the best candidates of a mode (normally `real`): the stage-1 detections and confirmations, filled up to
+N_BEST with the strongest other chains so that the report can show why each one passed or failed.
+
+  vet.py MODE [CHUNKS] [N_BEST]   -> results/analysis/<MODE>_vet.json, results/analysis/<MODE>_cutreq_<CH>.json
+
+Per candidate:
+  * stage-1 / stage-2 status, times, windows, S/N, motion, vulcanoid-prior orbit fit;
+  * nearest known object of any brightness (asteroids, comets, the NRL sungrazer list with MPEC orbits, planets) over
+    the chain's peaks: distance and velocity difference;
+  * warm pixel test: a chain that is stationary in the Sun-fixed frame (|motion| < 0.15 px/frame);
+  * star test: motion relative to the star drift;
+  * sungrazer-like motion: the component of the motion towards the Sun, and whether the track points at the Sun;
+  * free orbit fit (a up to 50 AU, e < 0.89, heliocentric distance up to 6 AU): whether a distant or eccentric orbit
+    fits the single-pass track as well as a vulcanoid orbit does.
+Cutout requests (for scripts/cutouts.py, per chunk) are written for every candidate.
+"""
+import sys, json, pickle
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent)); sys.path.insert(0, str(Path(__file__).resolve().parent))
+import numpy as np
+from astropy.time import Time
+from vulcan import link, REPO
+import analyse as an
+
+A = REPO / "results" / "analysis"
+SUN = np.array([1224.7, 519.4])      # Sun position in the Sun-fixed frames (px)
+
+
+def free_fit(pk, rows, pt, obs):
+    keep = link.A_RNG, link.E_MAX
+    link.A_RNG, link.E_MAX = (0.04, 50.0), 0.89
+    try:
+        f = link.fit_orbit(pk, rows, pt, obs, rmax=6.0, nstart=9)
+    finally:
+        link.A_RNG, link.E_MAX = keep
+    return f
+
+
+def nearest_known(pk, rows, kn, pt, obs_pos):
+    ts = pk.t0[rows]
+    best = None
+    for name, kind, X, Y, V in kn.at(ts, pt, obs_pos):
+        if not np.isfinite(X).any():
+            continue
+        d = np.hypot(pk.P[rows, 0, 0] - X, pk.P[rows, 0, 1] - Y)
+        if not np.isfinite(d).any():
+            continue
+        k = int(np.nanargmin(d))
+        if best is None or d[k] < best["dist_px"]:
+            Vk = float(V[k]) if np.isfinite(V[k]) else None
+            best = dict(name=name, kind=kind, dist_px=float(d[k]), V=Vk, median_dist_px=float(np.nanmedian(d)))
+    return best
+
+
+def main(mode, chunks, nbest):
+    pt, obs, kn = an.context(chunks)
+    pk = link.Peaks(chunks, mode)
+    s1 = pickle.load(open(A / f"{mode}_stage1.pkl", "rb"))["tracklets"]
+    p2 = A / f"{mode}_stage2.pkl"
+    s2 = {r["A"]: r for r in pickle.load(open(p2, "rb"))} if p2.exists() else {}
+    sj = A / "summary.json"
+    nthr = json.load(open(sj)).get("nind_threshold", an.NIND_STAGE1) if sj.exists() else an.NIND_STAGE1
+    good = [t for t in s1 if an.stage1_ok(t, nthr)]
+    key = lambda t: (s2.get(t["id"], {}).get("confirmed", False), s2.get(t["id"], {}).get("n_pass", 0), t["n_ind"],
+                     t["snr_sum"])
+    good.sort(key=key, reverse=True)
+    rest = sorted([t for t in s1 if t not in good and t["n_ind"] >= 2 and not t["sidereal"]],
+                  key=lambda t: (t["n_ind"], t["snr_sum"]), reverse=True)
+    cands = good + rest[:max(0, nbest - len(good))]
+    out, req = [], {}
+    for t in cands:
+        rows = np.asarray(t["rows"])
+        mot = np.asarray(t["motion"], float)
+        pos = pk.P[rows, 0].mean(axis=0)
+        to_sun = (SUN - pos) / np.linalg.norm(SUN - pos)
+        f = t.get("fit")
+        ff = free_fit(pk, rows, pt, obs)
+        r2 = s2.get(t["id"], {})
+        fails = []
+        if t["n_ind"] < nthr: fails.append(f"only {t['n_ind']} independent windows (< {nthr})")
+        if t["n_win"] < t["n_ind"] + 1: fails.append("no detection in the overlapping windows between independent ones")
+        if f is None: fails.append("no vulcanoid-range orbit fits")
+        elif f["rms"] >= an.FIT_RMS or f["maxres"] > an.FIT_MAX:
+            fails.append(f"vulcanoid-range orbit fit poor (rms {f['rms']:.2f} px, max {f['maxres']:.1f} px)")
+        if np.hypot(*mot) < 0.15: fails.append("stationary in the Sun-fixed frame (warm pixel / artefact)")
+        nk = nearest_known(pk, rows, kn, pt, obs[0])
+        if nk and nk["dist_px"] < 10: fails.append(f"within {nk['dist_px']:.1f} px of known {nk['kind']} {nk['name']}")
+        notes = []
+        if f is not None and f["elements"][2] > 40:
+            notes.append(f"vulcanoid-range fit is highly inclined (i = {f['elements'][2]:.0f} deg)")
+        if ff is not None and ff["elements"][0] > link.A_RNG[1] and (f is None or ff["rms"] < f["rms"] - 0.1):
+            notes.append(f"a distant orbit fits better (a = {ff['elements'][0]:.2f} AU, rms {ff['rms']:.2f} px)")
+        if ff is not None and ff["elements"][0] * (1 - ff["elements"][1]) < 0.06:
+            notes.append("free fit has a sungrazer-like perihelion (q < 0.06 AU)")
+        if not r2.get("confirmed"): fails.append(f"not confirmed: reappears in {r2.get('n_pass', 0)} other passes (< {an.N_CONFIRM})")
+        rec = dict(
+            id=t["id"], chunks=sorted({str(c) for c in pk.df.chunk.values[rows]}),
+            t_first=Time(t["t_first"], format="jd").isot[:16], t_last=Time(t["t_last"], format="jd").isot[:16],
+            n_win=t["n_win"], n_ind=t["n_ind"], snr_sum=float(t["snr_sum"]), snr_max=float(t["snr_max"]),
+            x=float(pos[0]), y=float(pos[1]), motion_px_per_frame=[float(m) for m in mot],
+            motion_toward_sun=float(mot @ to_sun), star_drift_offset=float(np.hypot(*(mot - link.SID))),
+            fit=None if f is None else dict(rms=f["rms"], maxres=f["maxres"], a=f["elements"][0], e=f["elements"][1],
+                                            i=f["elements"][2]),
+            free_fit=None if ff is None else dict(rms=ff["rms"], maxres=ff["maxres"], a=ff["elements"][0],
+                                                  e=ff["elements"][1], q=ff["elements"][0] * (1 - ff["elements"][1]),
+                                                  i=ff["elements"][2]),
+            stage1=an.stage1_ok(t, nthr), n_pass=r2.get("n_pass", 0), confirmed=bool(r2.get("confirmed", False)),
+            nearest_known=nk, fails=fails, notes=notes)
+        out.append(rec)
+        name = f"{mode}_c{t['id']}"
+        for r in rows:
+            ch = str(pk.df.chunk.values[r]); d = pk.df.iloc[r]
+            req.setdefault(ch, {}).setdefault(name, []).append(dict(
+                tref0=float(d.tref0), x=float(d.x), y=float(d.y), ox=[float(d[f"ox{s}"]) for s in range(3)],
+                oy=[float(d[f"oy{s}"]) for s in range(3)], cells=[int(d[f"cell{s}"]) for s in range(3)]))
+        print(json.dumps(rec, default=float), flush=True)
+    json.dump(out, open(A / f"{mode}_vet.json", "w"), indent=1, default=float)
+    for ch, d in req.items():
+        json.dump([dict(name=k, peaks=v) for k, v in d.items()], open(A / f"{mode}_cutreq_{ch}.json", "w"))
+
+
+if __name__ == "__main__":
+    mode = sys.argv[1]
+    chunks = sys.argv[2].split(",") if len(sys.argv) > 2 else ["A", "B", "C"]
+    nbest = int(sys.argv[3]) if len(sys.argv) > 3 else 5
+    main(mode, chunks, nbest)
