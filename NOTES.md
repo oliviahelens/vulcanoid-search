@@ -526,3 +526,32 @@ fakes2 + shuffle1; worker C fakes3.
   short, fast passes close to the Sun (bright background, fewer independent windows) are.
 - Hidden and visible fakes agree (visible: confirmed 0.51 at 4–5 km vs 0.43 hidden; 0.93 vs 0.80 at 5–6 km). The
   visible 6–8 km dip (0.77) is small-number scatter (31 fakes).
+
+## 2026-12-12 — Vetting the five real stage-1 detections (stage 2 part 2/3 done here: 1 anchor, 6,872 pairs, 0 accepted)
+- **Known objects, deeper than the veto list.** JPL sb_ident (two-pass, numerical orbits; observer = STEREO-A/B
+  heliocentric ICRF state from Horizons; 3°×3° box, V ≤ 18) at each detection's strongest window: nothing within
+  11 px of any of them (`results/analysis/real_sbident.json`). Nearest: 2081 → 36 px, 155 → 30 px (769 Tatjana,
+  V 14.5; offset grows 22 → 38 px over the day, so not it), 235 → 13.5 px (2459 Spellmann, V 17.1), 267 → 11.3 px
+  (7889 1994 LX, V 16.8) and 12.4 px (983 Gunila, V 15.7), 1390 → 18.8 px (V 17.8).
+- **Brightness check.** S/N of real-mode peaks attributed to known asteroids vs Horizons V
+  (`results/analysis/real_known_snr_vs_V.csv`): median S/N 11 at V 12.5–13 (HI-1A), 10 at V 12–13 (HI-1B); peaks
+  "attributed" to objects fainter than V ≈ 14 have S/N 6 whatever V is (chance coincidences inside the veto radius).
+  The detections' strongest windows (S/N 7–12) therefore correspond to V ≈ 12.5–14. Any asteroid that bright is
+  catalogued, and sb_ident lists none: they are not unknown main-belt asteroids.
+- **Images** (`results/figures/candidates/real_c*_<chunk>.png`, half-day stacks along each peak's own track,
+  S/N units; the "S/N 0.0" row labels are a display bug: the requests carry no S/N):
+  - 235 (E) and 267 (E): clusters of blobs and short streaks that change from window to window; the field is the
+    Galactic plane near the anticentre (late April). Star-subtraction residuals in a crowded field.
+  - 1390 (C): a vertical +/− pair in the first window next to the bright inner corona (x ≈ 930 of 1024), faint
+    blobs after; one sub-window masked. Artefact.
+  - 155 (SB3): a pair of blobs ~5 px apart with dark lobes, in all five windows, moving steadily at 1.05 px/frame
+    (stars 1.40). Looks like a star-subtraction dipole; not a catalogued object. Unexplained beyond that.
+  - 2081 (SB2): a sharp vertical stripe through every window. Checked in 29 raw Level-2 frames (2009-01-26 12:09 →
+    01-27 06:49, downloaded to `data/raw/sb2_check`): shifted along 2081's track they show a **curved arc ~250 px
+    long**, concave towards Venus (V −4.5, just outside the region), moving at −1.87 px/frame while Venus moves at
+    +1.67. The point-source filter picked up the arc's vertical apex. A reflection ghost of Venus, not an object
+    (`results/figures/candidates/real_c2081_venus_ghost.png`).
+- Free (unconstrained) orbit fits: 267 and 1390 give sungrazer-like q < 0.06 AU, but over 1–3 days from one
+  spacecraft these fits are unconstrained (e up to 0.89); none of the five is near a catalogued sungrazer.
+- All five lie at the edge of the fit prior (e = 0.50 for 267, 1390, 2081; a = 0.35 for 155, 235) or are retrograde
+  (155, 267), which also argues against real vulcanoids. The pre-registered decision is stage 2.
