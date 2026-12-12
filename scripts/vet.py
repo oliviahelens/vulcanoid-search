@@ -59,10 +59,11 @@ def main(mode, chunks, nbest):
     sj = A / "summary.json"
     nthr = json.load(open(sj)).get("nind_threshold", an.NIND_STAGE1) if sj.exists() else an.NIND_STAGE1
     good = [t for t in s1 if an.stage1_ok(t, nthr)]
-    key = lambda t: (s2.get(t["id"], {}).get("confirmed", False), s2.get(t["id"], {}).get("n_pass", 0), t["n_ind"],
-                     t["snr_sum"])
+    key = lambda t: (s2.get(t["id"], {}).get("confirmed", False), s2.get(t["id"], {}).get("n_pass_loo") or 0,
+                     s2.get(t["id"], {}).get("n_pass", 0), t["n_ind"], t["snr_sum"])
     good.sort(key=key, reverse=True)
-    rest = sorted([t for t in s1 if t not in good and t["n_ind"] >= 2 and not t["sidereal"]],
+    gid = {t["id"] for t in good}
+    rest = sorted([t for t in s1 if t["id"] not in gid and t["n_ind"] >= 2 and not t["sidereal"]],
                   key=lambda t: (t["n_ind"], t["snr_sum"]), reverse=True)
     cands = good + rest[:max(0, nbest - len(good))]
     out, req = [], {}
@@ -92,7 +93,11 @@ def main(mode, chunks, nbest):
             notes.append(f"a distant orbit fits better (a = {ff['elements'][0]:.2f} AU, rms {ff['rms']:.2f} px)")
         if ff is not None and ff["elements"][0] * (1 - ff["elements"][1]) < 0.06:
             notes.append("free fit has a sungrazer-like perihelion (q < 0.06 AU)")
-        if not r2.get("confirmed"): fails.append(f"not confirmed: reappears in {r2.get('n_pass', 0)} other passes (< {an.N_CONFIRM})")
+        if not r2.get("confirmed"):
+            msg = f"not confirmed: reappears in {r2.get('n_pass', 0)} other passes"
+            if r2.get("n_pass_loo") is not None:
+                msg += f", {r2['n_pass_loo']} of them predicted within {an.LOO_PX} px by orbits fitted without them"
+            fails.append(msg + f" (need {an.N_CONFIRM})")
         rec = dict(
             id=t["id"], spacecraft=sc, chunks=sorted({str(c) for c in pk.df.chunk.values[rows]}),
             t_first=Time(t["t_first"], format="jd").isot[:16], t_last=Time(t["t_last"], format="jd").isot[:16],
@@ -104,15 +109,20 @@ def main(mode, chunks, nbest):
             free_fit=None if ff is None else dict(rms=ff["rms"], maxres=ff["maxres"], a=ff["elements"][0],
                                                   e=ff["elements"][1], q=ff["elements"][0] * (1 - ff["elements"][1]),
                                                   i=ff["elements"][2]),
-            stage1=an.stage1_ok(t, nthr), n_pass=r2.get("n_pass", 0), confirmed=bool(r2.get("confirmed", False)),
+            stage1=an.stage1_ok(t, nthr), n_pass=r2.get("n_pass", 0), n_pass_loo=r2.get("n_pass_loo"),
+            loo_offsets_px=r2.get("loo"), confirmed=bool(r2.get("confirmed", False)),
+            other_pass_chains=(r2.get("final") or {}).get("kept", []),
             nearest_known=nk, fails=fails, notes=notes)
         out.append(rec)
-        name = f"{mode}_c{t['id']}"
-        for r in rows:
-            ch = str(pk.df.chunk.values[r]); d = pk.df.iloc[r]
-            req.setdefault(ch, {}).setdefault(name, []).append(dict(
-                tref0=float(d.tref0), x=float(d.x), y=float(d.y), ox=[float(d[f"ox{s}"]) for s in range(3)],
-                oy=[float(d[f"oy{s}"]) for s in range(3)], cells=[int(d[f"cell{s}"]) for s in range(3)]))
+        byid = {x["id"]: x for x in s1}
+        groups = [(f"{mode}_c{t['id']}", rows)] + [(f"{mode}_c{t['id']}_pass{b}", np.asarray(byid[b]["rows"]))
+                                                   for b in rec["other_pass_chains"]]
+        for name, rr in groups:
+            for r in rr:
+                ch = str(pk.df.chunk.values[r]); d = pk.df.iloc[r]
+                req.setdefault(ch, {}).setdefault(name, []).append(dict(
+                    tref0=float(d.tref0), x=float(d.x), y=float(d.y), ox=[float(d[f"ox{s}"]) for s in range(3)],
+                    oy=[float(d[f"oy{s}"]) for s in range(3)], cells=[int(d[f"cell{s}"]) for s in range(3)]))
         print(json.dumps(rec, default=float), flush=True)
     json.dump(out, open(A / f"{mode}_vet.json", "w"), indent=1, default=float)
     for ch, d in req.items():

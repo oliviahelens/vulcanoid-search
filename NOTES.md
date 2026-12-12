@@ -329,8 +329,8 @@ Season analysis with two spacecraft (vulcan.link, scripts/analyse.py):
 
 Workers finished chunk B (979 frames) and chunk C (989 frames); results are copied into this branch.
 Noise peaks in the shuffle2 stacks fall steadily through the season (median per window: A 155, C 24; total
-A 15287, B 6153, C 2867). This is expected: in December HI-1A's field contains the Galactic centre, and by
-February it has moved off it.
+A 15287, B 6153, C 2867). ~~This is expected: in December HI-1A's field contains the Galactic centre, and by
+February it has moved off it.~~ Wrong; corrected in "Noise sources by chunk" below (it is mainly Mercury).
 
 Chunk C on its own (pipeline unchanged; only visible fakes were inspected):
 
@@ -371,3 +371,86 @@ Profiling stage-1 orbit fits: ~75% of the time was thread start-up in the parall
 no threads; bit-identical output for n = 1…5000) and `link.predict` uses it for ≤ 64 states. Chunk C fakes1 stage 1:
 924 s → 168 s; all 347 fits identical (state to 1e-12, same rms). Projected full-season analysis (9 chunks, 3 fake
 sets) drops from ~15 h to ~4 h.
+
+## 2026-12-12 — Chunk E in; noise sources by chunk (correction)
+Worker C finished chunk E (1010 frames, 97 known objects: 71 asteroids, 20 comets). Stored peaks:
+
+| chunk | shuffle2 | shuffle3 | real | real / shuffle |
+|---|---|---|---|---|
+| A | 15286 | 15435 | 29437 | 1.9 |
+| B | 6152 | 5766 | 18077 | 3.0 |
+| C | 2866 | 2765 | 14238 | 5.1 |
+| D | 5930 | 5797 | 18883 | 3.2 |
+| E | 15948 | 15229 | 38421 | 2.5 |
+| F | 10221 | 9369 | 36847 | 3.8 |
+
+(The real excess is mostly known asteroids, comets and planets; real-mode peaks were only counted, not inspected.)
+
+**Correction.** I wrote above that chunk A is noisy because HI-1A's field holds the Galactic centre. It does not:
+the search region (from the stored WCS, region centre) is at b ≈ −34° → −54° in A, −55° → −60° in B–C,
+−25° → +1° in E and +1° → +25° in F. What the shuffle2 noise peaks show:
+- **A:** peaks sit in a band at y ≈ 400–460, strongest next to the occulter. That is Mercury's track (V ≈ −1.4,
+  enters at x ≈ 1003 on 12-24 and leaves past x ≈ 453 on 01-06) despite its 30-px mask. Windows with Mercury within
+  150 px of the region: median 180 peaks (70 windows); other windows: 85 (38 windows). The remaining excess over C (23)
+  is not pinned down; Jupiter (V −1.9) sits just behind the occulter edge at the start of A and Venus (V −4.0)
+  ~6° beyond the far edge.
+- **A–D:** 59–73% of peaks fall in the third of the region nearest the Sun (coronal residuals).
+- **E–F:** peaks spread evenly over the field (each third 29–37%): the region crosses the Galactic plane near the
+  anticentre (l ≈ 180°) at the end of April.
+The shuffles measure all of this directly, so the threshold rule needs no change; it matters for the README's
+"what limited the search".
+
+## 2026-12-12 — Preview: HI-1A chunks A–F together (162 days), before STEREO-B is in
+Ran truth/stage 1/stage 2 over A–F for shuffle2, shuffle3 and fakes1 (only *visible* fakes looked at; hidden fakes
+and real mode not touched). Purpose: check the analysis at full-season length and see what the extension buys.
+- shuffle2: 56 403 peaks, 343 chains with ≥ 3 independent windows, **1 good orbit** (chunk E, 2009-04-15 → 04-19,
+  n_ind 5, rms 0.58 px, e = 0.50 at the prior edge; the region is crossing the Galactic plane then), 0 confirmed.
+- shuffle3: 54 361 peaks, 280 chains, **0 good orbits**, 0 confirmed.
+- Mean of shuffles 2–3: 0.5 stage-1 false alarms per season → n_ind ≥ 3 would stand (to be re-decided on all nine
+  chunks).
+- fakes1: 192 249 peaks, 1342 good stage-1 orbits, 1310 anchors, 156 confirmed (stage 1 1678 s, stage 2 2287 s,
+  both sharing the CPUs with chunk SB1).
+
+Visible fakes1, A–F (n per bin is small: 6–25 above 4 km):
+
+| D (km) | n | stage 1 | confirmed |
+|---|---|---|---|
+| 0.5–2 | 83 | 0.00 | 0.00 |
+| 2–4 | 41 | 0.02 | 0.00 |
+| 4–5 | 13 | 0.77 | 0.62 |
+| 5–6 | 12 | 0.92 | 0.92 |
+| 6–8 | 6 | 1.00 | 1.00 |
+| 8–10 | 9 | 1.00 | 0.89 |
+| 10–14 | 23 | 0.91 | 0.87 |
+| 14–20 | 25 | 0.96 | 0.96 |
+
+D ≥ 6 km by a: 0.07–0.10 0.76 confirmed (n 21), 0.10–0.21 1.00 (n 42). Every visible fake now has ≥ 4 true passes
+(80 days gave 0–11% at a > 0.16). Compared with A–C alone (5–6 km 0.50, 6–8 km 0.83), the extension mostly lifts the
+multi-pass step; the floor (nothing below 4 km) is set by single-pass sensitivity and does not move.
+
+## 2026-12-12 — HI-1B photometry: fakes were too bright; HI-1B fake sets re-run
+Question: HI-1B fakes were injected with HI-1A's zero point (ZP 11.27). Is that right for HI-1B?
+Both cameras' Level-2 frames are in DN/s/CCDPIX with no conversion to physical units, so each camera's own
+sensitivity matters.
+- **Method.** The pilot's known-asteroid method (`scripts/zp_check.py`): star-subtract each frame with sidereally
+  aligned neighbours, subtract a 15-px median, stack cutouts along the Horizons track (seen from each spacecraft),
+  r = 2.5 px aperture, ZP = V + 2.5 log10(flux). Same code and same days for both cameras: asteroids with V < 13.5
+  in the field ≥ 20 frames, centroid within 1.5 px. Logs: `results/calib/`.
+- **Results.**
+
+  | days | HI-1A | HI-1B | A − B |
+  |---|---|---|---|
+  | 2008-12-12 → 12-15 | median 11.51 (9 objects, sd 0.21) | 11.26 (7, sd 0.20) | 0.25 |
+  | 2008-12-29 → 01-01 | 11.42 (6; asteroid 47 excluded: it sits on Mercury's track, flux ×20) | 11.17 (6, sd 0.12) | 0.25 (means 0.28) |
+
+  The same asteroid measured on the two date ranges repeats to ±0.15 mag. The PSF width is the same in both cameras
+  (moment sigma of the stacks 1.10–1.13 vs 1.04–1.12 px), so the deficit is sensitivity, not a broader PSF.
+  Apertures of r = 4.5 px are too noisy to use (the 15-px median filter eats the wings).
+- **Consequence.** With ZP 11.27, HI-1A fakes are ~0.23 mag *fainter* than real objects of the same V (the
+  deliberate margin, which offsets the fakes' ideal Gaussian PSF), but HI-1B fakes were about as bright as real
+  objects, i.e. ~0.25 mag brighter than the HI-1A convention. That would flatter the efficiency.
+- **Fix.** Per-camera injection ZP (`SCCONF[...]["zp"]`): A 11.27 (unchanged), B 11.27 − 0.25 = **11.02**. If the
+  offset were not real, the change only makes the HI-1B fakes fainter (more conservative). Re-run for SB1–SB3: fake
+  preprocessing and stacks of fakes1–3 only; the real and shuffled stacks do not involve the ZP and are kept.
+  Cached prepared fake frames are deleted first (the prep step skips existing day files).
+- Neither the hidden fakes nor any real-mode output were looked at for this.
