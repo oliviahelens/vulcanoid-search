@@ -39,22 +39,23 @@ def block_std(img, box=32):
     return map_coordinates(s, [CY, CX], order=1, mode="nearest")
 
 
-def fake_positions(fk, hdr, obs_fn, nsub=fakes.N_SUB):
-    """Pixel positions (n, nsub) at sub-exposure times, and V magnitudes (n,) at mid-exposure."""
+def fake_positions(fk, hdr, obs_fn, hdrs, jds, nsub=fakes.N_SUB):
+    """Pixel positions (n, nsub) at sub-exposure times (Sun-fixed frame, so trails include the camera's motion
+    relative to the stars), and V magnitudes (n,) at mid-exposure. hdrs/jds: neighbouring frames for interpolation."""
     t0, t1 = Time(hdr["DATE-OBS"]).jd, Time(hdr["DATE-END"]).jd
     ts = t0 + (np.arange(nsub) + 0.5) / nsub * (t1 - t0)
     n = len(fk["a"])
     rel, hel = fastorb.apparent(fk["a"], fk["e"], fk["i"], fk["om"], fk["w"], fk["ma"], fk["epoch"], ts, obs_fn(ts))
-    from .orbits import to_pixels
-    px, py = to_pixels(rel, [hdr] * nsub)
+    from .orbits import to_pixels_t
+    px, py = to_pixels_t(rel, ts, hdrs, jds)
     m = nsub // 2
     r = np.linalg.norm(hel[:, m], axis=1); dl = np.linalg.norm(rel[:, m], axis=1)
     V = fakes.vmag(fk["D"], r, dl, fakes.phase_angle(hel[:, m], rel[:, m]))
     return px, py, V
 
 
-def inject_all(img, hdr, fk, obs_fn):
-    px, py, V = fake_positions(fk, hdr, obs_fn)
+def inject_all(img, hdr, fk, obs_fn, hdrs, jds):
+    px, py, V = fake_positions(fk, hdr, obs_fn, hdrs, jds)
     inside = np.all((px > -5) & (px < 1029) & (py > -5) & (py < 1029), axis=1)
     flux = 10 ** (-0.4 * (V - ZP))
     out = img.copy()

@@ -102,7 +102,7 @@ def _prep_day(args):
     for i in range(lo, hi):
         img, h = frames.load(idx["files"][i])
         if fk is not None:
-            img = preprocess.inject_all(img, h, fk, obs_fn)
+            img = preprocess.inject_all(img, h, fk, obs_fn, idx["hdrs"], idx["jd"])
         raw.append(preprocess.highpass_full(img)); hdrs.append(h)
     filt = [spline_filter(r.astype(np.float64), order=3).astype(np.float32) for r in raw]
     snr = np.array([preprocess.process(raw, filt, hdrs, i - lo) for i in core], np.float16)
@@ -156,9 +156,8 @@ def build_libs():
             continue
         tc = Time(CORE[0]).jd + (b + 0.5) * LIB_DAYS
         tref = tc + np.arange(NSUB) * S * DT
-        hdr_ref = [idx["hdrs"][int(np.argmin(abs(idx["jd"] - t)))] for t in tref]
         t = time.time()
-        lib, n_in = library.build(tref, hdr_ref, obs_fn, preprocess.REGION, TILE, LIB_SAMPLES,
+        lib, n_in = library.build(tref, idx["hdrs"], idx["jd"], obs_fn, preprocess.REGION, TILE, LIB_SAMPLES,
                                   np.random.default_rng(1000 + b), epoch=tref[0])
         y0, y1, x0, x1 = preprocess.REGION
         ntiles = ((y1 - y0 + TILE - 1) // TILE) * ((x1 - x0 + TILE - 1) // TILE)
@@ -208,6 +207,9 @@ def stack_mode(mode):
         start, mc, mox, moy = libcache[b]
         allm = [i for m in w["members"] for i in m]
         data = {i: store.get(i, idx) for i in allm}
+        # remove structure fixed in the (Sun-fixed) frame: per-pixel median over the window's frames
+        med = np.median(np.array([data[i] for i in allm]), axis=0)
+        data = {i: data[i] - med for i in allm}
         if shuffle_seed is not None:      # shuffled time order: permute frame data among the window's time slots
             perm = np.random.default_rng(shuffle_seed * 100000 + w["w"]).permutation(allm)
             data = {i: data[j] for i, j in zip(allm, perm)}
@@ -247,8 +249,7 @@ def stack_mode(mode):
 def fake_truth(fk, w, idx, obs_fn, sub, snr):
     """Per fake in this window: position/velocity at the sub-window reference times, V, and the S/N obtained by
     stacking along its own (quantised) true track ('forced'), plus the blind-search S/N map value at its position."""
-    hdr_ref = [idx["hdrs"][int(np.argmin(abs(idx["jd"] - t)))] for t in w["tref"]]
-    x, y, u, v = _fake_track(fk, w["tref"], hdr_ref, obs_fn)
+    x, y, u, v = _fake_track(fk, w["tref"], idx["hdrs"], idx["jd"], obs_fn)
     y0, y1, x0, x1 = preprocess.REGION
     H, W = y1 - y0, x1 - x0
     rel, hel = fastorb.apparent(fk["a"], fk["e"], fk["i"], fk["om"], fk["w"], fk["ma"], fk["epoch"],
@@ -276,12 +277,12 @@ def fake_truth(fk, w, idx, obs_fn, sub, snr):
     return rows
 
 
-def _fake_track(fk, tref, hdr_ref, obs_fn):
-    from vulcan.orbits import to_pixels
+def _fake_track(fk, tref, hdrs, jds, obs_fn):
+    from vulcan.orbits import to_pixels_t
     t3 = np.concatenate([tref - DT / 2, tref, tref + DT / 2])
     rel, _ = fastorb.apparent(fk["a"], fk["e"], fk["i"], fk["om"], fk["w"], fk["ma"], fk["epoch"], t3, obs_fn(t3))
     n = len(tref)
-    px, py = to_pixels(rel, list(hdr_ref) * 3)
+    px, py = to_pixels_t(rel, t3, hdrs, jds)
     return px[:, n:2 * n], py[:, n:2 * n], px[:, 2 * n:] - px[:, :n], py[:, 2 * n:] - py[:, :n]
 
 

@@ -55,3 +55,19 @@ def to_pixels(rel, hdrs):
     for k, h in enumerate(hdrs):
         px[:, k], py[:, k] = frames.wcs_radec(h).world_to_pixel_values(ra[:, k], dec[:, k])
     return px, py
+
+
+def to_pixels_t(rel, ts, hdrs, jds):
+    """Pixel coordinates in the Sun-fixed image frame at times ts (m,), for observer->object vectors rel (n, m, 3).
+    The RA/Dec->pixel mapping changes with time (the camera turns with STEREO-A, stars drift ~1.4 px/frame), so for
+    each time the mapping is interpolated linearly between the two frames (hdrs, mid-times jds, sorted) around it."""
+    ra, dec = ephem.radec_from_vec(rel)
+    px = np.empty(ra.shape); py = np.empty(ra.shape)
+    jds = np.asarray(jds)
+    for k, t in enumerate(ts):
+        a = int(np.clip(np.searchsorted(jds, t) - 1, 0, len(jds) - 2)); b = a + 1
+        xa, ya = frames.wcs_radec(hdrs[a]).world_to_pixel_values(ra[:, k], dec[:, k])
+        xb, yb = frames.wcs_radec(hdrs[b]).world_to_pixel_values(ra[:, k], dec[:, k])
+        f = (t - jds[a]) / (jds[b] - jds[a])
+        px[:, k] = xa + f * (xb - xa); py[:, k] = ya + f * (yb - ya)
+    return px, py

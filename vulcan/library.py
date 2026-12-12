@@ -18,20 +18,20 @@ def window_geometry(jd_frames, S):
     return subs, tref
 
 
-def track_samples(el, epoch, tref, hdr_ref, obs_fn):
+def track_samples(el, epoch, tref, hdrs, jds, obs_fn):
     """Pixel positions and velocities (px / frame) at each reference time. obs_fn(jd array) -> STEREO-A xyz (n,3).
-    hdr_ref: headers whose WCS to use at each reference time."""
+    hdrs, jds: frame headers and mid-times used to interpolate the RA/Dec->pixel mapping in time."""
     t3 = np.concatenate([tref - STEP / 2, tref, tref + STEP / 2])
     n_ = len(el["a"])
     rel, _ = fastorb.apparent(el["a"], el["e"], el["i"], el["om"], el["w"], el["ma"], np.full(n_, epoch), t3, obs_fn(t3))
     n = len(tref)
-    px, py = orbits.to_pixels(rel, list(hdr_ref) * 3)
+    px, py = orbits.to_pixels_t(rel, t3, hdrs, jds)
     x0, x1, x2 = px[:, :n], px[:, n:2 * n], px[:, 2 * n:]
     y0, y1, y2 = py[:, :n], py[:, n:2 * n], py[:, 2 * n:]
     return x1, y1, x2 - x0, y2 - y0
 
 
-def build(tref, hdr_ref, obs_fn, region, tile, n_samples, rng, batch=200000, epoch=None, report=None):
+def build(tref, hdrs, jds, obs_fn, region, tile, n_samples, rng, batch=200000, epoch=None, report=None):
     """Return dict tile -> int array (n_motions, 3*NS) of distinct quantised tracks [ox..., oy..., cell...], and the
     number of samples that fell in the region. region = (ymin, ymax, xmin, xmax) in full-frame pixels."""
     ymin, ymax, xmin, xmax = region
@@ -42,7 +42,7 @@ def build(tref, hdr_ref, obs_fn, region, tile, n_samples, rng, batch=200000, epo
     n_in = 0
     for b0 in range(0, n_samples, batch):
         el = orbits.sample(min(batch, n_samples - b0), rng)
-        x, y, u, v = track_samples(el, epoch, tref, hdr_ref, obs_fn)
+        x, y, u, v = track_samples(el, epoch, tref, hdrs, jds, obs_fn)
         x = x - xmin; y = y - ymin
         ins = (x[:, 0] >= 0) & (x[:, 0] < W) & (y[:, 0] >= 0) & (y[:, 0] < H)
         c, okc = stack.cell_index(u, v)

@@ -171,3 +171,16 @@ Checked and OK: ecliptic→equatorial rotation, orbit orientation (P, Q vectors)
 definition, H(D, p) formula, Mallama 2002 Mercury phase polynomial, library/stacker offset and tile conventions,
 sub-stack shift direction, velocity-cell rounding (≤ 0.25 px over a sub-window), fake trailing over 30 sub-exposures,
 hidden flag split (600 / 600).
+
+### Bug found in the self-review: velocities in the wrong frame (fixed 2026-12-12)
+- Symptom: fakes stacked along their *own* true track gave S/N ≈ 0 below 6 km and only 4.9 for a 19 km fake whose
+  single-frame S/N was 7.6 (expected ≈ 30 for 18 frames; summing its frames by hand gave 23).
+- Cause: track velocities (library, fake truth table) and fake trails within an exposure were computed with a *single*
+  frame's RA/Dec WCS, i.e. relative to the stars. The images are Sun-fixed; the camera turns with STEREO-A and stars drift
+  ~1.4 px per frame. So every sub-stack velocity was off by the star drift (example: true +0.95 px/frame, computed
+  −0.56), smearing objects by up to ~4 px. Track positions also used the nearest frame's WCS (up to ~0.7 px off).
+- Fix: `orbits.to_pixels_t` interpolates the RA/Dec→pixel mapping linearly in time between the two frames around each
+  epoch. Used for the motion library, fake truth tables and fake injection (trails now include the camera motion).
+  The known-asteroid pilot was not affected (each frame used its own WCS at its own mid-time; offsets ≤ 0.5 px).
+- Consequence: libraries and fake runs made before the fix are discarded; first shuffle false-alarm counts (≈200 peaks
+  ≥ 6σ per window) were made with wrong velocity cells and are superseded.
