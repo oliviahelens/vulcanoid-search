@@ -265,12 +265,13 @@ def stack_mode(mode):
            + [f"oy{s}" for s in range(NSUB)] + [f"cell{s}" for s in range(NSUB)])
     with gzip.open(RES / f"cands_{mode}.csv.gz", "wt", newline="") as fh:
         wr = csv.writer(fh); wr.writerow(hdr); wr.writerows(cand_rows)
-    with open(RES / f"windows_{mode}.csv", "w", newline="") as fh:
-        keys = sorted({k for r in win_rows for k in r}, key=lambda k: list(win_rows[-1]).index(k) if k in win_rows[-1] else 99)
-        wr = csv.DictWriter(fh, fieldnames=keys); wr.writeheader(); wr.writerows(win_rows)
     if fake_rows:
         with gzip.open(RES / f"fakes_{mode}.csv.gz", "wt", newline="") as fh:
             wr = csv.DictWriter(fh, fieldnames=list(fake_rows[0])); wr.writeheader(); wr.writerows(fake_rows)
+    # written last: its presence marks the mode as finished (see 'all')
+    with open(RES / f"windows_{mode}.csv", "w", newline="") as fh:
+        keys = sorted({k for r in win_rows for k in r}, key=lambda k: list(win_rows[-1]).index(k) if k in win_rows[-1] else 99)
+        wr = csv.DictWriter(fh, fieldnames=keys); wr.writeheader(); wr.writerows(win_rows)
     log(mode, "done:", len(cand_rows), "stored peaks")
 
 
@@ -323,11 +324,14 @@ if __name__ == "__main__":
     elif cmd == "stack":
         stack_mode(sys.argv[3])
     elif cmd == "all":
+        # rerunnable: libraries and prepared days are skipped file by file, finished stack modes are skipped whole
+        def done(m):
+            return (RES / f"windows_{m}.csv").exists()
         build_libs()
         prep("real")
         for m in ("shuffle1", "shuffle2", "shuffle3"):
-            stack_mode(m)
+            if not done(m): stack_mode(m)
         for m in ("fakes1", "fakes2", "fakes3"):
-            prep(m); stack_mode(m)
-        stack_mode("real")
+            if not done(m): prep(m); stack_mode(m)
+        if not done("real"): stack_mode("real")
         log("ALL DONE")
