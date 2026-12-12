@@ -19,6 +19,48 @@ FIG = REPO / "results" / "figures"; FIG.mkdir(parents=True, exist_ok=True)
 DBINS = np.array([0.5, 1, 2, 3, 4, 5, 6, 8, 10, 14, 20.0])
 
 
+K_MAX = 30.0
+
+
+def fit_eff(D, y, x0=None):
+    """Maximum-likelihood fit of eps(D) = eps_max / (1 + (D/D50)^-k) to per-fake outcomes y (0/1).
+    Returns (eps_max, D50, k, D90 or nan, eps at 5.7 km), and the raw parameters for warm starts."""
+    from scipy.optimize import minimize
+    D = np.asarray(D, float); y = np.asarray(y, float)
+
+    def unpack(p):      # steepness capped at K_MAX: with few fakes near threshold the MLE otherwise runs to a step
+        return 1 / (1 + np.exp(-p[0])), np.exp(p[1]), K_MAX / (1 + np.exp(-p[2]))
+
+    def nll(p):
+        em, d50, k = unpack(p)
+        e = np.clip(em / (1 + (D / d50) ** (-k)), 1e-9, 1 - 1e-9)
+        return -np.sum(y * np.log(e) + (1 - y) * np.log(1 - e))
+    starts = [x0] if x0 is not None else [[a, np.log(d), k] for a in (1.0, 3.0) for d in (2, 4, 7)
+                                                for k in (-2.6, -1.4, 0.0)]
+    r = min((minimize(nll, s0, method="Nelder-Mead", options=dict(xatol=1e-4, fatol=1e-6, maxiter=4000)) for s0 in starts),
+            key=lambda r: r.fun)
+    em, d50, k = unpack(r.x)
+    d90 = d50 * (em / 0.9 - 1) ** (-1 / k) if em > 0.9 else np.nan
+    return dict(eps_max=em, D50=d50, k=k, D90=d90, eps_5p7=em / (1 + (5.7 / d50) ** (-k))), r.x
+
+
+def fit_with_errors(D, y, nboot=1000, seed=1):
+    best, x = fit_eff(D, y)
+    rng = np.random.default_rng(seed); D = np.asarray(D); y = np.asarray(y)
+    boot = {k: [] for k in best}
+    for _ in range(nboot):
+        i = rng.integers(0, len(D), len(D))
+        b, _ = fit_eff(D[i], y[i], x0=x)
+        for k in b:
+            boot[k].append(b[k])
+    out = {}
+    for k in best:
+        v = np.array(boot[k]); v = v[np.isfinite(v)]
+        lo, hi = (np.percentile(v, [16, 84]) if len(v) else (np.nan, np.nan))
+        out[k] = dict(best=float(best[k]), lo=float(lo), hi=float(hi), finite_frac=float(len(v) / nboot))
+    return out
+
+
 def good(t, nind):
     return an.stage1_ok(t, nind)
 
@@ -114,6 +156,14 @@ def main():
                                  npass_ge4=float((npass[m] >= 4).mean())))
         summ["efficiency_vs_a_D_ge_6"] = tabA
         print("hidden fakes D >= 6 km by a:", tabA)
+        # ---- size limit (definition fixed in NOTES before scoring): fit to the hidden fakes
+        lim = {}
+        for name, m in (("all_a", H == 1), ("a_ge_0.10", (H == 1) & (a >= 0.10))):
+            for lev, y in (("confirmed", conf), ("stage1", det)):
+                lim[f"{lev}_{name}"] = fit_with_errors(D[m], y[m].astype(float))
+        summ["limit"] = lim
+        for kk, v in lim.items():
+            print(f"{kk:>22}: " + "  ".join(f"{q} {v[q]['best']:.2f} [{v[q]['lo']:.2f}, {v[q]['hi']:.2f}]" for q in v))
         fig, ax = plt.subplots(1, 2, figsize=(10, 4))
         for h, ls in ((1, "-"), (0, ":")):
             ms = [((D >= lo) & (D < hi) & (H == h)) for lo, hi in zip(DBINS[:-1], DBINS[1:])]
@@ -121,6 +171,10 @@ def main():
             lab = "hidden" if h else "visible"
             ax[0].plot(xc, [det[m].mean() if m.any() else np.nan for m in ms], "o" + ls, color="C0", label=f"stage 1 ({lab})")
             ax[0].plot(xc, [conf[m].mean() if m.any() else np.nan for m in ms], "s" + ls, color="C3", label=f"confirmed ({lab})")
+        dd = np.geomspace(0.5, 20, 200)
+        for key, col in (("confirmed_all_a", "C3"), ("stage1_all_a", "C0")):
+            f = {q: lim[key][q]["best"] for q in ("eps_max", "D50", "k")}
+            ax[0].plot(dd, f["eps_max"] / (1 + (dd / f["D50"]) ** (-f["k"])), "-", color=col, lw=0.8, alpha=0.6)
         ax[0].axvline(5.7, color="gray", lw=1); ax[0].text(5.8, 0.02, "Steffl+2013: 5.7 km", fontsize=8, color="gray")
         ax[0].set_xscale("log"); ax[0].set_xlabel("diameter (km), albedo 0.05"); ax[0].set_ylabel("fraction detected")
         ax[0].set_ylim(0, 1.02); ax[0].legend(fontsize=7); ax[0].set_title("Detection efficiency, season")
