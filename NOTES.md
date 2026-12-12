@@ -454,3 +454,19 @@ sensitivity matters.
   preprocessing and stacks of fakes1–3 only; the real and shuffled stacks do not involve the ZP and are kept.
   Cached prepared fake frames are deleted first (the prep step skips existing day files).
 - Neither the hidden fakes nor any real-mode output were looked at for this.
+
+## 2026-12-12 — How the size limit will be stated (fixed before the hidden fakes are scored)
+
+Written before `summary.py` is run on the nine chunks, i.e. before any hidden-fake result. The A–F preview used visible
+fakes only; it suggests the confirmed rate levels off just under 0.9 for large objects because inner orbits
+(a < 0.10 AU) have short passes. So a "90 % of all sizes above X" rule could be undefined, and binned values for ~50
+fakes per bin scatter by ±0.05. Therefore:
+- **Efficiency** = fraction of the *hidden* fakes confirmed (stage 2, at the n_ind threshold fixed from shuffles 2–3).
+  Denominator: every hidden fake, whether or not it ever entered the field, so the rate is per object drawn from the
+  orbit prior (a 0.07–0.21 AU, e ≤ 0.15, i ≤ 15°, random phase). Stage 1 (single pass) reported alongside.
+- **Fit:** ε(D) = ε_max / (1 + (D / D50)^−k), maximum likelihood with binomial counts per fake. Uncertainties by
+  bootstrap over fakes (1000 resamples, 16–84 %).
+- **Size limit (headline):** D50 (half of all vulcanoids that size would have been confirmed) and D90 (ε = 0.9).
+  If ε_max < 0.9, D90 is reported for a ≥ 0.10 AU only, and ε_max is given for the full prior.
+- **Comparison with Steffl et al. (5.7 km):** ε at 5.7 km from the fit, and the binned 5–6 km rate.
+- Binned tables (hidden; visible shown separately) as in `summary.py`.
