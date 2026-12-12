@@ -15,6 +15,8 @@ from multiprocessing import Pool
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 # spacecraft of this run (vulcan.SCCONF): chunks SB* are STEREO-B; set before any vulcan module is imported
 os.environ["VULCAN_SC"] = "B" if len(sys.argv) > 1 and sys.argv[1].upper().startswith("SB") else "A"
+# season (vulcan.SEASONS): chunks Y* are the second HI-1A year
+os.environ["VULCAN_SEASON"] = "2010" if len(sys.argv) > 1 and sys.argv[1].upper().startswith("Y") else "2009"
 import numpy as np
 from scipy.ndimage import maximum_filter, spline_filter
 from astropy.time import Time
@@ -35,6 +37,11 @@ CHUNKS = {  # core = window start dates (inclusive); dl = frames used (core + ma
     "PILOT": (("2008-12-10", "2008-12-15"), ("2008-12-10", "2008-12-16")),
     "SBPILOT": (("2009-01-05", "2009-01-06"), ("2009-01-04", "2009-01-07")),   # HI-1B test days
 }
+# second HI-1A year (season 2010): Y01-Y13, 28-day cores from 2009-12-10 to 2010-12-08, frames core +- 1 day
+for _k in range(13):
+    _c0 = Time("2009-12-10").jd + 28 * _k
+    _d = lambda jd: Time(jd, format="jd").iso[:10]
+    CHUNKS[f"Y{_k + 1:02d}"] = ((_d(_c0), _d(_c0 + 27)), (_d(_c0 - 1), _d(_c0 + 28)))
 S = 6                 # frames per sub-window
 NSUB = 3              # sub-windows per window (half day)
 WSTEP = 9             # window start step (slots) = quarter day
@@ -347,9 +354,29 @@ if __name__ == "__main__":
             return (RES / f"windows_{m}.csv").exists()
         run("lib")
         run("prep", "real")
-        for m in ("shuffle1", "shuffle2", "shuffle3"):
-            if not done(m): run("stack", m)
-        for m in ("fakes1", "fakes2", "fakes3"):
-            if not done(m): run("prep", m); run("stack", m)
-        if not done("real"): run("stack", "real")
+        if CH.upper().startswith("Y"):
+            # second year: all preparation first, then the raw frames can go (VULCAN_DROP_RAW=1: delete this chunk's
+            # raw days that the next Y chunk does not use); one shuffle only (shuffle2, the base season's
+            # false-alarm shuffle); prepared fakes are deleted once stacked (disk budget; NOTES)
+            for m in ("fakes1", "fakes2", "fakes3"):
+                if not done(m): run("prep", m)
+            if os.environ.get("VULCAN_DROP_RAW") == "1":
+                import shutil
+                nxt = CHUNKS.get(f"Y{int(CH[1:]) + 1:02d}")
+                keep = set() if nxt is None else {d8(Time(Time(nxt[1][0]).jd + k, format="jd").iso[:10])
+                                                   for k in range(40)}
+                for dd in sorted(RAW.iterdir()):
+                    if d8(DL[0]) <= dd.name <= d8(DL[1]) and dd.name not in keep:
+                        shutil.rmtree(dd)
+                log("raw days of", CH, "deleted (kept", len(keep & {x.name for x in RAW.iterdir()}), "for the next chunk)")
+            for m in ("shuffle2", "fakes1", "fakes2", "fakes3", "real"):
+                if not done(m): run("stack", m)
+                if m.startswith("fakes"):
+                    import shutil; shutil.rmtree(PREP / m, ignore_errors=True)
+        else:
+            for m in ("shuffle1", "shuffle2", "shuffle3"):
+                if not done(m): run("stack", m)
+            for m in ("fakes1", "fakes2", "fakes3"):
+                if not done(m): run("prep", m); run("stack", m)
+            if not done("real"): run("stack", "real")
         log("ALL DONE")

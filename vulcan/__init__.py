@@ -35,3 +35,37 @@ def sc_of_chunk(ch):
 SC = os.environ.get("VULCAN_SC", "A")
 CONF = SCCONF[SC]
 RAW = CONF["raw"]
+
+# Observing seasons. "2009" is the base season (chunks A-F of HI-1A, SB1-SB3 of HI-1B, 2008-12-10 -> 2009-05-20);
+# "2010" is the second HI-1A year (chunks Y01-Y13, 2009-12-10 -> 2010-12-08). Seasons are searched and linked
+# separately. An analysis run works on one season, chosen by VULCAN_SEASON (default 2009; run_chunk.py sets it from
+# the chunk name) and writes to ANALYSIS.
+#   span: observer tables (vulcan.link.observer_season); sg_window, sg_years: sungrazer perihelion window and NRL
+#   tables (scripts/sungrazers.py); comet_tp: perihelion JD range of the comets in scripts/known_objects.py;
+#   fa_max: most stage-1 false alarms in a shuffled season allowed at the n_ind threshold (1 per ~162-day base
+#   season; 2 per 364-day year, the same rate, fixed before the year-2 data were stacked; NOTES).
+SEASONS = {
+    "2009": dict(span=("2008-12-06", "2009-05-25"), sg_window=("2008-12-01", "2009-05-25"), sg_years=(2008, 2009),
+                 comet_tp=(2454600, 2455100), fa_max=1),
+    "2010": dict(span=("2009-12-05", "2010-12-13"), sg_window=("2009-12-01", "2010-12-15"), sg_years=(2009, 2010),
+                 comet_tp=(2454990, 2455720), fa_max=2),
+}
+
+
+def season_of_chunk(ch):
+    return "2010" if str(ch).upper().startswith("Y") else "2009"
+
+
+def season_of_chunks(chunks):
+    s = {season_of_chunk(c) for c in chunks}
+    assert len(s) == 1, f"chunks {chunks} span several seasons"
+    return s.pop()
+
+
+def sungrazer_file(sc, season):
+    return REPO / "results" / "known" / ("sungrazers" + ("" if sc == "A" else f"_{sc}")
+                                         + ("" if season == "2009" else f"_{season}") + ".npz")
+
+
+SEASON_ID = os.environ.get("VULCAN_SEASON", "2009")
+ANALYSIS = REPO / "results" / "analysis" if SEASON_ID == "2009" else REPO / "results" / "analysis" / f"y{SEASON_ID}"

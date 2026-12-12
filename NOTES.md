@@ -567,3 +567,38 @@ fakes2 + shuffle1; worker C fakes3.
   267 6,872; 1390 5,163; 2081 8,283 (36,208 in all). **Accepted 0, confirmed 0.** None reappears on any other pass.
 - Final `real_vet.json` (with the merged stage 2): all five fail "reappears in 0 other passes (need 3)".
 - Verdict: null result. The size limit is the one scored on the hidden fakes above (D90 5.2 km). README.md written.
+
+## 2026-12-12 — Second HI-1A year (2009-12-10 → 2010-12-08): plan fixed before any year-2 data are processed
+Asked for: add more HI-1A years; scope agreed: one more year, then decide. Written before any year-2 frame was
+preprocessed or stacked.
+- **Data.** HI-1A Level-2 `h1A_br11`, 13 chunks Y01–Y13 of 28-day cores from 2009-12-10 to 2010-12-08 (frames core
+  ± 1 day; `run_chunk.CHUNKS`). Availability probe: 36 frames/day in 2009–2010. Geometry check on raw headers: Sun at
+  (1225.2, 519.4) px on 2008-12-10, (1224.3, 519.5) on 2009-05-20, (1225.7, 519.6) on 2009-12-09; plate scale 71.93″/px
+  on all three. So the stacking region, Sun position and velocity grids are unchanged.
+- **Same pipeline and parameters**: preprocessing, track library, stacking, S/N store, linking tolerances, stage-1 and
+  stage-2 criteria, LOO 2 px, fit priors. Only season-dependent inputs change (`vulcan.SEASONS`, chunks Y* → season
+  2010): observer tables over 2009-12-05 → 2010-12-13; sungrazers with perihelion 2009-12-01 → 2010-12-15 (NRL
+  tables 2009, 2010); SBDB comets with q < 1.3 AU and perihelion 2009-06 → 2011-06; the star-drift table
+  (`sid_table`) extended with year-2 entries measured from the year-2 WCS by the same method (9-day bins of 1-day
+  baselines); outputs in `results/analysis/y2010/` and `results/figures/y2010/`.
+- **Fakes.** The same 1,200 fakes (`fakes/fakes.csv`: fixed orbits, propagated to each frame) with the same hidden
+  flags. Injection ZP 11.27 unless the known-asteroid check (`scripts/zp_check.py`, same method, on 2009-12-12 → 12-15
+  and 2009-12-29 → 2010-01-01, the base season's days one year on; base: 11.51 and 11.42) shows HI-1A has lost more
+  than 0.1 mag; then the year-2 ZP is lowered by the measured loss (fainter fakes: conservative). A gain keeps 11.27.
+- **False alarms and threshold.** One shuffled stack per chunk (shuffle2's seeds; shuffles 1 and 3 are not run, for
+  time). Keep n_ind ≥ 3 if the year-2 shuffle gives ≤ 2 stage-1 false alarms (the base season allowed ≤ 1 per ~162
+  days; 2 per 364 days is the same rate); otherwise the smallest n_ind with ≤ 2. Real-mode year-2 detections are not
+  looked at before this is fixed.
+- **Linking.** Within year 2 only: a year-2 candidate needs ≥ 3 other year-2 passes, as before. Base-season and
+  year-2 detections are not linked to each other.
+- **Scoring.** (a) Year 2 alone: `summary.py` (VULCAN_SEASON=2010), same fit and bootstrap. (b) Combined: a hidden fake
+  counts as confirmed if it is confirmed in either season (`scripts/combine.py 2009 2010`), same fit; the headline is
+  the combined confirmed D90 (all a), with D50 and ε(5.7 km). Base-season numbers stay in the report as they are.
+- **Disk.** Raw frames of a chunk are deleted once all its modes are preprocessed (`VULCAN_DROP_RAW=1`), prepared fake
+  frames once stacked; base-season raw HI-1A/B frames here are deleted (re-downloadable). Real prepared frames are
+  kept for cutouts.
+- **Split.** Here Y01–Y05; worker B Y06–Y09; worker C Y10–Y13 (one chunk at a time, the next chunk's download
+  overlapping the current run).
+- Code: season config in `vulcan/__init__.py`; `link.Ctx`/`Known`, `sungrazers.py`, `known_objects.py`,
+  `analyse.py`, `summary.py` (also writes per-fake outcomes `fake_outcomes.json`), `vet.py` made season-aware;
+  base-season `summary.py` re-run after the change: `summary.json` and `efficiency.png` unchanged byte for byte.

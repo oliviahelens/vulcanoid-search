@@ -17,7 +17,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
-from . import DATA, REPO, SCCONF, sc_of_chunk, ephem, fastorb, frames, stack
+from . import DATA, REPO, SCCONF, SEASONS, sc_of_chunk, season_of_chunks, sungrazer_file, ephem, fastorb, frames, stack
 from .orbits import to_pixels_t
 
 DT = stack.FRAME_DT            # days per frame slot (40 min)
@@ -129,12 +129,13 @@ class Pointing:
         return u / np.linalg.norm(u, axis=-1, keepdims=True)
 
 
-SEASON = ("2008-12-06", "2009-05-25")    # observer tables cover the whole searched span plus margins
+SEASON = SEASONS["2009"]["span"]    # observer tables cover the whole searched span plus margins (per season)
 
 
-def observer_season(t0=SEASON[0], t1=SEASON[1], sc="A"):
+def observer_season(t0=None, t1=None, sc="A", season="2009"):
     """STEREO-A (or -B) heliocentric ICRF position and velocity (AU, AU/day) as functions of UTC JD (hourly table,
-    cached)."""
+    cached). The table spans `season` (vulcan.SEASONS) unless t0, t1 are given."""
+    t0 = t0 or SEASONS[season]["span"][0]; t1 = t1 or SEASONS[season]["span"][1]
     cache = DATA / f"stereo{sc}_season_{t0}_{t1}.npz"
     if not cache.exists():
         tj, xyz, vxyz = ephem.vectors(SCCONF[sc]["naif"], t0, t1, "1h")
@@ -152,8 +153,9 @@ class Ctx:
 
     def __init__(self, chunks):
         self.scs = sorted({sc_of_chunk(c) for c in chunks})
+        self.season = season_of_chunks(chunks)
         self.pt = {sc: Pointing([c for c in chunks if sc_of_chunk(c) == sc]) for sc in self.scs}
-        self.obs = {sc: observer_season(sc=sc) for sc in self.scs}
+        self.obs = {sc: observer_season(sc=sc, season=self.season) for sc in self.scs}
 
 
 # ---------------------------------------------------------------- peaks
@@ -222,7 +224,7 @@ class Known:
         self.parts = []
         files = [(REPO / "results" / "known" / f"known_{ch}.npz", sc_of_chunk(ch)) for ch in chunks]
         for sc in sorted({sc_of_chunk(ch) for ch in chunks}):   # scripts/sungrazers.py (MPEC orbits), per spacecraft
-            sg = REPO / "results" / "known" / ("sungrazers.npz" if sc == "A" else f"sungrazers_{sc}.npz")
+            sg = sungrazer_file(sc, season_of_chunks(chunks))
             if sg.exists():
                 files.append((sg, sc))
         for f, sc in files:
