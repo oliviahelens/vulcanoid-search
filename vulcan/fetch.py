@@ -6,7 +6,8 @@ from pathlib import Path
 
 import requests
 
-BASE = "https://stereo-ssc.nascom.nasa.gov/data/ins_data/secchi_hi/L2/a/img/hi_1"
+from . import CONF
+BASE = f"https://stereo-ssc.nascom.nasa.gov/data/ins_data/secchi_hi/L2/{CONF['path']}/img/hi_1"
 UA = {"User-Agent": "vulcanoid-search/0.1 (research; gentle sequential downloads)"}
 
 
@@ -17,7 +18,7 @@ def list_day(day: dt.date, variant: str = "24", session=None):
     if r.status_code == 404:
         return []
     r.raise_for_status()
-    pat = re.compile(r'href="(\d{8}_\d{6}_' + re.escape(variant) + r'h1A_br11\.fts)"')
+    pat = re.compile(r'href="(\d{8}_\d{6}_' + re.escape(variant) + CONF["tag"] + r'_br11\.fts)"')
     return sorted(set(pat.findall(r.text)))
 
 

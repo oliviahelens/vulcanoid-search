@@ -3,6 +3,7 @@ import io
 import time
 import numpy as np
 import requests
+from . import CONF
 
 HORIZONS = "https://ssd.jpl.nasa.gov/api/horizons.api"
 K_GAUSS = 0.01720209895          # AU^(3/2) / day, GM_sun
@@ -49,7 +50,7 @@ def vectors(command, start, stop, step="1h", center="500@10", tlist=None):
     return a[:, 0], a[:, 1:4], a[:, 4:7]
 
 
-def observer_radec(command, jd_list, observer="@-234"):
+def observer_radec(command, jd_list, observer="@" + CONF["naif"]):
     """Astrometric RA/Dec (deg) of target seen from observer at given JD (UT), plus r, delta (AU), phase (deg), V/APmag."""
     if len(jd_list) > 40:   # Horizons truncates long TLISTs: chunk
         parts = [observer_radec(command, jd_list[i:i + 40], observer) for i in range(0, len(jd_list), 40)]
@@ -75,7 +76,7 @@ def observer_radec(command, jd_list, observer="@-234"):
     return np.array(out), hdr
 
 
-def observer_table(command, start, stop, step="1h", observer="@-234"):
+def observer_table(command, start, stop, step="1h", observer="@" + CONF["naif"]):
     """Like observer_radec, but on a regular grid (START/STOP/STEP, UT). Returns jd (UT), array (N, 6)."""
     p = {"COMMAND": f"'{command}'", "EPHEM_TYPE": "OBSERVER", "CENTER": f"'{observer}'",
          "START_TIME": f"'{start}'", "STOP_TIME": f"'{stop}'", "STEP_SIZE": f"'{step}'", "TIME_TYPE": "UT",

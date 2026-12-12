@@ -2,7 +2,8 @@
 """Sungrazing (SOHO/STEREO) comets with perihelion in the search season: elements from the MPECs linked in the NRL
 Sungrazer Project tables, positions seen from STEREO-A (two-body parabolic, light time) on an hourly grid.
 
-  sungrazers.py            -> results/known/sungrazers.npz (names, jd, ra, dec, V=nan, kind='comet')
+  sungrazers.py [SC]       -> results/known/sungrazers.npz (SC = A, default) or sungrazers_<SC>.npz (STEREO-B):
+                              names, jd, ra, dec, V=nan, kind='comet' 
 
 JPL Horizons has orbits for only a few of these comets, so they are not in known_<CHUNK>.npz.
 Downloads are saved under data/catalogs/sungrazer/ and reused."""
@@ -88,9 +89,9 @@ def parabolic_eq(el, t):
     return ephem.ecl_to_eq(xp[:, None] * P[None] + yp[:, None] * Q[None])
 
 
-def main():
+def main(sc="A"):
     rows = table_rows()
-    obs_pos, _ = link.observer_season()
+    obs_pos, _ = link.observer_season(sc=sc)
     jd = np.arange(Time(link.SEASON[0]).jd, Time(link.SEASON[1]).jd - 0.5, 1 / 24)
     S = obs_pos(jd)
     names, ra_all, dec_all, missing = [], [], [], []
@@ -108,11 +109,12 @@ def main():
         ra, dec = ephem.radec_from_vec(rel)
         names.append(r["desig"]); ra_all.append(ra); dec_all.append(dec)
     n = len(names)
-    np.savez_compressed(REPO / "results" / "known" / "sungrazers.npz", names=np.array(names), jd=jd,
+    out = REPO / "results" / "known" / ("sungrazers.npz" if sc == "A" else f"sungrazers_{sc}.npz")
+    np.savez_compressed(out, names=np.array(names), jd=jd,
                         ra=np.array(ra_all), dec=np.array(dec_all), V=np.full((n, len(jd)), np.nan),
                         kind=np.array(["comet"] * n))
     print(len(rows), "sungrazers with perihelion", T0, "-", T1, "; elements for", n, "; missing:", missing)
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1].upper() if len(sys.argv) > 1 else "A")

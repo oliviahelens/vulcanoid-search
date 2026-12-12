@@ -20,27 +20,24 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent)); sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np
 from astropy.time import Time
-from vulcan import link, REPO
+from vulcan import link, REPO, SCCONF
 import analyse as an
 
 A = REPO / "results" / "analysis"
-SUN = np.array([1224.7, 519.4])      # Sun position in the Sun-fixed frames (px)
-
-
-def free_fit(pk, rows, pt, obs):
+def free_fit(pk, rows, ctx):
     keep = link.A_RNG, link.E_MAX
     link.A_RNG, link.E_MAX = (0.04, 50.0), 0.89
     try:
-        f = link.fit_orbit(pk, rows, pt, obs, rmax=6.0, nstart=9)
+        f = link.fit_orbit(pk, rows, ctx, rmax=6.0, nstart=9)
     finally:
         link.A_RNG, link.E_MAX = keep
     return f
 
 
-def nearest_known(pk, rows, kn, pt, obs_pos):
+def nearest_known(pk, rows, kn, ctx):
     ts = pk.t0[rows]
     best = None
-    for name, kind, X, Y, V in kn.at(ts, pt, obs_pos):
+    for name, kind, X, Y, V in kn.at(ts, ctx, pk.sc[rows[0]]):
         if not np.isfinite(X).any():
             continue
         d = np.hypot(pk.P[rows, 0, 0] - X, pk.P[rows, 0, 1] - Y)
@@ -54,7 +51,7 @@ def nearest_known(pk, rows, kn, pt, obs_pos):
 
 
 def main(mode, chunks, nbest):
-    pt, obs, kn = an.context(chunks)
+    ctx, kn = an.context(chunks)
     pk = link.Peaks(chunks, mode)
     s1 = pickle.load(open(A / f"{mode}_stage1.pkl", "rb"))["tracklets"]
     p2 = A / f"{mode}_stage2.pkl"
@@ -73,9 +70,11 @@ def main(mode, chunks, nbest):
         rows = np.asarray(t["rows"])
         mot = np.asarray(t["motion"], float)
         pos = pk.P[rows, 0].mean(axis=0)
-        to_sun = (SUN - pos) / np.linalg.norm(SUN - pos)
+        sc = str(pk.sc[rows[0]])
+        sun = np.array(SCCONF[sc]["sun"])                 # Sun position in the Sun-fixed frames (px)
+        to_sun = (sun - pos) / np.linalg.norm(sun - pos)
         f = t.get("fit")
-        ff = free_fit(pk, rows, pt, obs)
+        ff = free_fit(pk, rows, ctx)
         r2 = s2.get(t["id"], {})
         fails = []
         if t["n_ind"] < nthr: fails.append(f"only {t['n_ind']} independent windows (< {nthr})")
@@ -84,7 +83,7 @@ def main(mode, chunks, nbest):
         elif f["rms"] >= an.FIT_RMS or f["maxres"] > an.FIT_MAX:
             fails.append(f"vulcanoid-range orbit fit poor (rms {f['rms']:.2f} px, max {f['maxres']:.1f} px)")
         if np.hypot(*mot) < 0.15: fails.append("stationary in the Sun-fixed frame (warm pixel / artefact)")
-        nk = nearest_known(pk, rows, kn, pt, obs[0])
+        nk = nearest_known(pk, rows, kn, ctx)
         if nk and nk["dist_px"] < 10: fails.append(f"within {nk['dist_px']:.1f} px of known {nk['kind']} {nk['name']}")
         notes = []
         if f is not None and f["elements"][2] > 40:
@@ -95,11 +94,11 @@ def main(mode, chunks, nbest):
             notes.append("free fit has a sungrazer-like perihelion (q < 0.06 AU)")
         if not r2.get("confirmed"): fails.append(f"not confirmed: reappears in {r2.get('n_pass', 0)} other passes (< {an.N_CONFIRM})")
         rec = dict(
-            id=t["id"], chunks=sorted({str(c) for c in pk.df.chunk.values[rows]}),
+            id=t["id"], spacecraft=sc, chunks=sorted({str(c) for c in pk.df.chunk.values[rows]}),
             t_first=Time(t["t_first"], format="jd").isot[:16], t_last=Time(t["t_last"], format="jd").isot[:16],
             n_win=t["n_win"], n_ind=t["n_ind"], snr_sum=float(t["snr_sum"]), snr_max=float(t["snr_max"]),
             x=float(pos[0]), y=float(pos[1]), motion_px_per_frame=[float(m) for m in mot],
-            motion_toward_sun=float(mot @ to_sun), star_drift_offset=float(np.hypot(*(mot - link.SID))),
+            motion_toward_sun=float(mot @ to_sun), star_drift_offset=float(np.hypot(*(mot - link.SIDS[sc]))),
             fit=None if f is None else dict(rms=f["rms"], maxres=f["maxres"], a=f["elements"][0], e=f["elements"][1],
                                             i=f["elements"][2]),
             free_fit=None if ff is None else dict(rms=ff["rms"], maxres=ff["maxres"], a=ff["elements"][0],

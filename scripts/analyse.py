@@ -29,8 +29,7 @@ OUT = REPO / "results" / "analysis"; OUT.mkdir(parents=True, exist_ok=True)
 
 
 def context(chunks):
-    pt = link.Pointing(chunks); obs = link.observer_season(); kn = link.Known(chunks)
-    return pt, obs, kn
+    return link.Ctx(chunks), link.Known(chunks)
 
 
 def load_fakes(setno):
@@ -43,22 +42,30 @@ def load_fakes(setno):
 
 def truth(setno, chunks):
     """Fake positions at every window's three sub-window times (all fakes of the set), for matching and pass counts."""
-    pt, obs, _ = context(chunks)
+    ctx, _ = context(chunks)
     pk = link.Peaks(chunks, f"fakes{setno}")
-    win = pk.win[pk.win.status == "ok"].sort_values("tref0")
-    T = (win.tref0.values[:, None] + np.arange(3)[None] * link.SUB * link.DT).ravel()
+    win = pk.win[pk.win.status == "ok"].sort_values(["sc", "tref0"])
     fk = load_fakes(setno)
-    rel, _ = fastorb.apparent(fk["a"], fk["e"], fk["i"], fk["om"], fk["w"], fk["ma"], fk["epoch"], T, obs[0](T))
-    px, py = pt.to_pixels(rel, T)
     n = len(fk["a"])
-    out = dict(win_t0=win.tref0.values, px=px.reshape(n, -1, 3), py=py.reshape(n, -1, 3), fk=fk)
+    PX, PY = [], []
+    for sc in ctx.scs:                     # sorted like win
+        w = win[win.sc == sc]
+        T = (w.tref0.values[:, None] + np.arange(3)[None] * link.SUB * link.DT).ravel()
+        rel, _ = fastorb.apparent(fk["a"], fk["e"], fk["i"], fk["om"], fk["w"], fk["ma"], fk["epoch"], T,
+                                  ctx.obs[sc][0](T))
+        px, py = ctx.pt[sc].to_pixels(rel, T)
+        PX.append(px.reshape(n, -1, 3)); PY.append(py.reshape(n, -1, 3))
+    out = dict(win_t0=win.tref0.values, win_sc=win.sc.values.astype(str), px=np.concatenate(PX, 1),
+               py=np.concatenate(PY, 1), fk=fk)
     pickle.dump(out, open(OUT / f"truth_fakes{setno}.pkl", "wb"))
     return out
 
 
 def match_fake(pk, rows, tr):
     """Fake id (index in the set) whose truth is within 2 px of >= 80% of the peaks (all 3 sub-positions), else -1."""
-    widx = np.abs(tr["win_t0"][None, :] - pk.t0[rows][:, None]).argmin(axis=1)
+    wsc = tr.get("win_sc", np.full(len(tr["win_t0"]), "A"))
+    cols = np.flatnonzero(wsc == pk.sc[rows[0]])           # the chain's spacecraft's windows
+    widx = cols[np.abs(tr["win_t0"][cols][None, :] - pk.t0[rows][:, None]).argmin(axis=1)]
     good = np.abs(tr["win_t0"][widx] - pk.t0[rows]) < 1e-3
     d = np.hypot(tr["px"][:, widx] - pk.P[rows][None, :, :, 0], tr["py"][:, widx] - pk.P[rows][None, :, :, 1]).max(axis=2)
     hit = (d < 2.0) & good[None]
@@ -72,17 +79,17 @@ _CTX = None
 
 
 def _fit1(rows):
-    pk, pt, obs = _CTX
-    f = link.fit_orbit(pk, rows, pt, obs)
+    pk, ctx = _CTX
+    f = link.fit_orbit(pk, rows, ctx)
     if f is not None:
         f.pop("cov", None)
     return f
 
 
 def _fit2(args):
-    pk, pt, obs = _CTX
+    pk, ctx = _CTX
     rowsA, rowsB = args
-    f = link.fit_orbit(pk, rowsA, pt, obs, extra_rows=rowsB, trim=True)
+    f = link.fit_orbit(pk, rowsA, ctx, extra_rows=rowsB, trim=True)
     if f is None:
         return False, None, None
     ok = f["rms"] < FIT_RMS and f["maxres"] <= FIT_MAX and link.n_independent(pk.t0[f["extra_rows"]]) >= NIND_CONFIRM
@@ -102,30 +109,34 @@ def pk_t0_of(rows):
 def joint_fit(rowsA, chains, x0):
     """One orbit through the anchor and all chains (list of row arrays); None unless it meets the fit criteria.
     x0: starting states (the pairwise solutions; the joint problem has local minima, see NOTES)."""
-    pk, pt, obs = _CTX
-    f = link.fit_orbit(pk, rowsA, pt, obs, extra_rows=np.concatenate(chains), trim=True, x0=x0)
+    pk, ctx = _CTX
+    f = link.fit_orbit(pk, rowsA, ctx, extra_rows=np.concatenate(chains), trim=True, x0=x0)
     if f is None or not (f["rms"] < FIT_RMS and f["maxres"] <= FIT_MAX and chain_ok(f, chains)):
         return None
     return f
 
 
 def region_runs(fit, tgrid):
-    """Passes of a fitted orbit: in-region intervals on tgrid, split where it is out of the region > PASS_GAP d."""
-    pk, pt, obs = _CTX
-    px, py = link.predict(fit["state"][None], fit["epoch"], tgrid, pt, obs[0])
-    y0, y1, x0, x1 = link.REGION
-    t = tgrid[(px[0] >= x0) & (px[0] < x1) & (py[0] >= y0) & (py[0] < y1)]
-    if not len(t):
-        return []
-    cut = np.flatnonzero(np.diff(t) > PASS_GAP)
-    return [(t[a], t[b]) for a, b in zip(np.r_[0, cut + 1], np.r_[cut, len(t) - 1])]
+    """Passes of a fitted orbit: each spacecraft's in-region intervals on tgrid, split where the orbit is out of that
+    region for > PASS_GAP d. Returns [(sc, lo, hi)]."""
+    pk, ctx = _CTX
+    out = []
+    for sc in ctx.scs:
+        px, py = link.predict(fit["state"][None], fit["epoch"], tgrid, ctx, sc)
+        y0, y1, x0, x1 = link.REGIONS[sc]
+        t = tgrid[(px[0] >= x0) & (px[0] < x1) & (py[0] >= y0) & (py[0] < y1)]
+        out += [(sc, lo, hi) for lo, hi in link.runs(t, PASS_GAP)]
+    return out
 
 
-def run_of(runs, t):
-    if not runs:
+def run_of(runs, t, sc):
+    """Index of the pass (of spacecraft sc) containing time t (or the nearest one)."""
+    cand = [k for k, r in enumerate(runs) if r[0] == sc]
+    if not cand:
         return -1
-    d = [0.0 if lo - 0.5 <= t <= hi + 0.5 else min(abs(t - lo), abs(t - hi)) for lo, hi in runs]
-    return int(np.argmin(d))
+    d = [0.0 if runs[k][1] - 0.5 <= t <= runs[k][2] + 0.5 else min(abs(t - runs[k][1]), abs(t - runs[k][2]))
+         for k in cand]
+    return cand[int(np.argmin(d))]
 
 
 def _final(args):
@@ -133,6 +144,7 @@ def _final(args):
     of pairwise rms), then passes counted geometrically from that orbit: chains in the anchor's own pass do not
     count."""
     rowsA, tA, bs, tgrid = args            # bs: list of (id, rows, tB, pairwise state), best pairwise rms first
+    pk = _CTX[0]
     f = joint_fit(rowsA, [b[1] for b in bs], [b[3] for b in bs])
     kept = list(bs)
     if f is None:
@@ -144,10 +156,11 @@ def _final(args):
     if f is None:
         return dict(n_pass=0, kept=[], fit=None)
     runs = region_runs(f, tgrid)
-    rA = run_of(runs, tA)
-    rs = {run_of(runs, b[2]) for b in kept} - {rA}
+    rA = run_of(runs, tA, pk.sc[rowsA[0]])
+    rs = {run_of(runs, b[2], pk.sc[b[1][0]]) for b in kept} - {rA, -1}
+    n_pass = link.count_disjoint([runs[k][1:] for k in rs], exclude=runs[rA][1:] if rA >= 0 else None)
     fit = {k: f[k] for k in ("state", "epoch", "rms", "maxres", "elements", "chi2", "dof")}
-    return dict(n_pass=len(rs), kept=[b[0] for b in kept], fit=fit, runs=runs)
+    return dict(n_pass=n_pass, kept=[b[0] for b in kept], fit=fit, runs=runs)
 
 
 def stage1_ok(t, nind):
@@ -161,9 +174,9 @@ def stage1_ok(t, nind):
 
 def stage1(mode, chunks):
     t0 = time.time()
-    pt, obs, kn = context(chunks)
+    ctx, kn = context(chunks)
     pk = link.Peaks(chunks, mode)
-    link.veto_known(pk, kn, pt, obs[0])
+    link.veto_known(pk, kn, ctx)
     keep = ~pk.sidereal & ~pk.known & (pk.snr >= SNR_MIN)
     I, J, SC = link.link_edges(pk, keep)
     trk = link.tracklets(pk, I, J, SC)
@@ -176,7 +189,7 @@ def stage1(mode, chunks):
         t["sidereal"] = link.sidereal_chain(pk, t["rows"])
     todo = [t for t in trk if t["n_ind"] >= NIND_STAGE1 and not t["sidereal"]]
     global _CTX
-    _CTX = (pk, pt, obs)
+    _CTX = (pk, ctx)
     with Pool(NPROC) as pool:
         for t, f in zip(todo, pool.imap(_fit1, [t["rows"] for t in todo], chunksize=4)):
             t["fit"] = f
@@ -198,7 +211,7 @@ def stage2(mode, chunks):
     In fakes modes only chains matched to the same fake are tested (real and shuffle modes test all pairs with the
     same criteria)."""
     t0 = time.time()
-    pt, obs, kn = context(chunks)
+    ctx, kn = context(chunks)
     pk = link.Peaks(chunks, mode)
     d = pickle.load(open(OUT / f"{mode}_stage1.pkl", "rb"))
     trk = d["tracklets"]
@@ -208,7 +221,7 @@ def stage2(mode, chunks):
     if fakes:      # strongest anchor of each fake first; a fake needs only one confirmed anchor
         anchors = sorted([a for a in anchors if a["fake"] >= 0], key=lambda a: (a["fake"], -a["n_ind"]))
     global _CTX
-    _CTX = (pk, pt, obs)
+    _CTX = (pk, ctx)
     res, confirmed_fakes = [], set()
     tgrid = np.arange(pk.t0.min() - 1.0, pk.t0.max() + 1.5, 0.25)
     pool = Pool(NPROC)
@@ -225,7 +238,7 @@ def stage2(mode, chunks):
             tB = 0.5 * (B["t_first"] + B["t_last"])
             if abs(tB - tA) < PASS_GAP:
                 continue
-            dc = link.cloud_distance(A["fit"], pk, B["rows"], pt, obs)
+            dc = link.cloud_distance(A["fit"], pk, B["rows"], ctx)
             if dc <= COARSE_PX:
                 cand.append((B, tB, dc))
         out = pool.map(_fit2, [(A["rows"], B["rows"]) for B, _, _ in cand]) if cand else []

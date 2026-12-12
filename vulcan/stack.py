@@ -13,12 +13,21 @@ import numpy as np
 import numba as nb
 
 FRAME_DT = 40.0 / 1440.0          # nominal HI-1 cadence (days); velocities are in px per FRAME_DT
-U_GRID = np.round(np.arange(-3.4, 4.0 + 1e-9, 0.2), 3)   # px / frame, x (along ecliptic)
-V_GRID = np.round(np.arange(-1.4, 1.4 + 1e-9, 0.2), 3)   # px / frame, y
+from . import CONF, SCCONF
 
 
-def cells():
-    U, V = np.meshgrid(U_GRID, V_GRID, indexing="ij")
+def grids(sc=None):
+    """Velocity grids (px / frame) of a spacecraft (default: this run's)."""
+    c = SCCONF[sc] if sc else CONF
+    return (np.round(np.arange(c["u_grid"][0], c["u_grid"][1] + 1e-9, 0.2), 3),
+            np.round(np.arange(c["v_grid"][0], c["v_grid"][1] + 1e-9, 0.2), 3))
+
+
+U_GRID, V_GRID = grids()     # x (along ecliptic), y; HI-1A: u -3.4..4.0, v -1.4..1.4
+
+
+def cells(sc=None):
+    U, V = np.meshgrid(*grids(sc), indexing="ij")
     return U.ravel().astype(np.float32), V.ravel().astype(np.float32)
 
 
