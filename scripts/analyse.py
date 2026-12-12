@@ -9,7 +9,7 @@ confirmation, fake matching.
 MODE = real | shuffleN | fakesN. CHUNKS default "A,B,C". Criteria are module constants (fixed before real-mode
 tracklets are looked at; see NOTES.md).
 """
-import sys, time, pickle
+import os, sys, time, pickle
 from multiprocessing import Pool
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -267,6 +267,11 @@ def stage2(mode, chunks):
     fakes = mode.startswith("fakes")
     if fakes:      # strongest anchor of each fake first; a fake needs only one confirmed anchor
         anchors = sorted([a for a in anchors if a["fake"] >= 0], key=lambda a: (a["fake"], -a["n_ind"]))
+    part = os.environ.get("VULCAN_PART")          # "i/n": this machine takes anchors i, i+n, ... (real/shuffle only)
+    if part and not fakes:
+        ip, npart = map(int, part.split("/"))
+        anchors = anchors[ip::npart]
+        print(f"{mode}: part {ip}/{npart}, {len(anchors)} anchors", flush=True)
     global _CTX
     _CTX = (pk, ctx)
     res, confirmed_fakes = [], set()
@@ -306,10 +311,24 @@ def stage2(mode, chunks):
     print(f"{mode}: anchors {len(anchors)}, tested pairs {sum(len(r['links']) for r in res)}, "
           f"accepted {sum(l['ok'] for r in res for l in r['links'])}, confirmed {sum(r['confirmed'] for r in res)}"
           f"  [{time.time() - t0:.0f} s]", flush=True)
+    name = f"{mode}_stage2_part{ip}of{npart}.pkl" if part and not fakes else f"{mode}_stage2.pkl"
+    pickle.dump(res, open(OUT / name, "wb"))
+
+
+def merge2(mode, npart):
+    """Join the stage-2 parts written with VULCAN_PART=i/n into <mode>_stage2.pkl (anchors are independent)."""
+    res = []
+    for ip in range(int(npart)):
+        res += pickle.load(open(OUT / f"{mode}_stage2_part{ip}of{npart}.pkl", "rb"))
+    res.sort(key=lambda r: r["A"])
+    print(f"{mode}: merged {npart} parts, {len(res)} anchors, confirmed {sum(r['confirmed'] for r in res)}")
     pickle.dump(res, open(OUT / f"{mode}_stage2.pkl", "wb"))
 
 
 if __name__ == "__main__":
     cmd, arg = sys.argv[1], sys.argv[2]
     chunks = sys.argv[3].split(",") if len(sys.argv) > 3 else ["A", "B", "C"]
-    {"stage1": stage1, "stage2": stage2}.get(cmd, lambda a, c: truth(int(a), c))(arg, chunks)
+    if cmd == "merge2":                 # analyse.py merge2 MODE NPARTS
+        merge2(arg, sys.argv[3])
+    else:
+        {"stage1": stage1, "stage2": stage2}.get(cmd, lambda a, c: truth(int(a), c))(arg, chunks)
