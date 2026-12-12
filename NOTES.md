@@ -399,3 +399,31 @@ the search region (from the stored WCS, region centre) is at b ≈ −34° → �
   anticentre (l ≈ 180°) at the end of April.
 The shuffles measure all of this directly, so the threshold rule needs no change; it matters for the README's
 "what limited the search".
+
+## 2026-12-12 — Preview: HI-1A chunks A–F together (162 days), before STEREO-B is in
+Ran truth/stage 1/stage 2 over A–F for shuffle2, shuffle3 and fakes1 (only *visible* fakes looked at; hidden fakes
+and real mode not touched). Purpose: check the analysis at full-season length and see what the extension buys.
+- shuffle2: 56 403 peaks, 343 chains with ≥ 3 independent windows, **1 good orbit** (chunk E, 2009-04-15 → 04-19,
+  n_ind 5, rms 0.58 px, e = 0.50 at the prior edge; the region is crossing the Galactic plane then), 0 confirmed.
+- shuffle3: 54 361 peaks, 280 chains, **0 good orbits**, 0 confirmed.
+- Mean of shuffles 2–3: 0.5 stage-1 false alarms per season → n_ind ≥ 3 would stand (to be re-decided on all nine
+  chunks).
+- fakes1: 192 249 peaks, 1342 good stage-1 orbits, 1310 anchors, 156 confirmed (stage 1 1678 s, stage 2 2287 s,
+  both sharing the CPUs with chunk SB1).
+
+Visible fakes1, A–F (n per bin is small: 6–25 above 4 km):
+
+| D (km) | n | stage 1 | confirmed |
+|---|---|---|---|
+| 0.5–2 | 83 | 0.00 | 0.00 |
+| 2–4 | 41 | 0.02 | 0.00 |
+| 4–5 | 13 | 0.77 | 0.62 |
+| 5–6 | 12 | 0.92 | 0.92 |
+| 6–8 | 6 | 1.00 | 1.00 |
+| 8–10 | 9 | 1.00 | 0.89 |
+| 10–14 | 23 | 0.91 | 0.87 |
+| 14–20 | 25 | 0.96 | 0.96 |
+
+D ≥ 6 km by a: 0.07–0.10 0.76 confirmed (n 21), 0.10–0.21 1.00 (n 42). Every visible fake now has ≥ 4 true passes
+(80 days gave 0–11% at a > 0.16). Compared with A–C alone (5–6 km 0.50, 6–8 km 0.83), the extension mostly lifts the
+multi-pass step; the floor (nothing below 4 km) is set by single-pass sensitivity and does not move.
