@@ -470,3 +470,7 @@ fakes per bin scatter by ±0.05. Therefore:
   If ε_max < 0.9, D90 is reported for a ≥ 0.10 AU only, and ε_max is given for the full prior.
 - **Comparison with Steffl et al. (5.7 km):** ε at 5.7 km from the fit, and the binned 5–6 km rate.
 - Binned tables (hidden; visible shown separately) as in `summary.py`.
+- Dry run of the fit on the A–F preview with the hidden/visible labels swapped (so only visible fakes were scored):
+  the steepness k ran off to a step (k ~ 10^3–10^13) because only ~13 fakes per km sit near the threshold, which
+  made the bootstrap ranges meaninglessly narrow. **k is capped at 30** (10–90 % width ≥ a factor 1.16 in D).
+  Decided on visible fakes only.

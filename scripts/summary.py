@@ -19,20 +19,24 @@ FIG = REPO / "results" / "figures"; FIG.mkdir(parents=True, exist_ok=True)
 DBINS = np.array([0.5, 1, 2, 3, 4, 5, 6, 8, 10, 14, 20.0])
 
 
+K_MAX = 30.0
+
+
 def fit_eff(D, y, x0=None):
     """Maximum-likelihood fit of eps(D) = eps_max / (1 + (D/D50)^-k) to per-fake outcomes y (0/1).
     Returns (eps_max, D50, k, D90 or nan, eps at 5.7 km), and the raw parameters for warm starts."""
     from scipy.optimize import minimize
     D = np.asarray(D, float); y = np.asarray(y, float)
 
-    def unpack(p):
-        return 1 / (1 + np.exp(-p[0])), np.exp(p[1]), np.exp(p[2])
+    def unpack(p):      # steepness capped at K_MAX: with few fakes near threshold the MLE otherwise runs to a step
+        return 1 / (1 + np.exp(-p[0])), np.exp(p[1]), K_MAX / (1 + np.exp(-p[2]))
 
     def nll(p):
         em, d50, k = unpack(p)
         e = np.clip(em / (1 + (D / d50) ** (-k)), 1e-9, 1 - 1e-9)
         return -np.sum(y * np.log(e) + (1 - y) * np.log(1 - e))
-    starts = [x0] if x0 is not None else [[a, np.log(d), np.log(k)] for a in (1.0, 3.0) for d in (2, 4, 7) for k in (2, 6)]
+    starts = [x0] if x0 is not None else [[a, np.log(d), np.log(k)] for a in (1.0, 3.0) for d in (2, 4, 7)
+                                                for k in (-2.6, -1.4, 0.0)]
     r = min((minimize(nll, s0, method="Nelder-Mead", options=dict(xatol=1e-4, fatol=1e-6, maxiter=4000)) for s0 in starts),
             key=lambda r: r.fun)
     em, d50, k = unpack(r.x)
