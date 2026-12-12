@@ -1,0 +1,275 @@
+[
+ {
+  "id": 235,
+  "spacecraft": "A",
+  "chunks": [
+   "E"
+  ],
+  "t_first": "2009-03-29T14:03",
+  "t_last": "2009-04-01T08:03",
+  "n_win": 5,
+  "n_ind": 4,
+  "snr_sum": 43.059999999999995,
+  "snr_max": 11.741,
+  "x": 658.4,
+  "y": 312.8,
+  "motion_px_per_frame": [
+   1.1417609469860641,
+   -0.09632306725286578
+  ],
+  "motion_toward_sun": 1.0395969471493915,
+  "star_drift_offset": 0.35007887240445956,
+  "fit": {
+   "rms": 0.527618452156641,
+   "maxres": 1.1271750249392138,
+   "a": 0.3500012212571083,
+   "e": 0.3969511016272154,
+   "i": 16.608299178836965
+  },
+  "free_fit": {
+   "rms": 0.5261459970513402,
+   "maxres": 1.1106180367687224,
+   "a": 1.9079658575498126,
+   "e": 0.8900771647778927,
+   "q": 0.20972901656885476,
+   "i": 17.01349364241679
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "nearest_known": {
+   "name": "889",
+   "kind": "asteroid",
+   "dist_px": 51.67815316644985,
+   "V": 15.246,
+   "median_dist_px": 79.98145001852262
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 267,
+  "spacecraft": "A",
+  "chunks": [
+   "E"
+  ],
+  "t_first": "2009-04-14T20:03",
+  "t_last": "2009-04-17T20:03",
+  "n_win": 6,
+  "n_ind": 4,
+  "snr_sum": 42.17100000000001,
+  "snr_max": 10.654,
+  "x": 588.8333333333334,
+  "y": 318.3333333333333,
+  "motion_px_per_frame": [
+   1.2126709863128138,
+   -0.25543556515364474
+  ],
+  "motion_toward_sun": 1.0792301740937875,
+  "star_drift_offset": 0.3852366648737213,
+  "fit": {
+   "rms": 0.5377480749470179,
+   "maxres": 1.1949481002797937,
+   "a": 0.20985620214656303,
+   "e": 0.5006162885449553,
+   "i": 159.93487195385978
+  },
+  "free_fit": {
+   "rms": 0.5212284191613981,
+   "maxres": 1.1478707587853871,
+   "a": 0.1969586936304208,
+   "e": 0.8916058227329923,
+   "q": 0.0213491755516541,
+   "i": 134.49061390989303
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "nearest_known": {
+   "name": "983",
+   "kind": "asteroid",
+   "dist_px": 4.869750980698231,
+   "V": 15.744,
+   "median_dist_px": 12.522828385534542
+  },
+  "fails": [
+   "within 4.9 px of known asteroid 983",
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "vulcanoid-range fit is highly inclined (i = 160 deg)",
+   "free fit has a sungrazer-like perihelion (q < 0.06 AU)"
+  ]
+ },
+ {
+  "id": 155,
+  "spacecraft": "B",
+  "chunks": [
+   "SB3"
+  ],
+  "t_first": "2009-02-05T20:04",
+  "t_last": "2009-02-06T20:04",
+  "n_win": 5,
+  "n_ind": 3,
+  "snr_sum": 46.823,
+  "snr_max": 11.874,
+  "x": 413.6,
+  "y": 350.0,
+  "motion_px_per_frame": [
+   1.051612903155511,
+   0.1354838709614727
+  ],
+  "motion_toward_sun": -0.9847540095337334,
+  "star_drift_offset": 0.3611009502044675,
+  "fit": {
+   "rms": 0.5778552601126576,
+   "maxres": 1.4919968505464871,
+   "a": 0.35001628010174757,
+   "e": 0.3467131140238733,
+   "i": 166.52338444917254
+  },
+  "free_fit": {
+   "rms": 0.5354251382167519,
+   "maxres": 1.5507160498224746,
+   "a": 2.7546439302269414,
+   "e": 0.890086834251961,
+   "q": 0.3027716348798634,
+   "i": 4.721785354742826
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "nearest_known": {
+   "name": "769",
+   "kind": "asteroid",
+   "dist_px": 25.996746080831386,
+   "V": 14.511,
+   "median_dist_px": 29.59467880853048
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "vulcanoid-range fit is highly inclined (i = 167 deg)"
+  ]
+ },
+ {
+  "id": 1390,
+  "spacecraft": "A",
+  "chunks": [
+   "C"
+  ],
+  "t_first": "2009-02-02T20:03",
+  "t_last": "2009-02-04T02:03",
+  "n_win": 4,
+  "n_ind": 3,
+  "snr_sum": 27.451,
+  "snr_max": 9.224,
+  "x": 938.0,
+  "y": 505.5,
+  "motion_px_per_frame": [
+   0.8731707316968468,
+   0.03577235772400849
+  ],
+  "motion_toward_sun": 0.8738786174014407,
+  "star_drift_offset": 0.5799576163637435,
+  "fit": {
+   "rms": 0.4992430894247134,
+   "maxres": 1.322230139419957,
+   "a": 0.09088964615111869,
+   "e": 0.5045711994785669,
+   "i": 1.7328164819018428
+  },
+  "free_fit": {
+   "rms": 0.4749602336434087,
+   "maxres": 1.4484799706136142,
+   "a": 0.1164097837254089,
+   "e": 0.5950426261494564,
+   "q": 0.04714100030795135,
+   "i": 178.21927015430265
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "nearest_known": {
+   "name": "1481",
+   "kind": "asteroid",
+   "dist_px": 31.136788274144,
+   "V": 15.967,
+   "median_dist_px": 38.101895935805274
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "free fit has a sungrazer-like perihelion (q < 0.06 AU)"
+  ]
+ },
+ {
+  "id": 2081,
+  "spacecraft": "B",
+  "chunks": [
+   "SB2"
+  ],
+  "t_first": "2009-01-26T14:04",
+  "t_last": "2009-01-27T14:04",
+  "n_win": 4,
+  "n_ind": 3,
+  "snr_sum": 24.35,
+  "snr_max": 7.134,
+  "x": 258.5,
+  "y": 403.0,
+  "motion_px_per_frame": [
+   -1.903696800143495,
+   -0.1264367815974604
+  ],
+  "motion_toward_sun": 1.8276295214003504,
+  "star_drift_offset": 3.286887428221705,
+  "fit": {
+   "rms": 0.5900740172280587,
+   "maxres": 1.3919502842774705,
+   "a": 0.22040971022317887,
+   "e": 0.5009190768639312,
+   "i": 14.118951022969354
+  },
+  "free_fit": {
+   "rms": 0.5638703415773002,
+   "maxres": 1.414914927916057,
+   "a": 0.6791475280180974,
+   "e": 0.3916731306865063,
+   "q": 0.4131436895212475,
+   "i": 0.11879731624612282
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "nearest_known": {
+   "name": "578",
+   "kind": "asteroid",
+   "dist_px": 80.57877149822271,
+   "V": 14.407,
+   "median_dist_px": 113.18371908578885
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ }
+]
