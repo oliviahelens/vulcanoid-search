@@ -117,9 +117,12 @@ class Pointing:
         return u / np.linalg.norm(u, axis=-1, keepdims=True)
 
 
-def observer_season(t0="2008-12-06", t1="2009-03-04"):
+SEASON = ("2008-12-06", "2009-05-25")    # observer tables cover the whole searched span plus margins
+
+
+def observer_season(t0=SEASON[0], t1=SEASON[1]):
     """STEREO-A heliocentric ICRF position and velocity (AU, AU/day) as functions of UTC JD (hourly table, cached)."""
-    cache = DATA / "stereoA_season.npz"
+    cache = DATA / f"stereoA_season_{t0}_{t1}.npz"
     if not cache.exists():
         tj, xyz, vxyz = ephem.vectors("-234", t0, t1, "1h")
         tj = Time(tj, format="jd", scale="tdb").utc.jd
