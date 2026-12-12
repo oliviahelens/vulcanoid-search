@@ -2,7 +2,7 @@
 
 ## Verdict
 
-**No vulcanoid was found.** I searched 162 days of STEREO-A HI-1 images and 80 days of STEREO-B HI-1 images,
+**No vulcanoid was found.** This project searched 162 days of STEREO-A HI-1 images and 80 days of STEREO-B HI-1 images,
 about 8,700 frames, by stacking them along about a million trial vulcanoid orbits.
 - Five faint single-pass detections came out. None reappeared on any other pass, and none is a real object:
   - two are leftovers of bright stars;
