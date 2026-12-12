@@ -17,16 +17,18 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
-from . import DATA, REPO, ephem, fastorb, frames, stack
+from . import DATA, REPO, SCCONF, sc_of_chunk, ephem, fastorb, frames, stack
 from .orbits import to_pixels_t
 
 DT = stack.FRAME_DT            # days per frame slot (40 min)
 SUB = 6                        # frames between sub-window reference times
 STEP = 9 * DT                  # window start step (quarter day)
 WIN = 18 * DT                  # window length: windows closer than this share frames
-REGION = (280, 760, 480, 1024)  # y0, y1, x0, x1 (= preprocess.REGION)
+REGIONS = {sc: c["region"] for sc, c in SCCONF.items()}   # y0, y1, x0, x1 per spacecraft (= preprocess.REGION)
+REGION = REGIONS["A"]
 POS_SIG, VEL_SIG = 0.5, 0.12   # per-peak position (integer offsets) and velocity-cell errors
-SID = np.array([1.43, 0.03])   # star drift, px / frame (uniform over the region to +-0.05)
+SIDS = {sc: np.array(c["sid"]) for sc, c in SCCONF.items()}   # star drift, px / frame (uniform to +-0.05)
+SID = SIDS["A"]
 SID_TOL = 0.3
 # linking tolerances vs window separation in steps: 99th percentiles of visible-fake pairs (pilot week)
 K_TAB = np.array([1., 2., 3., 4.])
@@ -120,11 +122,12 @@ class Pointing:
 SEASON = ("2008-12-06", "2009-05-25")    # observer tables cover the whole searched span plus margins
 
 
-def observer_season(t0=SEASON[0], t1=SEASON[1]):
-    """STEREO-A heliocentric ICRF position and velocity (AU, AU/day) as functions of UTC JD (hourly table, cached)."""
-    cache = DATA / f"stereoA_season_{t0}_{t1}.npz"
+def observer_season(t0=SEASON[0], t1=SEASON[1], sc="A"):
+    """STEREO-A (or -B) heliocentric ICRF position and velocity (AU, AU/day) as functions of UTC JD (hourly table,
+    cached)."""
+    cache = DATA / f"stereo{sc}_season_{t0}_{t1}.npz"
     if not cache.exists():
-        tj, xyz, vxyz = ephem.vectors("-234", t0, t1, "1h")
+        tj, xyz, vxyz = ephem.vectors(SCCONF[sc]["naif"], t0, t1, "1h")
         tj = Time(tj, format="jd", scale="tdb").utc.jd
         np.savez(cache, t=tj, xyz=xyz, v=vxyz)
     z = np.load(cache)
@@ -132,6 +135,15 @@ def observer_season(t0=SEASON[0], t1=SEASON[1]):
     pos = lambda tt: np.stack([np.interp(tt, t, xyz[:, i]) for i in range(3)], -1)
     vel = lambda tt: np.stack([np.interp(tt, t, v[:, i]) for i in range(3)], -1)
     return pos, vel
+
+
+class Ctx:
+    """Pointing and observer of every spacecraft in a set of chunks (chunks SB* are STEREO-B)."""
+
+    def __init__(self, chunks):
+        self.scs = sorted({sc_of_chunk(c) for c in chunks})
+        self.pt = {sc: Pointing([c for c in chunks if sc_of_chunk(c) == sc]) for sc in self.scs}
+        self.obs = {sc: observer_season(sc=sc) for sc in self.scs}
 
 
 # ---------------------------------------------------------------- peaks
@@ -144,13 +156,12 @@ class Peaks:
     """All stored peaks of one mode over several chunks, with kinematic fits."""
 
     def __init__(self, chunks, mode, res=REPO / "results"):
-        us, vs = stack.cells()
         parts, wparts = [], []
         for ch in chunks:
             d = Path(res) / f"chunk_{ch}"
-            df = pd.read_csv(d / f"cands_{mode}.csv.gz"); df["chunk"] = ch
+            df = pd.read_csv(d / f"cands_{mode}.csv.gz"); df["chunk"] = ch; df["sc"] = sc_of_chunk(ch)
             parts.append(df)
-            wd = pd.read_csv(d / f"windows_{mode}.csv"); wd["chunk"] = ch
+            wd = pd.read_csv(d / f"windows_{mode}.csv"); wd["chunk"] = ch; wd["sc"] = sc_of_chunk(ch)
             wparts.append(wd)
         self.df = c = pd.concat(parts, ignore_index=True)
         self.win = pd.concat(wparts, ignore_index=True)
@@ -159,11 +170,16 @@ class Peaks:
         self.P = np.stack([c[["ox0", "ox1", "ox2"]].values + c.x.values[:, None],
                            c[["oy0", "oy1", "oy2"]].values + c.y.values[:, None]], -1).astype(float)   # (n, 3, 2)
         cells = c[["cell0", "cell1", "cell2"]].values
-        self.U = np.stack([us[cells], vs[cells]], -1)                                                     # (n, 3, 2)
+        self.sc = c.sc.values.astype(str)
+        self.U = np.zeros(cells.shape + (2,))                                                             # (n, 3, 2)
+        for sc in np.unique(self.sc):                       # velocity cells of each spacecraft's grid
+            us, vs = stack.cells(sc); m = self.sc == sc
+            self.U[m] = np.stack([us[cells[m]], vs[cells[m]]], -1)
         self.C = np.stack([(_AP @ np.r_[self.P[:, :, a].T / POS_SIG, self.U[:, :, a].T / VEL_SIG]).T for a in (0, 1)], 1)
         self.t0 = c.tref0.values
         self.snr = c.snr.values
-        self.sidereal = (np.hypot(self.U[..., 0] - SID[0], self.U[..., 1] - SID[1]) < SID_TOL).all(axis=1)
+        sid = np.array([SIDS[s] for s in self.sc]).reshape(-1, 1, 2)
+        self.sidereal = (np.hypot(*np.moveaxis(self.U - sid, -1, 0)) < SID_TOL).all(axis=1)
         self.known = np.zeros(len(c), bool)          # set by veto_known
         self.known_name = np.array([""] * len(c), dtype=object)
 
@@ -179,6 +195,10 @@ class Peaks:
         t = (self.t0[rows][:, None] + np.arange(3)[None] * SUB * DT).ravel()
         return t, self.P[rows, :, 0].ravel(), self.P[rows, :, 1].ravel()
 
+    def obs_sc(self, rows):
+        """Spacecraft of each observation of pk.obs(rows)."""
+        return np.repeat(self.sc[np.asarray(rows, int)], 3)
+
 
 # ---------------------------------------------------------------- known objects
 class Known:
@@ -187,16 +207,23 @@ class Known:
     def __init__(self, chunks):
         names, kinds, tabs = [], [], []
         self.parts = []
-        files = [REPO / "results" / "known" / f"known_{ch}.npz" for ch in chunks]
-        sg = REPO / "results" / "known" / "sungrazers.npz"         # scripts/sungrazers.py (MPEC orbits)
-        for f in files + ([sg] if sg.exists() else []):
+        files = [(REPO / "results" / "known" / f"known_{ch}.npz", sc_of_chunk(ch)) for ch in chunks]
+        for sc in sorted({sc_of_chunk(ch) for ch in chunks}):   # scripts/sungrazers.py (MPEC orbits), per spacecraft
+            sg = REPO / "results" / "known" / ("sungrazers.npz" if sc == "A" else f"sungrazers_{sc}.npz")
+            if sg.exists():
+                files.append((sg, sc))
+        for f, sc in files:
             z = np.load(f, allow_pickle=True)
-            self.parts.append(dict(names=z["names"], kind=z["kind"], jd=z["jd"], ra=z["ra"], dec=z["dec"], V=z["V"]))
+            self.parts.append(dict(names=z["names"], kind=z["kind"], jd=z["jd"], ra=z["ra"], dec=z["dec"], V=z["V"],
+                                   sc=sc))
 
-    def at(self, ts, pointing, obs_pos):
-        """Positions of all objects at times ts: list of (name, kind, px (m,), py (m,), V (m,))."""
+    def at(self, ts, ctx, sc):
+        """Positions of all objects at times ts in spacecraft sc's frames: list of (name, kind, px, py, V) (m,)."""
         out = []
+        pointing = ctx.pt[sc]
         for p in self.parts:
+            if p["sc"] != sc:
+                continue
             inside = (ts >= p["jd"][0]) & (ts <= p["jd"][-1])
             if not inside.any():
                 continue
@@ -227,43 +254,54 @@ VETO_VLIM = 17.0    # known objects fainter than this (when V is known) cannot m
 VETO_DV = 0.6       # px/frame: a peak is attributed to a known object only if its velocity also matches
 
 
-def veto_known(pk, known, pointing, obs_pos):
+def veto_known(pk, known, ctx):
     """Flag peaks attributed to known objects: within veto_radius of the object at the peak's own sub-window times
     and with matching velocity (sub-window 0), for objects with V <= VETO_VLIM or unknown V. Planets: position only
-    (ghosts and bleed do not move with the planet), plus the saturation column of planets brighter than V = 0."""
-    ts = np.unique(pk.t0)
-    tidx = {t: k for k, t in enumerate(ts)}
-    cols = np.array([tidx[t] for t in pk.t0])
-    m = len(ts)
-    T = np.concatenate([ts + s * SUB * DT for s in range(3)] + [ts - DT / 2, ts + DT / 2])
-    for name, kind, X, Y, V in known.at(T, pointing, obs_pos):
-        xs = np.stack([X[s * m:(s + 1) * m] for s in range(3)], 1)[cols]          # (n_peaks, 3)
-        ys = np.stack([Y[s * m:(s + 1) * m] for s in range(3)], 1)[cols]
-        v = V[:m][cols]
-        ok = np.isfinite(xs).all(axis=1)
-        if not ok.any():
-            continue
-        R = veto_radius(kind, v)
-        d = np.hypot(pk.P[:, :, 0] - xs, pk.P[:, :, 1] - ys).min(axis=1)
-        if kind == "planet":
-            hit = ok & (d < R)
-            hit |= ok & (v < 0) & (np.abs(pk.P[:, :, 0] - xs).min(axis=1) < 8)
-        else:
-            ux = (X[4 * m:5 * m] - X[3 * m:4 * m])[cols]; uy = (Y[4 * m:5 * m] - Y[3 * m:4 * m])[cols]
-            dv = np.hypot(pk.U[:, 0, 0] - ux, pk.U[:, 0, 1] - uy)
-            bright = ~np.isfinite(v) | (v <= VETO_VLIM)
-            hit = ok & bright & (d < R) & (dv < VETO_DV)
-        pk.known |= hit
-        pk.known_name[hit] = name
+    (ghosts and bleed do not move with the planet), plus the saturation column of planets brighter than V = 0.
+    Each spacecraft's peaks against the objects as seen from that spacecraft."""
+    for sc in np.unique(pk.sc):
+        idx = np.flatnonzero(pk.sc == sc)
+        P, U = pk.P[idx], pk.U[idx]
+        ts = np.unique(pk.t0[idx])
+        tidx = {t: k for k, t in enumerate(ts)}
+        cols = np.array([tidx[t] for t in pk.t0[idx]])
+        m = len(ts)
+        T = np.concatenate([ts + s_ * SUB * DT for s_ in range(3)] + [ts - DT / 2, ts + DT / 2])
+        for name, kind, X, Y, V in known.at(T, ctx, sc):
+            xs = np.stack([X[s_ * m:(s_ + 1) * m] for s_ in range(3)], 1)[cols]          # (n_peaks, 3)
+            ys = np.stack([Y[s_ * m:(s_ + 1) * m] for s_ in range(3)], 1)[cols]
+            v = V[:m][cols]
+            ok = np.isfinite(xs).all(axis=1)
+            if not ok.any():
+                continue
+            R = veto_radius(kind, v)
+            d = np.hypot(P[:, :, 0] - xs, P[:, :, 1] - ys).min(axis=1)
+            if kind == "planet":
+                hit = ok & (d < R)
+                hit |= ok & (v < 0) & (np.abs(P[:, :, 0] - xs).min(axis=1) < 8)
+            else:
+                ux = (X[4 * m:5 * m] - X[3 * m:4 * m])[cols]; uy = (Y[4 * m:5 * m] - Y[3 * m:4 * m])[cols]
+                dv = np.hypot(U[:, 0, 0] - ux, U[:, 0, 1] - uy)
+                bright = ~np.isfinite(v) | (v <= VETO_VLIM)
+                hit = ok & bright & (d < R) & (dv < VETO_DV)
+            pk.known[idx[hit]] = True
+            pk.known_name[idx[hit]] = name
 
 
 # ---------------------------------------------------------------- linking within a pass
 def link_edges(pk, keep):
-    """Pairs of kinematically consistent peaks in windows 0 < dt <= MAX_LINK_DT apart (compared at the midpoint)."""
+    """Pairs of kinematically consistent peaks in windows 0 < dt <= MAX_LINK_DT apart (compared at the midpoint),
+    within one spacecraft's data."""
+    I, J, SC = [], [], []
+    for sc in np.unique(pk.sc):
+        _link_edges_sc(pk, keep & (pk.sc == sc), I, J, SC)
+    return np.array(I, int), np.array(J, int), np.array(SC)
+
+
+def _link_edges_sc(pk, keep, I, J, SC):
     rows = np.flatnonzero(keep)
     wt = np.unique(pk.t0[rows])
     byw = {t: rows[pk.t0[rows] == t] for t in wt}
-    I, J, SC = [], [], []
     for a, t1 in enumerate(wt):
         r1 = byw[t1]
         for t2 in wt[a + 1:]:
@@ -282,7 +320,28 @@ def link_edges(pk, keep):
                     if dv < tv:
                         dp = np.hypot(*(p1[:, i] - p2[:, j]))
                         I.append(r1[i]); J.append(r2[j]); SC.append(dp / tp + dv / tv + 0.25 * (k - 1))
-    return np.array(I, int), np.array(J, int), np.array(SC)
+
+
+def runs(t, gap):
+    """Sorted times -> intervals [(lo, hi)] split where consecutive times are more than `gap` apart."""
+    t = np.sort(np.asarray(t, float))
+    if not len(t):
+        return []
+    cut = np.flatnonzero(np.diff(t) > gap)
+    return [(float(t[i]), float(t[j])) for i, j in zip(np.r_[0, cut + 1], np.r_[cut, len(t) - 1])]
+
+
+def count_disjoint(intervals, exclude=None):
+    """Largest number of mutually non-overlapping intervals [(lo, hi), ...] (greedy by end time), ignoring those
+    that overlap `exclude`. Used to count passes: one spacecraft's passes never overlap; a pass of the other
+    spacecraft at the same time does not count again."""
+    iv = sorted((iv for iv in intervals if exclude is None or iv[1] < exclude[0] or iv[0] > exclude[1]),
+                key=lambda iv: iv[1])
+    n, end = 0, -np.inf
+    for lo, hi in iv:
+        if lo > end:
+            n += 1; end = hi
+    return n
 
 
 def n_independent(times):
@@ -337,7 +396,7 @@ def sidereal_chain(pk, rows):
     """Chains whose mean motion equals the star drift: star residuals that are coherent in time order even when
     the per-window velocity cells are biased (seen in the pilot: cells 1.0-1.2, chain motion 1.39-1.52 px/frame)."""
     m = chain_motion(pk, rows)
-    return bool(np.hypot(*(m - SID)) < SID_CHAIN_TOL)
+    return bool(np.hypot(*(m - SIDS[pk.sc[rows[0]]])) < SID_CHAIN_TOL)
 
 
 def merge_parallel(pk, trk, rmax=3.0):
@@ -349,6 +408,8 @@ def merge_parallel(pk, trk, rmax=3.0):
         pos = {pk.t0[r]: pk.P[r, 0] for r in t["rows"]}
         dup = False
         for k in kept:
+            if pk.sc[k["rows"][0]] != pk.sc[t["rows"][0]]:
+                continue
             common = [pk.P[r, 0] for r in k["rows"] if pk.t0[r] in pos]
             if not common:
                 continue
@@ -392,15 +453,23 @@ def elements(r, v):
     return a, e, inc, om, w, ma
 
 
-def predict(state, epoch, ts, pointing, obs_pos):
-    """states (n, 6) heliocentric ICRF at `epoch` -> px, py (n, m) at times ts (light time included).
-    Unbound or e >= 0.9 states give NaN."""
+def predict(state, epoch, ts, ctx, sc):
+    """states (n, 6) heliocentric ICRF at `epoch` -> px, py (n, m) at times ts (light time included) in the frames
+    of spacecraft sc (a letter, or one per time). Unbound or e >= 0.9 states give NaN."""
     a, e, inc, om, w, ma = elements(state[:, :3], state[:, 3:])
     bad = ~((a > 0) & (e < 0.9))
     a = np.where(bad, 0.2, a); e = np.where(bad, 0.0, e)
     ts = np.asarray(ts, float)
-    rel, hel = fastorb.apparent(a, e, inc, om, w, ma, np.full(len(a), epoch), ts, obs_pos(ts))
-    px, py = pointing.to_pixels(rel, ts)
+    if isinstance(sc, str):
+        groups = [(sc, slice(None))]
+    else:
+        sc = np.asarray(sc)
+        groups = [(s_, sc == s_) for s_ in np.unique(sc)]
+    px = np.full((len(a), len(ts)), np.nan); py = px.copy()
+    for s_, m in groups:
+        tt = ts[m]
+        rel, _ = fastorb.apparent(a, e, inc, om, w, ma, np.full(len(a), epoch), tt, ctx.obs[s_][0](tt))
+        px[:, m], py[:, m] = ctx.pt[s_].to_pixels(rel, tt)
     px[bad] = np.nan; py[bad] = np.nan
     return px, py
 
@@ -420,13 +489,15 @@ def _states(S, Sd, R, RD, L, Ld, tm):
     return np.c_[pos, vel]
 
 
-def range_grid(pk, rows, pointing, obs, extra=None, nrho=200, nrdot=161, rmax=0.40, gn_iter=2):
+def range_grid(pk, rows, ctx, extra=None, nrho=200, nrdot=161, rmax=0.40, gn_iter=2):
     """Systematic ranging. The line of sight L0 and its rate at the middle sub-window of the middle peak of `rows`
     come from that peak's kinematic fit; on a grid of (topocentric distance, its rate) the four line-of-sight
     parameters of every grid state are then improved by damped Gauss-Newton steps on all observations (the peaks'
-    sub-window positions, plus `extra` (t, x, y)). States outside the orbit prior are dropped. Returns
+    sub-window positions, plus `extra` (t, x, y, spacecraft)). States outside the orbit prior are dropped. Returns
     (states (k, 6) at epoch tm, tm, chi2 (k,)) for the admissible states, chi2 < min + DCHI2, best first."""
-    obs_pos, obs_vel = obs
+    sca = pk.sc[rows[0]]                     # the anchor tracklet is one spacecraft's
+    pointing = ctx.pt[sca]
+    obs_pos, obs_vel = ctx.obs[sca]
     mid = rows[len(rows) // 2]
     tm = pk.t0[mid] + SUB * DT
     h = 1.0 * SUB
@@ -445,10 +516,13 @@ def range_grid(pk, rows, pointing, obs, extra=None, nrho=200, nrdot=161, rmax=0.
     E = np.stack([e1, e2])
     sub = rows if len(rows) <= 8 else rows[np.linspace(0, len(rows) - 1, 8).astype(int)]   # ranging: <= 8 peaks
     t, x, y = pk.obs(sub)
+    so = pk.obs_sc(sub)
     if extra is not None:
         k = len(extra[0]) // 3
         e = np.arange(len(extra[0])) if k <= 4 else (3 * np.linspace(0, k - 1, 4).astype(int)[:, None] + np.arange(3)).ravel()
         t, x, y = np.r_[t, extra[0][e]], np.r_[x, extra[1][e]], np.r_[y, extra[2][e]]
+        so = np.r_[so, extra[3][e]]
+    so = sca if (so == sca).all() else so
     D = np.zeros((len(R), 4))
 
     def build(D):
@@ -457,7 +531,7 @@ def range_grid(pk, rows, pointing, obs, extra=None, nrho=200, nrdot=161, rmax=0.
         return _states(S, Sd, R, RD, L, Ld0[None] + D[:, 2:] @ E, tm)
 
     def resid(D):
-        px, py = predict(build(D), tm, t, pointing, obs_pos)
+        px, py = predict(build(D), tm, t, ctx, so)
         return np.concatenate([px - x, py - y], axis=1) / POS_SIG          # (N, 2k)
 
     a, e = elements(*np.split(build(D), 2, axis=1))[:2]
@@ -494,7 +568,7 @@ def range_grid(pk, rows, pointing, obs, extra=None, nrho=200, nrdot=161, rmax=0.
 TRIM_PX = 3.0     # peaks with a sub-window residual above this are dropped (one at a time) and the orbit refitted
 
 
-def fit_orbit(pk, rows, pointing, obs, extra_rows=(), trim=True, max_trim=4, nstart=5, x0=(), rmax=0.40):
+def fit_orbit(pk, rows, ctx, extra_rows=(), trim=True, max_trim=4, nstart=5, x0=(), rmax=0.40):
     """Least-squares orbit (Cartesian state at the anchor time) to the sub-window positions of peaks `rows` (the
     anchor tracklet, used for ranging) plus `extra_rows` (peaks of other tracklets, e.g. other passes). Orbit prior
     as soft penalties. With trim, the worst peak is dropped while its largest residual exceeds TRIM_PX, as long as
@@ -502,9 +576,9 @@ def fit_orbit(pk, rows, pointing, obs, extra_rows=(), trim=True, max_trim=4, nst
     state, epoch, cov, chi2, dof, rms (px), maxres (px), elements, cloud (admissible ranging states of the anchor),
     rows, extra_rows (peaks kept). x0: extra starting states (at the same anchor epoch, e.g. from earlier fits with
     fewer chains), tried besides the ranging starts."""
-    obs_pos = obs[0]
     rows = np.asarray(rows, int); extra_rows = np.asarray(extra_rows, int)
-    g = range_grid(pk, rows, pointing, obs, extra=pk.obs(extra_rows) if len(extra_rows) else None, rmax=rmax)
+    g = range_grid(pk, rows, ctx, extra=(*pk.obs(extra_rows), pk.obs_sc(extra_rows)) if len(extra_rows) else None,
+                   rmax=rmax)
     if g is None:
         return None
     st0, ep, _ = g
@@ -513,9 +587,11 @@ def fit_orbit(pk, rows, pointing, obs, extra_rows=(), trim=True, max_trim=4, nst
     def run(rows, extra_rows, starts):
         allr = np.r_[rows, extra_rows].astype(int)
         t, x, y = pk.obs(allr)
+        so = pk.obs_sc(allr)
+        so = so[0] if (so == so[0]).all() else so
 
         def res(p):
-            px, py = predict(p[None], ep, t, pointing, obs_pos)
+            px, py = predict(p[None], ep, t, ctx, so)
             r = np.r_[px[0] - x, py[0] - y] / POS_SIG
             a, e = elements(p[None, :3], p[None, 3:])[:2]
             pen = [max(A_RNG[0] - a[0], 0, a[0] - A_RNG[1]) / 0.005, max(e[0] - E_MAX, 0) / 0.02]
@@ -569,11 +645,11 @@ def fit_orbit(pk, rows, pointing, obs, extra_rows=(), trim=True, max_trim=4, nst
                 elements=[float(v[0]) for v in elements(best.x[None, :3], best.x[None, 3:])])
 
 
-def cloud_distance(fit, pk, rows, pointing, obs):
+def cloud_distance(fit, pk, rows, ctx):
     """Smallest distance (px) between the anchor's admissible-state predictions and the positions of peaks `rows`
     (worst over those peaks' tref0 positions, best over states): a cheap test before a joint fit."""
     t = pk.t0[rows]
-    px, py = predict(fit["cloud"], fit["epoch"], t, pointing, obs[0])
+    px, py = predict(fit["cloud"], fit["epoch"], t, ctx, pk.sc[rows[0]])
     d = np.hypot(px - pk.P[rows, 0, 0][None], py - pk.P[rows, 0, 1][None]).max(axis=1)
     return float(np.nanmin(d)) if np.isfinite(d).any() else np.inf
 

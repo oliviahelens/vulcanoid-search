@@ -11,7 +11,8 @@ warnings.filterwarnings("ignore", message=".*BLANK.*")
 
 
 def list_frames(raw: Path, start=None, end=None):
-    files = sorted(Path(raw).glob("*/*h1A_br11.fts"))
+    from . import CONF
+    files = sorted(Path(raw).glob(f"*/*{CONF['tag']}_br11.fts"))
     if start or end:
         files = [f for f in files if (start is None or f.parent.name >= start) and (end is None or f.parent.name <= end)]
     return files

@@ -13,10 +13,12 @@ import sys, os, time, csv, gzip, pickle
 from pathlib import Path
 from multiprocessing import Pool
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+# spacecraft of this run (vulcan.SCCONF): chunks SB* are STEREO-B; set before any vulcan module is imported
+os.environ["VULCAN_SC"] = "B" if len(sys.argv) > 1 and sys.argv[1].upper().startswith("SB") else "A"
 import numpy as np
 from scipy.ndimage import maximum_filter, spline_filter
 from astropy.time import Time
-from vulcan import RAW, DATA, REPO, frames, ephem, library, stack, preprocess, fakes as fk_mod, fastorb
+from vulcan import RAW, DATA, REPO, SC, CONF, frames, ephem, library, stack, preprocess, fakes as fk_mod, fastorb
 
 CHUNKS = {  # core = window start dates (inclusive); dl = frames used (core + margins)
     "A": (("2008-12-10", "2009-01-05"), ("2008-12-10", "2009-01-06")),
@@ -26,7 +28,12 @@ CHUNKS = {  # core = window start dates (inclusive); dl = frames used (core + ma
     "D": (("2009-03-01", "2009-03-27"), ("2009-02-28", "2009-03-28")),
     "E": (("2009-03-28", "2009-04-23"), ("2009-03-27", "2009-04-24")),
     "F": (("2009-04-24", "2009-05-20"), ("2009-04-23", "2009-05-21")),
+    # STEREO-B HI-1, base season (same dates as A, B, C)
+    "SB1": (("2008-12-10", "2009-01-05"), ("2008-12-10", "2009-01-06")),
+    "SB2": (("2009-01-06", "2009-02-01"), ("2009-01-05", "2009-02-02")),
+    "SB3": (("2009-02-02", "2009-02-28"), ("2009-02-01", "2009-02-28")),
     "PILOT": (("2008-12-10", "2008-12-15"), ("2008-12-10", "2008-12-16")),
+    "PILOTB": (("2009-01-05", "2009-01-06"), ("2009-01-04", "2009-01-07")),
 }
 S = 6                 # frames per sub-window
 NSUB = 3              # sub-windows per window (half day)
@@ -69,11 +76,11 @@ def index():
 
 
 def observer():
-    cache = DATA / f"stereoA_{CH}.npz"
+    cache = DATA / f"stereo{SC}_{CH}.npz"
     if not cache.exists():
         t0, t1 = Time(DL[0]).jd - 1.5, Time(DL[1]).jd + 2.5
         tl = np.arange(t0, t1, 1 / 24)
-        tj, xyz, _ = ephem.vectors("-234", None, None, tlist=tl)
+        tj, xyz, _ = ephem.vectors(CONF["naif"], None, None, tlist=tl)
         tj = Time(tj, format="jd", scale="tdb").utc.jd      # Horizons vector tables are labelled in TDB
         np.savez(cache, t=tj, xyz=xyz)
     z = np.load(cache)
@@ -95,7 +102,7 @@ PLANETS = (("Mercury", "199"), ("Venus", "299"), ("Earth", "399"), ("Mars", "499
 
 
 def planets():
-    """Pixel positions and V of bright planets in every frame (Horizons, observer STEREO-A @-234), cached."""
+    """Pixel positions and V of bright planets in every frame (Horizons, observer = this run's spacecraft), cached."""
     cache = DATA / f"planets_{CH}.npz"
     if not cache.exists():
         idx = index()

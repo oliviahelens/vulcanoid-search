@@ -31,14 +31,23 @@ def load(mode):
 
 
 def passes_true(tr, chunk_t):
-    """Number of passes (apparitions in the stacking region, separated by > PASS_GAP d) of every fake."""
-    y0, y1, x0, x1 = an.link.REGION
+    """Number of passes of every fake: apparitions in a spacecraft's stacking region during its windows, split
+    where it is out of the region for > PASS_GAP d; passes of different spacecraft that overlap in time count once
+    (as in analyse.stage2)."""
+    wsc = tr.get("win_sc", np.full(len(tr["win_t0"]), "A"))
     px, py = tr["px"][:, :, 0], tr["py"][:, :, 0]
-    ins = (px >= x0) & (px < x1) & (py >= y0) & (py < y1)
+    ins = np.zeros(px.shape, bool)
+    for sc in np.unique(wsc):
+        y0, y1, x0, x1 = an.link.REGIONS[sc]
+        m = wsc == sc
+        ins[:, m] = (px[:, m] >= x0) & (px[:, m] < x1) & (py[:, m] >= y0) & (py[:, m] < y1)
     out = []
     for j in range(len(px)):
-        t = tr["win_t0"][ins[j]]
-        out.append(0 if not len(t) else 1 + int((np.diff(t) > an.PASS_GAP).sum()))
+        iv = []
+        for sc in np.unique(wsc):
+            m = (wsc == sc) & ins[j]
+            iv += an.link.runs(tr["win_t0"][m], an.PASS_GAP)
+        out.append(an.link.count_disjoint(iv))
     return np.array(out)
 
 
