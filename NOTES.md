@@ -324,3 +324,24 @@ Season analysis with two spacecraft (vulcan.link, scripts/analyse.py):
   true pass counts use the same rule.
 - Regression check: chunk A shuffle2 stage 1/2 and the simulated multi-pass tests give identical results before and
   after the change.
+
+## 2026-12-12 — Chunks B and C in; per-chunk sanity checks (visible fakes and shuffle2 only)
+
+Workers finished chunk B (979 frames) and chunk C (989 frames); results are copied into this branch.
+Noise peaks in the shuffle2 stacks fall steadily through the season (median per window: A 155, C 24; total
+A 15287, B 6153, C 2867). This is expected: in December HI-1A's field contains the Galactic centre, and by
+February it has moved off it.
+
+Chunk C on its own (pipeline unchanged; only visible fakes were inspected):
+
+| | A | C |
+|---|---|---|
+| shuffle2: stage-1 chains / good orbit | 24 / 0 | 4 / 0 |
+| visible fakes in field, stage 1, 4–6 km | 0.40 | 0.52 |
+| same, 6–20 km | 0.67–0.84 | 0.87–1.00 |
+| same, D ≥ 6 km at a 0.07–0.10 | 0.57 | 0.67 |
+| any chain, 2–4 km | 0.02 | 0.07 |
+
+The single-pass floor is about 4–5 km in both chunks: no visible fake below 4 km reaches stage 1.
+Warnings in the worker logs ("All-NaN slice" in align.py; "overflow encountered in cast" at the float16 store)
+are the known, harmless ones (see the float16 overflow check above).
