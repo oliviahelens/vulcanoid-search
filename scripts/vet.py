@@ -103,7 +103,7 @@ def main(mode, chunks, nbest):
             t_first=Time(t["t_first"], format="jd").isot[:16], t_last=Time(t["t_last"], format="jd").isot[:16],
             n_win=t["n_win"], n_ind=t["n_ind"], snr_sum=float(t["snr_sum"]), snr_max=float(t["snr_max"]),
             x=float(pos[0]), y=float(pos[1]), motion_px_per_frame=[float(m) for m in mot],
-            motion_toward_sun=float(mot @ to_sun), star_drift_offset=float(np.hypot(*(mot - link.SIDS[sc]))),
+            motion_toward_sun=float(mot @ to_sun), star_drift_offset=float(np.hypot(*(mot - link.sid_at(sc, pk.t0[rows].mean())))),
             fit=None if f is None else dict(rms=f["rms"], maxres=f["maxres"], a=f["elements"][0], e=f["elements"][1],
                                             i=f["elements"][2]),
             free_fit=None if ff is None else dict(rms=ff["rms"], maxres=ff["maxres"], a=ff["elements"][0],
