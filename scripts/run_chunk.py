@@ -5,6 +5,8 @@
   run_chunk.py CHUNK prep MODE           preprocessing; MODE = real | fakes1 | fakes2 | fakes3
   run_chunk.py CHUNK stack MODE          half-day window stacks; MODE = real | fakesN | shuffleN
   run_chunk.py CHUNK all                 lib, prep real, shuffle1-3, prep+stack fakes1-3, stack real
+                                        (chunks Y*: lib, prep real + fakes1-3, stack shuffle2, fakes1-3, real)
+  run_chunk.py CHUNK dates               print the frame date range
 
 CHUNK = A | B | C (see CHUNKS.md) or PILOT.
 Data products go to data/ (git-ignored); small result tables to results/chunk_<CHUNK>/.
@@ -335,7 +337,9 @@ def _fake_track(fk, tref, hdrs, jds, obs_fn):
 
 if __name__ == "__main__":
     cmd = sys.argv[2]
-    if cmd == "lib":
+    if cmd == "dates":                # frame date range (for scripts/run_year.sh)
+        print(DL[0], DL[1])
+    elif cmd == "lib":
         build_libs()
     elif cmd == "prep":
         prep(sys.argv[3])
