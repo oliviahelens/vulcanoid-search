@@ -35,7 +35,7 @@ def fit_eff(D, y, x0=None):
         em, d50, k = unpack(p)
         e = np.clip(em / (1 + (D / d50) ** (-k)), 1e-9, 1 - 1e-9)
         return -np.sum(y * np.log(e) + (1 - y) * np.log(1 - e))
-    starts = [x0] if x0 is not None else [[a, np.log(d), np.log(k)] for a in (1.0, 3.0) for d in (2, 4, 7)
+    starts = [x0] if x0 is not None else [[a, np.log(d), k] for a in (1.0, 3.0) for d in (2, 4, 7)
                                                 for k in (-2.6, -1.4, 0.0)]
     r = min((minimize(nll, s0, method="Nelder-Mead", options=dict(xatol=1e-4, fatol=1e-6, maxiter=4000)) for s0 in starts),
             key=lambda r: r.fun)
