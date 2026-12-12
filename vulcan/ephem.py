@@ -75,6 +75,29 @@ def observer_radec(command, jd_list, observer="@-234"):
     return np.array(out), hdr
 
 
+def observer_table(command, start, stop, step="1h", observer="@-234"):
+    """Like observer_radec, but on a regular grid (START/STOP/STEP, UT). Returns jd (UT), array (N, 6)."""
+    p = {"COMMAND": f"'{command}'", "EPHEM_TYPE": "OBSERVER", "CENTER": f"'{observer}'",
+         "START_TIME": f"'{start}'", "STOP_TIME": f"'{stop}'", "STEP_SIZE": f"'{step}'", "TIME_TYPE": "UT",
+         "CAL_FORMAT": "JD", "QUANTITIES": "'1,9,19,20,24'", "ANG_FORMAT": "DEG", "EXTRA_PREC": "YES"}
+    t = _hz(p)
+    hdr = [h.strip() for h in t.split("$$SOE")[0].strip().splitlines()[-2].split(",")]
+    jd, out = [], []
+    for l in _soe(t):
+        d = dict(zip(hdr, [x.strip() for x in l.split(",")]))
+        def g(k):
+            try:
+                return float(d.get(k, "nan"))
+            except ValueError:
+                return np.nan
+        kjd = next(k for k in d if k.startswith("Date_"))
+        kra = next(k for k in d if k.startswith("R.A."))
+        kde = next(k for k in d if k.startswith("DEC"))
+        jd.append(float(d[kjd]))
+        out.append((g(kra), g(kde), g("r"), g("delta"), g("S-T-O"), g("APmag") if "APmag" in d else g("T-mag")))
+    return np.array(jd), np.array(out)
+
+
 # ---------------------------------------------------------------- 2-body
 def ecl_to_eq(v):
     c, s = np.cos(EPS), np.sin(EPS)

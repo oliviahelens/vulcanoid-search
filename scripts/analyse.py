@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Season analysis of stored per-window peaks (all chunks): vetoes, single-pass tracklets, orbit fits, multi-pass
+confirmation, fake matching.
+
+  analyse.py stage1 MODE [CHUNKS]     tracklets + orbit fits  -> results/analysis/<MODE>_stage1.pkl
+  analyse.py stage2 MODE [CHUNKS]     cross-pass links        -> results/analysis/<MODE>_stage2.pkl
+  analyse.py truth SET [CHUNKS]       fake truth per window   -> results/analysis/truth_fakes<SET>.pkl
+
+MODE = real | shuffleN | fakesN. CHUNKS default "A,B,C". Criteria are module constants (fixed before real-mode
+tracklets are looked at; see NOTES.md).
+"""
+import sys, time, pickle
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import numpy as np
+from vulcan import link, fastorb, REPO
+
+SNR_MIN = 5.0         # peaks used for linking (= storage threshold)
+NIND_STAGE1 = 3       # single-pass detection: >= 3 mutually non-overlapping half-day windows
+NIND_CONFIRM = 2      # a reappearance in another pass: chain with >= 2 independent windows
+FIT_RMS = 0.8         # px: orbit fit acceptance (fakes give 0.25-0.45)
+FIT_MAX = TRIM = link.TRIM_PX
+COARSE_PX = 150.0     # anchor admissible-state cloud must come this close to every peak of the other chain
+PASS_GAP = 3.0        # days: chains whose times are this far apart are in different passes
+N_CONFIRM = 3         # passes, other than the anchor's, needed to confirm a candidate
+
+OUT = REPO / "results" / "analysis"; OUT.mkdir(parents=True, exist_ok=True)
+
+
+def context(chunks):
+    pt = link.Pointing(chunks); obs = link.observer_season(); kn = link.Known(chunks)
+    return pt, obs, kn
+
+
+def load_fakes(setno):
+    import csv
+    rows = [r for r in csv.DictReader(open(REPO / "fakes" / "fakes.csv")) if int(r["set"]) == setno]
+    f = {k: np.array([float(r[k]) for r in rows]) for k in ("a", "e", "i", "om", "w", "ma", "epoch", "D")}
+    f["id"] = np.array([int(r["id"]) for r in rows]); f["hidden"] = np.array([int(r["hidden"]) for r in rows])
+    return f
+
+
+def truth(setno, chunks):
+    """Fake positions at every window's three sub-window times (all fakes of the set), for matching and pass counts."""
+    pt, obs, _ = context(chunks)
+    pk = link.Peaks(chunks, f"fakes{setno}")
+    win = pk.win[pk.win.status == "ok"].sort_values("tref0")
+    T = (win.tref0.values[:, None] + np.arange(3)[None] * link.SUB * link.DT).ravel()
+    fk = load_fakes(setno)
+    rel, _ = fastorb.apparent(fk["a"], fk["e"], fk["i"], fk["om"], fk["w"], fk["ma"], fk["epoch"], T, obs[0](T))
+    px, py = pt.to_pixels(rel, T)
+    n = len(fk["a"])
+    out = dict(win_t0=win.tref0.values, px=px.reshape(n, -1, 3), py=py.reshape(n, -1, 3), fk=fk)
+    pickle.dump(out, open(OUT / f"truth_fakes{setno}.pkl", "wb"))
+    return out
+
+
+def match_fake(pk, rows, tr):
+    """Fake id (index in the set) whose truth is within 2 px of >= 80% of the peaks (all 3 sub-positions), else -1."""
+    widx = np.abs(tr["win_t0"][None, :] - pk.t0[rows][:, None]).argmin(axis=1)
+    good = np.abs(tr["win_t0"][widx] - pk.t0[rows]) < 1e-3
+    d = np.hypot(tr["px"][:, widx] - pk.P[rows][None, :, :, 0], tr["py"][:, widx] - pk.P[rows][None, :, :, 1]).max(axis=2)
+    hit = (d < 2.0) & good[None]
+    frac = hit.mean(axis=1)
+    j = int(frac.argmax())
+    return j if frac[j] >= 0.8 else -1
+
+
+def stage1(mode, chunks):
+    t0 = time.time()
+    pt, obs, kn = context(chunks)
+    pk = link.Peaks(chunks, mode)
+    link.veto_known(pk, kn, pt, obs[0])
+    keep = ~pk.sidereal & ~pk.known & (pk.snr >= SNR_MIN)
+    I, J, SC = link.link_edges(pk, keep)
+    trk = link.tracklets(pk, I, J, SC)
+    tr = pickle.load(open(OUT / f"truth_{mode}.pkl", "rb")) if mode.startswith("fakes") else None
+    for k, t in enumerate(trk):
+        t["id"] = k
+        t["fake"] = match_fake(pk, t["rows"], tr) if tr is not None else -1
+        t["fit"] = None
+        if t["n_ind"] >= NIND_STAGE1:
+            f = link.fit_orbit(pk, t["rows"], pt, obs)
+            if f is not None:
+                f.pop("cov", None)
+                t["fit"] = f
+    s1 = [t for t in trk if t["n_ind"] >= NIND_STAGE1]
+    good = [t for t in s1 if t["fit"] is not None and t["fit"]["rms"] < FIT_RMS and t["fit"]["maxres"] <= FIT_MAX]
+    print(f"{mode}: peaks {len(pk.df)}, kept {keep.sum()} (sidereal {pk.sidereal.sum()}, known {pk.known.sum()}), "
+          f"chains {len(trk)}, n_ind>=2 {sum(t['n_ind'] >= 2 for t in trk)}, stage1 {len(s1)}, good orbit {len(good)}"
+          f"  [{time.time() - t0:.0f} s]", flush=True)
+    meta = dict(mode=mode, chunks=chunks, n_peaks=len(pk.df), sidereal=pk.sidereal, known=pk.known,
+                known_name=pk.known_name, keep=keep)
+    pickle.dump(dict(meta=meta, tracklets=trk), open(OUT / f"{mode}_stage1.pkl", "wb"))
+
+
+def stage2(mode, chunks):
+    """For each good stage-1 tracklet (anchor): other-pass chains (n_ind >= NIND_CONFIRM) near its admissible
+    cloud are tested by a joint orbit fit. A candidate is confirmed when chains in >= N_CONFIRM other passes link.
+    In fakes modes only chains matched to the same fake are tested (real and shuffle modes test all pairs with the
+    same criteria)."""
+    t0 = time.time()
+    pt, obs, kn = context(chunks)
+    pk = link.Peaks(chunks, mode)
+    d = pickle.load(open(OUT / f"{mode}_stage1.pkl", "rb"))
+    trk = d["tracklets"]
+    anchors = [t for t in trk if t["fit"] is not None and t["fit"]["rms"] < FIT_RMS and t["fit"]["maxres"] <= FIT_MAX]
+    others = [t for t in trk if t["n_ind"] >= NIND_CONFIRM]
+    fakes = mode.startswith("fakes")
+    res = []
+    for A in anchors:
+        tA = 0.5 * (A["t_first"] + A["t_last"])
+        links = []
+        for B in others:
+            if B["id"] == A["id"]:
+                continue
+            if fakes and (A["fake"] < 0 or B["fake"] != A["fake"]):
+                continue
+            tB = 0.5 * (B["t_first"] + B["t_last"])
+            if abs(tB - tA) < PASS_GAP:
+                continue
+            dc = link.cloud_distance(A["fit"], pk, B["rows"], pt, obs)
+            if dc > COARSE_PX:
+                continue
+            f = link.fit_orbit(pk, A["rows"], pt, obs, extra_rows=B["rows"], trim=True)
+            ok = f is not None and f["rms"] < FIT_RMS and f["maxres"] <= FIT_MAX and \
+                link.n_independent(pk.t0[f["extra_rows"]]) >= NIND_CONFIRM
+            links.append(dict(B=B["id"], tB=tB, coarse=dc, ok=bool(ok), rms=None if f is None else f["rms"]))
+        # distinct other passes among accepted links
+        tl = sorted(l["tB"] for l in links if l["ok"])
+        passes = []
+        for t in tl:
+            if not passes or t - passes[-1][-1] > PASS_GAP:
+                passes.append([t])
+            else:
+                passes[-1].append(t)
+        res.append(dict(A=A["id"], fake=A["fake"], links=links, n_pass=len(passes), confirmed=len(passes) >= N_CONFIRM))
+    print(f"{mode}: anchors {len(anchors)}, tested pairs {sum(len(r['links']) for r in res)}, "
+          f"accepted {sum(l['ok'] for r in res for l in r['links'])}, confirmed {sum(r['confirmed'] for r in res)}"
+          f"  [{time.time() - t0:.0f} s]", flush=True)
+    pickle.dump(res, open(OUT / f"{mode}_stage2.pkl", "wb"))
+
+
+if __name__ == "__main__":
+    cmd, arg = sys.argv[1], sys.argv[2]
+    chunks = sys.argv[3].split(",") if len(sys.argv) > 3 else ["A", "B", "C"]
+    {"stage1": stage1, "stage2": stage2}.get(cmd, lambda a, c: truth(int(a), c))(arg, chunks)
