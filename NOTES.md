@@ -282,3 +282,6 @@ Found while re-checking stage 2:
   by 5 px was always rejected.
 - The pairwise step is unchanged and is now a necessary pre-filter: the joint fit runs only for anchors with ≥ 3
   pairwise-accepted passes by the old count, which is never smaller than the geometric count.
+- Float16 overflow warnings in chunk A's prepared frames (Dec 24: 669 pixels, Jan 5: 317) are at the region edge
+  where Mercury enters/leaves (region x 540–543 and 0–4). In stacking they become ±4 after the per-frame clip
+  (median over the window stays finite), so nothing turns into NaN; they lie inside Mercury's 150-px veto anyway.

@@ -1,0 +1,107 @@
+[
+ {
+  "id": 1,
+  "chunks": [
+   "A"
+  ],
+  "t_first": "2008-12-20T11:23",
+  "t_last": "2008-12-21T23:23",
+  "n_win": 4,
+  "n_ind": 3,
+  "snr_sum": 25.237,
+  "snr_max": 7.435,
+  "x": 659.75,
+  "y": 483.75,
+  "motion_px_per_frame": [
+   1.6776590803097013,
+   0.06409660938216849
+  ],
+  "motion_toward_sun": 1.6783654754461914,
+  "star_drift_offset": 0.24999519761628886,
+  "fit": {
+   "rms": 1.6373420882220633,
+   "maxres": 4.39929132751356,
+   "a": 0.3500776662882551,
+   "e": 0.47740513480045216,
+   "i": 177.53107108113014
+  },
+  "free_fit": {
+   "rms": 1.6325376549072739,
+   "maxres": 4.400792194312562,
+   "a": 1.7220330734762748,
+   "e": 0.8906207792155327,
+   "q": 0.18835463574191622,
+   "i": 177.5360267637003
+  },
+  "stage1": false,
+  "n_pass": 0,
+  "confirmed": false,
+  "nearest_known": {
+   "name": "234",
+   "kind": "asteroid",
+   "dist_px": 42.857496237162486,
+   "V": 13.017,
+   "median_dist_px": 72.95787552920027
+  },
+  "fails": [
+   "vulcanoid-range orbit fit poor (rms 1.64 px, max 4.4 px)",
+   "not confirmed: reappears in 0 other passes (< 3)"
+  ],
+  "notes": [
+   "vulcanoid-range fit is highly inclined (i = 178 deg)"
+  ]
+ },
+ {
+  "id": 3,
+  "chunks": [
+   "A"
+  ],
+  "t_first": "2008-12-19T23:23",
+  "t_last": "2008-12-21T17:23",
+  "n_win": 4,
+  "n_ind": 3,
+  "snr_sum": 23.131,
+  "snr_max": 6.949,
+  "x": 637.75,
+  "y": 478.25,
+  "motion_px_per_frame": [
+   1.5553433378587287,
+   0.2448385629772452
+  ],
+  "motion_toward_sun": 1.5686581497991035,
+  "star_drift_offset": 0.2487298946401401,
+  "fit": {
+   "rms": 2.43631791115778,
+   "maxres": 6.402279186985593,
+   "a": 0.3502100549243949,
+   "e": 0.38723383767648833,
+   "i": 175.6947115343386
+  },
+  "free_fit": {
+   "rms": 2.416193889989566,
+   "maxres": 6.378975971903563,
+   "a": 0.5402873414756577,
+   "e": 0.8999999242296515,
+   "q": 0.05402877508532594,
+   "i": 177.5994839512698
+  },
+  "stage1": false,
+  "n_pass": 0,
+  "confirmed": false,
+  "nearest_known": {
+   "name": "234",
+   "kind": "asteroid",
+   "dist_px": 56.877763366447475,
+   "V": 13.019319138665782,
+   "median_dist_px": 85.86968835612731
+  },
+  "fails": [
+   "vulcanoid-range orbit fit poor (rms 2.44 px, max 6.4 px)",
+   "not confirmed: reappears in 0 other passes (< 3)"
+  ],
+  "notes": [
+   "vulcanoid-range fit is highly inclined (i = 176 deg)",
+   "free fit has a sungrazer-like perihelion (q < 0.06 AU)"
+  ]
+ }
+]
