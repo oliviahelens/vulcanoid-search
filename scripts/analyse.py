@@ -24,7 +24,8 @@ FIT_MAX = TRIM = link.TRIM_PX
 COARSE_PX = 150.0     # anchor admissible-state cloud must come this close to every peak of the other chain
 PASS_GAP = 3.0        # days: chains whose times are this far apart are in different passes
 N_CONFIRM = 3         # passes, other than the anchor's, needed to confirm a candidate
-LOO_PX = None        # leave-one-pass-out: max median offset (px) of a pass from the orbit fitted without it (set below)
+LOO_PX = 2.0         # leave-one-pass-out: max median offset (px) of a pass predicted by the orbit fitted without it
+                     # (visible fakes1, chunks A–C: 193 passes, median 0.62, max 1.15 px; see NOTES)
 
 OUT = REPO / "results" / "analysis"; OUT.mkdir(parents=True, exist_ok=True)
 
