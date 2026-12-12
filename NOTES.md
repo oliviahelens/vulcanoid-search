@@ -508,3 +508,5 @@ fakes2 + shuffle1; worker C fakes3.
 - This changes linking for every mode (the peak-level veto acts before linking), so **truth, shuffles 1–3,
   fakes 1–3 and real are all rerun** with the fix, and the threshold rule is re-applied to the new shuffles 2–3
   before the new real-mode run. The first real-mode results are discarded.
+- Rerun with the fix: shuffle2 1 good orbit (the same chunk-E chain), 970 pairs tested in stage 2, 0 confirmed;
+  shuffle3 0 good orbits. Mean 0.5 per season → **n_ind ≥ 3 stands**. Real mode rerun only now.
