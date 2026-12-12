@@ -4,9 +4,9 @@ and a noise-weighted PSF matched filter. Output: S/N image of the stacking regio
 import numpy as np
 from scipy.ndimage import convolve, map_coordinates, binary_dilation
 from astropy.time import Time
-from . import align, fastorb, fakes, frames
+from . import align, fastorb, fakes, frames, CONF
 
-REGION = (280, 760, 480, 1024)        # y0, y1, x0, x1 in full-frame pixels (vulcanoid zone + margin)
+REGION = CONF["region"]               # y0, y1, x0, x1 in full-frame pixels (vulcanoid zone + margin); A: 280,760,480,1024
 PSF_SIGMA = 0.62                       # matched-filter Gaussian sigma (star FWHM 1.45 px)
 FAKE_SIGMA = 0.57                      # intrinsic PSF for fakes (star FWHM in y, no drift); trailing added explicitly
 ZP = 11.27                             # V magnitude of a 1 DN/s source (2022 S10 calibration; conservative)
