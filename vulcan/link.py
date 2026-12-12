@@ -27,8 +27,18 @@ WIN = 18 * DT                  # window length: windows closer than this share f
 REGIONS = {sc: c["region"] for sc, c in SCCONF.items()}   # y0, y1, x0, x1 per spacecraft (= preprocess.REGION)
 REGION = REGIONS["A"]
 POS_SIG, VEL_SIG = 0.5, 0.12   # per-peak position (integer offsets) and velocity-cell errors
-SIDS = {sc: np.array(c["sid"]) for sc, c in SCCONF.items()}   # star drift, px / frame (uniform to +-0.05)
+SIDS = {sc: np.array(c["sid"]) for sc, c in SCCONF.items()}   # star drift, px / frame, season median
 SID = SIDS["A"]
+SID_TAB = {sc: np.array(c["sid_table"]) for sc, c in SCCONF.items()}
+
+
+def sid_at(sc, t):
+    """Star drift (u, v) in px/frame of spacecraft sc at JD t (array), interpolated in SCCONF's sid_table (uniform
+    over the region to +-0.03)."""
+    tab = SID_TAB[sc]; t = np.asarray(t, float)
+    return np.stack([np.interp(t, tab[:, 0], tab[:, 1]), np.interp(t, tab[:, 0], tab[:, 2])], -1)
+
+
 SID_TOL = 0.3
 # linking tolerances vs window separation in steps: 99th percentiles of visible-fake pairs (pilot week)
 K_TAB = np.array([1., 2., 3., 4.])
@@ -178,7 +188,10 @@ class Peaks:
         self.C = np.stack([(_AP @ np.r_[self.P[:, :, a].T / POS_SIG, self.U[:, :, a].T / VEL_SIG]).T for a in (0, 1)], 1)
         self.t0 = c.tref0.values
         self.snr = c.snr.values
-        sid = np.array([SIDS[s] for s in self.sc]).reshape(-1, 1, 2)
+        sid = np.zeros((len(c), 2))
+        for s_ in np.unique(self.sc):
+            m = self.sc == s_; sid[m] = sid_at(s_, self.t0[m])
+        sid = sid.reshape(-1, 1, 2)
         self.sidereal = (np.hypot(*np.moveaxis(self.U - sid, -1, 0)) < SID_TOL).all(axis=1)
         self.known = np.zeros(len(c), bool)          # set by veto_known
         self.known_name = np.array([""] * len(c), dtype=object)
@@ -396,7 +409,7 @@ def sidereal_chain(pk, rows):
     """Chains whose mean motion equals the star drift: star residuals that are coherent in time order even when
     the per-window velocity cells are biased (seen in the pilot: cells 1.0-1.2, chain motion 1.39-1.52 px/frame)."""
     m = chain_motion(pk, rows)
-    return bool(np.hypot(*(m - SIDS[pk.sc[rows[0]]])) < SID_CHAIN_TOL)
+    return bool(np.hypot(*(m - sid_at(pk.sc[rows[0]], pk.t0[rows].mean()))) < SID_CHAIN_TOL)
 
 
 def merge_parallel(pk, trk, rmax=3.0):
