@@ -474,3 +474,9 @@ fakes per bin scatter by ±0.05. Therefore:
   the steepness k ran off to a step (k ~ 10^3–10^13) because only ~13 fakes per km sit near the threshold, which
   made the bootstrap ranges meaninglessly narrow. **k is capped at 30** (10–90 % width ≥ a factor 1.16 in D).
   Decided on visible fakes only.
+
+## 2026-12-12 — Chunk SB2 in (worker B); its extra noise is Mercury and Venus
+SB2 shuffle2 has 8,899 stored peaks against 2,959 in SB1. Both planets are within 150 px of the HI-1B region
+from JD 2454843.3 to 2454854.3 (Jan 22 – Feb 1): Mercury (V 1.7) in 40 of 108 windows, Venus (V −4.0) in 45. Median
+peaks per window: 126–143 near them, 15–16 otherwise. Same cause as chunk A (Mercury). Same treatment: the planet
+veto (150 px for V < 0, 60 px otherwise), applied to fakes too, so the detection rates include the lost area.
