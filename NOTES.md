@@ -480,3 +480,31 @@ SB2 shuffle2 has 8,899 stored peaks against 2,959 in SB1. Both planets are withi
 from JD 2454843.3 to 2454854.3 (Jan 22 – Feb 1): Mercury (V 1.7) in 40 of 108 windows, Venus (V −4.0) in 45. Median
 peaks per window: 126–143 near them, 15–16 otherwise. Same cause as chunk A (Mercury). Same treatment: the planet
 veto (150 px for V < 0, 60 px otherwise), applied to fakes too, so the detection rates include the lost area.
+
+## 2026-12-12 — Final analysis, nine chunks: threshold fixed from shuffles 2–3 (before any real-mode run)
+Chunks A–F (HI-1A, 162 d) + SB1–SB3 (HI-1B, 80 d). Split: coordinator truth 1, shuffles 2–3, fakes1, real; worker B
+fakes2 + shuffle1; worker C fakes3.
+- shuffle2: 73,567 peaks, 3,805 chains, 360 with ≥ 3 independent windows, **1 good orbit** (the same chunk-E chain
+  as in the A–F preview: JD 2454936.6–40.3, n_ind 5, rms 0.58 px); stage 2: 960 pairs tested, 0 accepted, **0 confirmed**.
+- shuffle3: 71,432 peaks, 3,542 chains, 300 with ≥ 3 independent windows, **0 good orbits**, 0 confirmed.
+- Pre-registered rule: mean of shuffles 2–3 = 0.5 stage-1 false alarms per season (≤ 1) → **n_ind ≥ 3 stands**.
+  Real mode is run only now, with this threshold.
+
+### Bug found in the first real-mode stage 1: HI-1B star drift was wrong (all analysis modes rerun)
+- First real-mode stage 1 (nine chunks, n_ind ≥ 3): 97 good-orbit single-pass detections against 0–1 in shuffles
+  2–3. **93 of the 97 were HI-1B**, nearly all moving at (1.40 ± 0.07, 0.00 ± 0.05) px/frame, which is close to a
+  star drift, but not to HI-1B's configured one (1.17, 0.13).
+- HI-1B's drift had been measured from the WCS of a single pair of frames. Measured now from every frame
+  (1-day baselines, region centre, medians in 9-day bins): **HI-1B 1.31 → 1.41 px/frame over Dec 10 – Feb 28** (v ≈
+  0.01–0.02); HI-1A 1.447 → 1.478 over Dec 10 – May 20 (configured 1.43, within tolerance but also drifting).
+  Uniform over each region to ±0.03 px/frame.
+- Effect: the peak-level (0.3 px/frame) and chain-level (0.15 px/frame) sidereal vetoes, as pre-registered, were
+  checking HI-1B against the wrong rate, so HI-1B star residuals passed. As NOTES says earlier, these are coherent
+  only in time order, so the shuffles could not show them. Star subtraction itself aligns frames with the per-frame
+  WCS and was not affected; nor were the prep, stacking or fake injection.
+- Fix: per-spacecraft (JD, u, v) table in `SCCONF[sc]["sid_table"]`; both vetoes (and `vet.py`) use the drift
+  interpolated at the peak's / chain's time (`link.sid_at`). Tolerances unchanged.
+- Check on the 97: 87 of the 93 HI-1B anchors are now chain-level sidereal; 10 remain (6 HI-1B, 4 HI-1A).
+- This changes linking for every mode (the peak-level veto acts before linking), so **truth, shuffles 1–3,
+  fakes 1–3 and real are all rerun** with the fix, and the threshold rule is re-applied to the new shuffles 2–3
+  before the new real-mode run. The first real-mode results are discarded.
