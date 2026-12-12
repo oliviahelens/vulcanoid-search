@@ -480,3 +480,12 @@ SB2 shuffle2 has 8,899 stored peaks against 2,959 in SB1. Both planets are withi
 from JD 2454843.3 to 2454854.3 (Jan 22 – Feb 1): Mercury (V 1.7) in 40 of 108 windows, Venus (V −4.0) in 45. Median
 peaks per window: 126–143 near them, 15–16 otherwise. Same cause as chunk A (Mercury). Same treatment: the planet
 veto (150 px for V < 0, 60 px otherwise), applied to fakes too, so the detection rates include the lost area.
+
+## 2026-12-12 — Final analysis, nine chunks: threshold fixed from shuffles 2–3 (before any real-mode run)
+Chunks A–F (HI-1A, 162 d) + SB1–SB3 (HI-1B, 80 d). Split: coordinator truth 1, shuffles 2–3, fakes1, real; worker B
+fakes2 + shuffle1; worker C fakes3.
+- shuffle2: 73,567 peaks, 3,805 chains, 360 with ≥ 3 independent windows, **1 good orbit** (the same chunk-E chain
+  as in the A–F preview: JD 2454936.6–40.3, n_ind 5, rms 0.58 px); stage 2: 960 pairs tested, 0 accepted, **0 confirmed**.
+- shuffle3: 71,432 peaks, 3,542 chains, 300 with ≥ 3 independent windows, **0 good orbits**, 0 confirmed.
+- Pre-registered rule: mean of shuffles 2–3 = 0.5 stage-1 false alarms per season (≤ 1) → **n_ind ≥ 3 stands**.
+  Real mode is run only now, with this threshold.
