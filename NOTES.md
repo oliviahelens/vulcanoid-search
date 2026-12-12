@@ -544,8 +544,13 @@ fakes2 + shuffle1; worker C fakes3.
     Galactic plane near the anticentre (late April). Star-subtraction residuals in a crowded field.
   - 1390 (C): a vertical +/− pair in the first window next to the bright inner corona (x ≈ 930 of 1024), faint
     blobs after; one sub-window masked. Artefact.
-  - 155 (SB3): a pair of blobs ~5 px apart with dark lobes, in all five windows, moving steadily at 1.05 px/frame
-    (stars 1.40). Looks like a star-subtraction dipole; not a catalogued object. Unexplained beyond that.
+  - 155 (SB3): a pair of blobs ~9 px apart with dark lobes, in all five windows, moving steadily at 1.05 px/frame
+    (stars 1.39). Checked in 50 raw Level-2 frames (2009-02-05 16:09 → 02-07 00:49, `data/raw/sb3_check`): the two
+    blobs are **a pair of bright stars** (RA/Dec from the frame WCS constant to 0.02° over 33 h; together ~50 DN/s,
+    V ≈ 7). The detection's fitted track slides across them (`results/figures/candidates/real_c155_raw_check.png`):
+    the stacks picked up their subtraction residuals at 0.36 px/frame off the star rate, just outside the peak-level
+    (0.3) and chain-level (0.15) sidereal tolerances. (A first look along the fitted track alone suggested a
+    transient V ≈ 7 source; frame-by-frame centroids showed the drift relative to the track, i.e. stars.)
   - 2081 (SB2): a sharp vertical stripe through every window. Checked in 29 raw Level-2 frames (2009-01-26 12:09 →
     01-27 06:49, downloaded to `data/raw/sb2_check`): shifted along 2081's track they show a **curved arc ~250 px
     long**, concave towards Venus (V −4.5, just outside the region), moving at −1.87 px/frame while Venus moves at
