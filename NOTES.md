@@ -602,3 +602,7 @@ preprocessed or stacked.
 - Code: season config in `vulcan/__init__.py`; `link.Ctx`/`Known`, `sungrazers.py`, `known_objects.py`,
   `analyse.py`, `summary.py` (also writes per-fake outcomes `fake_outcomes.json`), `vet.py` made season-aware;
   base-season `summary.py` re-run after the change: `summary.json` and `efficiency.png` unchanged byte for byte.
+- **Sungrazers, 2010** (`sungrazers.py A 2010`): 190 in the NRL tables with perihelion 2009-12-01 → 2010-12-15. 107
+  rows link an MPEC; for the others the elements now come from the comet's MPC object page (checked on C/2009 X7:
+  identical to its MPEC). Orbits for 173; the 17 without are unconfirmed, undesignated "C/2010 ??" (perihelia
+  2010-06-17 … 12-04). Any year-2 candidate near one of those dates gets checked by hand against them.
