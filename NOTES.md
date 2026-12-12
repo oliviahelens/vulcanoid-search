@@ -264,3 +264,21 @@ Tuned on visible fakes1 and shuffle1 of the pilot week and on chunk A shuffle1 o
   (n_win − n_ind ≥ 2). Added: **orbit rms < 0.6 px** (was 0.8) and **n_win ≥ n_ind + 1**.
 - Because shuffle1 has now been used to design criteria, **the false-alarm rate is taken from shuffles 2 and 3**
   (shuffle1 reported separately), and the n_ind-raising rule uses shuffles 2 and 3.
+
+### Change to the multi-pass test (2026-12-12, before any real-mode stage 2 and before shuffles 2–3 stage 2)
+Found while re-checking stage 2:
+- **Passes were counted from detection times** (accepted chains more than 3 d apart). One long apparition with a
+  detection gap (e.g. at a ≈ 0.2 AU, or across the Mercury veto zone) could count as two passes, and chains in the
+  anchor's own apparition could count. Now passes are counted **geometrically**: the in-region intervals of the
+  fitted orbit (split where it is out of the region for > 3 d, the same definition used for the fakes' true pass
+  counts), and chains in the anchor's own interval do not count.
+- **Each other-pass chain was only checked against the anchor** (pairwise joint fit). Pairwise-accepted chains must
+  now also fit **one orbit together** with the anchor (rms < 0.6 px, largest residual ≤ 3 px, each chain keeping
+  ≥ 2 independent windows). If they don't, chains are added greedily in order of pairwise rms and those that break
+  the joint fit are dropped.
+- The joint fit has local minima: on simulated tracks of a = 0.07 AU (4 passes, 0.3 px noise) one true pass was
+  dropped because the fit started from ranging states settled at a = 0.0724 (rms 1.0 px). Seeding it with the
+  pairwise solutions fixed this. Six simulated a = 0.07–0.08 AU tracks: every true pass kept. A decoy chain offset
+  by 5 px was always rejected.
+- The pairwise step is unchanged and is now a necessary pre-filter: the joint fit runs only for anchors with ≥ 3
+  pairwise-accepted passes by the old count, which is never smaller than the geometric count.

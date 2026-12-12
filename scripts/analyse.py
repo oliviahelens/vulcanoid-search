@@ -84,9 +84,70 @@ def _fit2(args):
     rowsA, rowsB = args
     f = link.fit_orbit(pk, rowsA, pt, obs, extra_rows=rowsB, trim=True)
     if f is None:
-        return False, None
+        return False, None, None
     ok = f["rms"] < FIT_RMS and f["maxres"] <= FIT_MAX and link.n_independent(pk.t0[f["extra_rows"]]) >= NIND_CONFIRM
-    return bool(ok), f["rms"]
+    return bool(ok), f["rms"], f["state"]
+
+
+def chain_ok(fit, chains):
+    """Every linked chain keeps >= NIND_CONFIRM independent windows among the peaks the fit kept."""
+    kept = set(fit["extra_rows"].tolist())
+    return all(link.n_independent(pk_t0_of([r for r in c if r in kept])) >= NIND_CONFIRM for c in chains)
+
+
+def pk_t0_of(rows):
+    return _CTX[0].t0[np.asarray(rows, int)] if len(rows) else np.zeros(0)
+
+
+def joint_fit(rowsA, chains, x0):
+    """One orbit through the anchor and all chains (list of row arrays); None unless it meets the fit criteria.
+    x0: starting states (the pairwise solutions; the joint problem has local minima, see NOTES)."""
+    pk, pt, obs = _CTX
+    f = link.fit_orbit(pk, rowsA, pt, obs, extra_rows=np.concatenate(chains), trim=True, x0=x0)
+    if f is None or not (f["rms"] < FIT_RMS and f["maxres"] <= FIT_MAX and chain_ok(f, chains)):
+        return None
+    return f
+
+
+def region_runs(fit, tgrid):
+    """Passes of a fitted orbit: in-region intervals on tgrid, split where it is out of the region > PASS_GAP d."""
+    pk, pt, obs = _CTX
+    px, py = link.predict(fit["state"][None], fit["epoch"], tgrid, pt, obs[0])
+    y0, y1, x0, x1 = link.REGION
+    t = tgrid[(px[0] >= x0) & (px[0] < x1) & (py[0] >= y0) & (py[0] < y1)]
+    if not len(t):
+        return []
+    cut = np.flatnonzero(np.diff(t) > PASS_GAP)
+    return [(t[a], t[b]) for a, b in zip(np.r_[0, cut + 1], np.r_[cut, len(t) - 1])]
+
+
+def run_of(runs, t):
+    if not runs:
+        return -1
+    d = [0.0 if lo - 0.5 <= t <= hi + 0.5 else min(abs(t - lo), abs(t - hi)) for lo, hi in runs]
+    return int(np.argmin(d))
+
+
+def _final(args):
+    """Joint orbit through the anchor and its pairwise-accepted chains (all at once; if that fails, greedily in order
+    of pairwise rms), then passes counted geometrically from that orbit: chains in the anchor's own pass do not
+    count."""
+    rowsA, tA, bs, tgrid = args            # bs: list of (id, rows, tB, pairwise state), best pairwise rms first
+    f = joint_fit(rowsA, [b[1] for b in bs], [b[3] for b in bs])
+    kept = list(bs)
+    if f is None:
+        kept, f = [], None
+        for b in bs:
+            g = joint_fit(rowsA, [k[1] for k in kept] + [b[1]], [b[3]] + ([f["state"]] if f is not None else []))
+            if g is not None:
+                kept.append(b); f = g
+    if f is None:
+        return dict(n_pass=0, kept=[], fit=None)
+    runs = region_runs(f, tgrid)
+    rA = run_of(runs, tA)
+    rs = {run_of(runs, b[2]) for b in kept} - {rA}
+    fit = {k: f[k] for k in ("state", "epoch", "rms", "maxres", "elements", "chi2", "dof")}
+    return dict(n_pass=len(rs), kept=[b[0] for b in kept], fit=fit, runs=runs)
 
 
 def stage1_ok(t, nind):
@@ -131,7 +192,9 @@ def stage1(mode, chunks):
 
 def stage2(mode, chunks):
     """For each good stage-1 tracklet (anchor): other-pass chains (n_ind >= NIND_CONFIRM) near its admissible
-    cloud are tested by a joint orbit fit. A candidate is confirmed when chains in >= N_CONFIRM other passes link.
+    cloud are tested by a pairwise joint orbit fit (anchor + that chain). The accepted chains must then fit one orbit
+    together with the anchor, and they must lie in >= N_CONFIRM passes other than the anchor's, where passes are the
+    separate in-region intervals of that orbit.
     In fakes modes only chains matched to the same fake are tested (real and shuffle modes test all pairs with the
     same criteria)."""
     t0 = time.time()
@@ -147,6 +210,7 @@ def stage2(mode, chunks):
     global _CTX
     _CTX = (pk, pt, obs)
     res, confirmed_fakes = [], set()
+    tgrid = np.arange(pk.t0.min() - 1.0, pk.t0.max() + 1.5, 0.25)
     pool = Pool(NPROC)
     for A in anchors:
         if fakes and A["fake"] in confirmed_fakes:
@@ -165,15 +229,15 @@ def stage2(mode, chunks):
             if dc <= COARSE_PX:
                 cand.append((B, tB, dc))
         out = pool.map(_fit2, [(A["rows"], B["rows"]) for B, _, _ in cand]) if cand else []
-        links = [dict(B=B["id"], tB=tB, coarse=dc, ok=ok, rms=rms) for (B, tB, dc), (ok, rms) in zip(cand, out)]
+        links = [dict(B=B["id"], tB=tB, coarse=dc, ok=ok, rms=rms, state=st) for (B, tB, dc), (ok, rms, st) in zip(cand, out)]
         tl = sorted(l["tB"] for l in links if l["ok"])
-        passes = []
-        for t in tl:
-            if not passes or t - passes[-1][-1] > PASS_GAP:
-                passes.append([t])
-            else:
-                passes[-1].append(t)
-        r = dict(A=A["id"], fake=A["fake"], links=links, n_pass=len(passes), confirmed=len(passes) >= N_CONFIRM)
+        gap_passes = 1 + int((np.diff(tl) > PASS_GAP).sum()) if tl else 0     # upper bound on geometric passes
+        r = dict(A=A["id"], fake=A["fake"], links=links, n_pass_gap=gap_passes, n_pass=0, confirmed=False)
+        if gap_passes >= N_CONFIRM:
+            byid = {B["id"]: B for B, _, _ in cand}
+            bs = sorted([l for l in links if l["ok"]], key=lambda l: l["rms"])
+            fin = pool.apply(_final, ((A["rows"], tA, [(l["B"], byid[l["B"]]["rows"], l["tB"], l["state"]) for l in bs], tgrid),))
+            r.update(final=fin, n_pass=fin["n_pass"], confirmed=fin["n_pass"] >= N_CONFIRM)
         res.append(r)
         if r["confirmed"]:
             confirmed_fakes.add(A["fake"])
