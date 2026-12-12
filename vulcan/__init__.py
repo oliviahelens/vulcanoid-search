@@ -44,11 +44,13 @@ RAW = CONF["raw"]
 #   tables (scripts/sungrazers.py); comet_tp: perihelion JD range of the comets in scripts/known_objects.py;
 #   fa_max: most stage-1 false alarms in a shuffled season allowed at the n_ind threshold (1 per ~162-day base
 #   season; 2 per 364-day year, the same rate, fixed before the year-2 data were stacked; NOTES).
+#   zp: injection zero point per spacecraft for the season, replacing SCCONF's (seasons without it use SCCONF).
 SEASONS = {
     "2009": dict(span=("2008-12-06", "2009-05-25"), sg_window=("2008-12-01", "2009-05-25"), sg_years=(2008, 2009),
                  comet_tp=(2454600, 2455100), fa_max=1),
     "2010": dict(span=("2009-12-05", "2010-12-13"), sg_window=("2009-12-01", "2010-12-15"), sg_years=(2009, 2010),
-                 comet_tp=(2454990, 2455720), fa_max=2),
+                 comet_tp=(2454990, 2455720), fa_max=2,
+                 zp=dict(A=11.10)),     # injection ZP: HI-1A measured 0.17 mag less sensitive than in 2008-09 (NOTES)
 }
 
 

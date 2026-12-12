@@ -606,3 +606,15 @@ preprocessed or stacked.
   rows link an MPEC; for the others the elements now come from the comet's MPC object page (checked on C/2009 X7:
   identical to its MPEC). Orbits for 173; the 17 without are unconfirmed, undesignated "C/2010 ??" (perihelia
   2010-06-17 … 12-04). Any year-2 candidate near one of those dates gets checked by hand against them.
+- **Year-2 photometry** (`zp_check.py hi1a Y01 …`, logs `results/calib/zp_y2010{a,b}_hi1a.log`; same code, same
+  calendar days one year on):
+
+  | days | 2008-09 (base) | 2009-10 (year 2) | loss |
+  |---|---|---|---|
+  | 12-12 → 12-15 | 11.51 (9 objects) | 11.33 (7, sd 0.25, sem 0.10) | 0.17 |
+  | 12-29 → 01-01 | 11.42 (6) | 11.25 (10, sd 0.27, sem 0.09) | 0.17 |
+
+  HI-1A gives 0.17 mag less signal for the same V (about 1.7σ combined; it could partly be noise, but the rule fixed
+  above says lower the ZP when the loss is > 0.1 mag). Year-2 injection ZP = 11.27 − 0.17 = **11.10**
+  (`SEASONS["2010"]["zp"]`, used by `preprocess.ZP` when VULCAN_SEASON=2010). PSF width unchanged (moment sigma 1.09–
+  1.26 px vs 1.10–1.13). Fixed before any year-2 fake was injected.

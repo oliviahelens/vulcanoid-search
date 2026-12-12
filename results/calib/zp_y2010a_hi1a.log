@@ -1,0 +1,17 @@
+hi1a 144 frames
+   r4.5 ZP=11.385  moment sigma=1.26 px  peak/flux=0.265
+     101 n= 31 V=13.10 flux=  0.204 off=(+0.1,-0.2) ZP=11.381 x~34 y~605
+   r4.5 ZP=12.090  moment sigma=1.95 px  peak/flux=0.312
+     140 n=144 V=13.30 flux=  0.146 off=(+0.1,+0.1) ZP=11.212 x~260 y~392
+   r4.5 ZP=11.553  moment sigma=1.37 px  peak/flux=0.409
+      16 n=144 V=11.37 flux=  1.074 off=(-0.1,+0.2) ZP=11.447 x~513 y~473
+   r4.5 ZP=11.709  moment sigma=1.46 px  peak/flux=0.215
+     389 n=144 V=13.27 flux=  0.306 off=(+0.1,+0.7) ZP=11.986 x~913 y~748
+   r4.5 ZP=11.194  moment sigma=1.15 px  peak/flux=0.263
+     393 n=144 V=12.59 flux=  0.293 off=(+0.1,+0.2) ZP=11.252 x~732 y~910
+   r4.5 ZP=11.243  moment sigma=1.21 px  peak/flux=0.310
+      55 n=134 V=12.86 flux=  0.216 off=(+0.1,+0.4) ZP=11.196 x~74 y~434
+   r4.5 ZP=10.784  moment sigma=1.23 px  peak/flux=0.250
+     675 n=144 V=13.23 flux=  0.175 off=(+0.1,-0.0) ZP=11.333 x~869 y~851
+hi1a: centred objects 7, ZP median 11.333, mean 11.401, std 0.253, sem 0.096
+hi1a: r4.5 ZP median 11.385 mean 11.423 sem 0.146; sigma median 1.26 px; peak/flux median 0.265
