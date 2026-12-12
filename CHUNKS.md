@@ -1,4 +1,4 @@
-# Parallel run of the base season (2008-12-10 → 2009-02-28)
+# Parallel runs: base season (2008-12-10 → 2009-02-28) and its extension to 2009-05-20
 
 The season is split by date into three chunks, each run in its own cloud session.
 
@@ -7,6 +7,9 @@ The season is split by date into three chunks, each run in its own cloud session
 | A | 2008-12-10 → 2009-01-05 | 2008-12-10 → 2009-01-06 | coordinator (also does final linking) |
 | B | 2009-01-06 → 2009-02-01 | 2009-01-05 → 2009-02-02 | worker B |
 | C | 2009-02-02 → 2009-02-28 | 2009-02-01 → 2009-02-28 | worker C |
+| D | 2009-03-01 → 2009-03-27 | 2009-02-28 → 2009-03-28 | worker B (season extension) |
+| E | 2009-03-28 → 2009-04-23 | 2009-03-27 → 2009-04-24 | worker C (season extension) |
+| F | 2009-04-24 → 2009-05-20 | 2009-04-23 → 2009-05-21 | coordinator (season extension) |
 
 ## Rules for worker sessions
 - Work only inside this repository folder. Data go under `data/` (git-ignored). Use at most ~25 GB of disk.

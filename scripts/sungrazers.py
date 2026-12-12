@@ -14,7 +14,7 @@ import requests
 from astropy.time import Time
 from vulcan import DATA, REPO, ephem, link
 
-T0, T1 = "2008-12-01", "2009-03-08"          # perihelion window (season 2008-12-10 .. 2009-02-28, plus margins)
+T0, T1 = "2008-12-01", "2009-05-25"          # perihelion window (season 2008-12-10 .. 2009-05-20, plus margins)
 CACHE = DATA / "catalogs" / "sungrazer"; CACHE.mkdir(parents=True, exist_ok=True)
 MONTHS = {m: i + 1 for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "June", "July", "Aug", "Sept", "Oct",
                                             "Nov", "Dec"])}
@@ -91,7 +91,7 @@ def parabolic_eq(el, t):
 def main():
     rows = table_rows()
     obs_pos, _ = link.observer_season()
-    jd = np.arange(Time("2008-12-06").jd, Time("2009-03-04").jd, 1 / 24)
+    jd = np.arange(Time(link.SEASON[0]).jd, Time(link.SEASON[1]).jd - 0.5, 1 / 24)
     S = obs_pos(jd)
     names, ra_all, dec_all, missing = [], [], [], []
     for r in rows:
