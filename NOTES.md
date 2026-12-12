@@ -510,3 +510,19 @@ fakes2 + shuffle1; worker C fakes3.
   before the new real-mode run. The first real-mode results are discarded.
 - Rerun with the fix: shuffle2 1 good orbit (the same chunk-E chain), 970 pairs tested in stage 2, 0 confirmed;
   shuffle3 0 good orbits. Mean 0.5 per season → **n_ind ≥ 3 stands**. Real mode rerun only now.
+
+## 2026-12-12 — Hidden fakes scored (nine chunks, after the drift fix)
+- Shuffle1 (worker B, with the fix): 0 good orbits. Stage-1 false alarms per season: shuffles 1/2/3 = 0/1/0; none
+  confirmed in stage 2.
+- Stage 2 on fakes: fakes1 158 confirmed (1,639 anchors), fakes2 137, fakes3 139.
+- **Size limit (definition as fixed above; hidden fakes, full orbit prior, n = 600):** confirmed (≥ 3 other passes):
+  ε_max 0.96 [0.94, 0.97], **D50 4.54 km [4.44, 4.65], D90 5.23 km [4.94, 5.55], ε(5.7 km) 0.94 [0.92, 0.96]**.
+  Stage 1 only (one pass): D50 4.26, D90 5.36. For a ≥ 0.10 AU: confirmed D50 4.35, D90 4.69 [4.62, 4.77],
+  ε(5.7 km) 0.99. Brackets are bootstrap 16–84 %.
+- The a ≥ 0.10 confirmed fit runs to the k cap (30) in every resample: the efficiency is a step between the 4–5 and
+  5–6 km bins, and the D90 interval there reflects only the bin edges, not the true uncertainty (it is quoted as is).
+- Innermost orbits limit the search: hidden fakes with D ≥ 6 km are confirmed at 0.89 for a 0.07–0.10 AU and 0.94–1.00
+  beyond. All hidden fakes have ≥ 4 passes through a field during the season, so pass count is not the limit; their
+  short, fast passes close to the Sun (bright background, fewer independent windows) are.
+- Hidden and visible fakes agree (visible: confirmed 0.51 at 4–5 km vs 0.43 hidden; 0.93 vs 0.80 at 5–6 km). The
+  visible 6–8 km dip (0.77) is small-number scatter (31 fakes).
