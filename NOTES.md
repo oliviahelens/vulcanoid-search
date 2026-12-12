@@ -285,3 +285,42 @@ Found while re-checking stage 2:
 - Float16 overflow warnings in chunk A's prepared frames (Dec 24: 669 pixels, Jan 5: 317) are at the region edge
   where Mercury enters/leaves (region x 540–543 and 0–4). In stacking they become ±4 after the per-frame clip
   (median over the window stays finite), so nothing turns into NaN; they lie inside Mercury's 150-px veto anyway.
+
+## 2026-12-12 — Season extension and STEREO-B (user approved both)
+
+Why: with one 80-day HI-1A season, objects at a ≳ 0.15 AU (synodic period 22–39 d) get only 2–3 passes, so the
+"3 passes besides the one used for the orbit" rule cannot be met there at all.
+- **Extension:** HI-1A to 2009-05-20 (chunks D, E, F, 27 days each). Observer tables and the sungrazer list now cover
+  2008-12-06 – 2009-05-25 (sungrazers with perihelion in that span: 66, MPEC elements for all 66).
+- **STEREO-B HI-1** for the base season (chunks SB1–SB3). HI-1B looks at the other (west) side of the Sun, so each
+  object passes through one of the two fields twice per synodic period. Orbit fits mix observations of both
+  spacecraft.
+
+STEREO-B adaptation (vulcan.SCCONF; chunk names starting with SB select it):
+- HI-1B Level-2 files `*_24h1B_br11.fts`, same WCS convention (RA---AZP, key A). The Sun is at pixel (−202.5, 508.4),
+  i.e. the field is roughly a mirror image of HI-1A's (Sun at (1224.7, 519.4)).
+- Vulcanoid-zone orbits (a 0.07–0.21, e ≤ 0.15, i ≤ 15°; 20 000 samples on 2009-01-05) fall at x 0–479, y 321–669
+  in HI-1B frames (HI-1A: x 514–1024, y 303–700). Region for B: y 280–760, x 0–544 (mirror of A's).
+- Star drift in the Sun-fixed HI-1B frames, from the WCS of two frames one day apart: (+1.17, +0.13) px/frame,
+  uniform to ±0.02 over the field (HI-1A: (+1.43, +0.03)). STEREO-B is farther from the Sun and slower.
+- Velocity range in the Sun-fixed frames (sky motion + star drift; 0.1–99.9 percentile): HI-1B u −3.3…+3.4,
+  v −1.0…+1.3 → grid u −3.6…+3.6, v −1.4…+1.4 (555 cells; HI-1A −3.4…+4.0, 570 cells, unchanged).
+  *Caught while doing this:* velocities computed with a single frame's WCS are sky-relative; the stacking grid is in
+  Sun-fixed frames (the same mistake the self-review found earlier, see above).
+- Test days 2009-01-04 – 01-07 (chunk SBPILOT, 139 frames): known asteroids recovered at their Horizons @-235
+  positions (median peak offset 0, ≤ 1 px), stacked S/N 15–19 at V ≈ 13.8–14.0 over ~100–140 frames. A shuffled
+  stack of the same days gives 0–36 peaks ≥ 6σ per window (HI-1A chunk A: 8–42).
+- Failed first: I named the test chunk "PILOTB"; the spacecraft switch keys on names starting with "SB", so that run
+  used HI-1A frames and the STEREO-A observer. Caught from the cache name (stereoA_PILOTB); outputs deleted, rerun as
+  SBPILOT.
+
+Season analysis with two spacecraft (vulcan.link, scripts/analyse.py):
+- Linking into single-pass tracklets stays within one spacecraft's frames; known-object vetoes use positions seen
+  from that spacecraft (known_<chunk>.npz; sungrazers.npz / sungrazers_B.npz).
+- Orbit fits and ranging take observations from both spacecraft (each predicted with its own observer and WCS).
+- **Passes:** each spacecraft's in-region intervals of the fitted orbit (split at > 3 d outside); a pass of one
+  spacecraft that overlaps in time with a counted pass of the other (or with the anchor's pass) does not count again
+  (largest set of mutually non-overlapping intervals). For HI-1A alone this equals the previous count. The fakes'
+  true pass counts use the same rule.
+- Regression check: chunk A shuffle2 stage 1/2 and the simulated multi-pass tests give identical results before and
+  after the change.
