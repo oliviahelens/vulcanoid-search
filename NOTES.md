@@ -635,3 +635,8 @@ preprocessed or stacked.
     S/N ≥ 6, n_ge_8 sum 2882 (Y01 1124). High through the whole chunk, not one bad day, so likely dense star fields
     (HI-1A's field crosses the Milky Way near the anticentre in June–July, as it nears the galactic centre in
     December for chunk A). `:260` invalid-subtract warning also seen in Y08 (5 windows); all windows ok.
+  - Y05 (2010-04 → 05) has 4 windows marked "too few frames" (a data gap), 108 ok; shuffle2 median 28 peaks.
+  - Deviation, for the record: the Y05 completeness check printed the median peak count per window for every mode,
+    real included (real 210 vs shuffle2 28 at S/N ≥ 6). Only this one aggregate number was seen, no candidate or
+    position. Real stacks always have more peaks than shuffles (star residuals stack coherently only in time
+    order; the sidereal veto removes them later), and nothing was tuned on it. Later checks skip real mode.
