@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 logs/
 results/analysis/*.pkl
+results/analysis/**/*.pkl
