@@ -267,10 +267,10 @@ def stage2(mode, chunks):
     fakes = mode.startswith("fakes")
     if fakes:      # strongest anchor of each fake first; a fake needs only one confirmed anchor
         anchors = sorted([a for a in anchors if a["fake"] >= 0], key=lambda a: (a["fake"], -a["n_ind"]))
-    part = os.environ.get("VULCAN_PART")          # "i/n": this machine takes anchors i, i+n, ... (real/shuffle only)
-    if part and not fakes:
+    part = os.environ.get("VULCAN_PART")          # "i/n": this machine takes anchors i, i+n, ... (real/shuffle);
+    if part:                                      # fakes: the anchors of fakes with id % n == i (fakes are independent)
         ip, npart = map(int, part.split("/"))
-        anchors = anchors[ip::npart]
+        anchors = [a for a in anchors if a["fake"] % npart == ip] if fakes else anchors[ip::npart]
         print(f"{mode}: part {ip}/{npart}, {len(anchors)} anchors", flush=True)
     global _CTX
     _CTX = (pk, ctx)
@@ -311,7 +311,7 @@ def stage2(mode, chunks):
     print(f"{mode}: anchors {len(anchors)}, tested pairs {sum(len(r['links']) for r in res)}, "
           f"accepted {sum(l['ok'] for r in res for l in r['links'])}, confirmed {sum(r['confirmed'] for r in res)}"
           f"  [{time.time() - t0:.0f} s]", flush=True)
-    name = f"{mode}_stage2_part{ip}of{npart}.pkl" if part and not fakes else f"{mode}_stage2.pkl"
+    name = f"{mode}_stage2_part{ip}of{npart}.pkl" if part else f"{mode}_stage2.pkl"
     pickle.dump(res, open(OUT / name, "wb"))
 
 
