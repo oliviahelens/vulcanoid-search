@@ -618,3 +618,16 @@ preprocessed or stacked.
   above says lower the ZP when the loss is > 0.1 mag). Year-2 injection ZP = 11.27 − 0.17 = **11.10**
   (`SEASONS["2010"]["zp"]`, used by `preprocess.ZP` when VULCAN_SEASON=2010). PSF width unchanged (moment sigma 1.09–
   1.26 px vs 1.10–1.13). Fixed before any year-2 fake was injected.
+- **Year-2 run log** (2026-12-12/13). Chunks take 2 h 20 min – 3 h each (lib, 4 preps, 5 stacks).
+  - Worker B's container was reclaimed twice while its session was idle (no tracked task running), killing Y07 during
+    stacking (~00:34 and ~02:30); about 4 h lost. Fix: B now runs each pipeline stage itself as a harness-tracked
+    background task (each < 2 h), not a detached process; cached stages are skipped on resume (stack modes restart
+    from window 0). No result changed: a killed mode leaves no `windows_<mode>.csv` and is rerun whole.
+  - Warnings in every chunk: `run_chunk.py:156` float16 overflow when storing per-frame S/N (a few hundred pixels per
+    day of saturated spots become ±inf; base chunk A had the same), and `align.py` All-NaN slices. Harmless: the
+    stacker clips each frame's S/N to ±4 first. New in Y07 only: `run_chunk.py:260` "invalid value in subtract" (7
+    windows), where a pixel is inf in more than half a window's frames, so inf − inf = NaN. Also harmless:
+    `stack.track_max` keeps a track only if `acc > best`, so NaN tracks are skipped; no NaN in any Y07 output.
+  - Shuffle2 peak counts (S/N ≥ 6, median per window): Y01 62, Y02 6, Y03 6, Y06 15, Y07 68, Y10 21, Y11 34, Y12 24;
+    base A 50, B 10, C 2, D 8, E 33, F 14. Y01 and Y07 are as busy as base chunk A (Y01 is the same sky as A, one
+    year on). The pre-registered threshold rule handles this; fakes measure the efficiency there.
