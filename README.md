@@ -118,7 +118,7 @@ In late March and April the HI-1A field crosses the Milky Way near the Galactic 
 ![155 raw](results/figures/candidates/real_c155_raw_check.png)
 
 The processed stacks show two blobs about 9 px apart in all five windows.
-- I downloaded the 50 original frames and found two bright stars there (together V ≈ 7). Their sky position is
+- The 50 original frames show two bright stars there (together V ≈ 7). Their sky position is
   constant to 0.02° over 33 h.
 - The detection's fitted track slides across them. Their subtraction residuals were picked up at a speed
   0.36 px/frame off the star rate, just outside the tolerance of the star-motion veto.
@@ -136,7 +136,7 @@ It sits at x ≈ 930–955 of 1024, next to the occulter, where the corona is br
 ![2081 raw](results/figures/candidates/real_c2081_venus_ghost.png)
 
 Every stack shows a sharp vertical stripe.
-- I shifted 29 original frames along the detection's track. They show a curved arc about 250 px long, concave
+- Shifting 29 original frames along the detection's track shows a curved arc about 250 px long, concave
   toward Venus (V −4.5, just outside the search region). It moves at −1.9 px/frame while Venus moves at +1.7.
 - The point-source filter picked up the vertical tip of the arc.
 
@@ -234,8 +234,8 @@ STEREO-B, all moving at about 1.40 px/frame.
 - STEREO-B's star drift had been set from a single pair of frames, at 1.17 px/frame. The true value is
   1.31–1.41 px/frame, changing through the season. So the star-motion veto missed STEREO-B star residuals.
 - Shuffles cannot reveal this, because star residuals are only coherent in time order.
-- I measured the drift from every frame for both cameras and made it time-dependent.
-- I then reran every analysis mode: truth, all three shuffles, all three fake sets, and real. The threshold rule
+- The drift was measured from every frame for both cameras and made time-dependent.
+- Every analysis mode was then rerun: truth, all three shuffles, all three fake sets, and real. The threshold rule
   was re-applied to the new shuffles before the new real run, and it gave the same threshold. The first real
   results were discarded.
 
@@ -244,7 +244,7 @@ order of events is in `NOTES.md`.
 
 ## Prior art
 
-Before starting I searched arXiv and the web, including ADS-indexed pages, for a shift-and-stack vulcanoid search
+Before starting, this project searched arXiv and the web, including ADS-indexed pages, for a shift-and-stack vulcanoid search
 in STEREO data, and found none. ADS full text could not be queried directly. The closest is Steffl et al. 2013, a by-eye search of the same images. Details are in `NOTES.md`.
 
 ## Files
