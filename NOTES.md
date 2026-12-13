@@ -640,3 +640,18 @@ preprocessed or stacked.
     real included (real 210 vs shuffle2 28 at S/N ≥ 6). Only this one aggregate number was seen, no candidate or
     position. Real stacks always have more peaks than shuffles (star residuals stack coherently only in time
     order; the sidereal veto removes them later), and nothing was tuned on it. Later checks skip real mode.
+
+## 2026-12-13 — Year-2 analysis (HI-1A, Y01–Y13)
+
+- Star-drift table extended with Y01–Y13 (`scripts/drift_table.py`): 1.447 → 1.480 → 1.447 px/frame over the year,
+  matching the base season at the same dates. Known objects computed for all 13 chunks.
+- `analyse.py`: `VULCAN_PART=i/n` now also splits fake-set stage 2, by fake id (each fake's anchors stay in one
+  part, so results equal an unsplit run). Needed to keep each worker task under 2 h.
+- **Threshold fixed (09:59 UTC, before any real-mode stage-1/2 run):** shuffle2, 13 chunks: 208,778 peaks, 117,409
+  kept (sidereal 6,640, known 86,621), 13,713 chains, 2,014 with n_ind ≥ 3, **1 with a good orbit**. That is ≤ 2
+  (`fa_max`), so the pre-registered rule keeps **n_ind ≥ 3**, as in the base season. Stage 2 on shuffle2: 1
+  anchor, 1,960 pairs tested, 0 accepted, **0 confirmed**.
+- The known-object veto removes 41% of shuffle2 peaks (base season 33%). Almost all are planet residuals: Mercury
+  30,497, Venus 23,436, Mars 17,920, Jupiter 8,941, Saturn 4,179; asteroids ≤ 104 each. Fakes near planets are
+  lost to the same veto, so the efficiency includes this.
+- Fake sets: set 1 here, set 2 on worker C, set 3 on worker B (truth, stage 1, stage 2 in two parts, merge).
