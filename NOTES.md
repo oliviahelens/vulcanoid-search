@@ -655,3 +655,18 @@ preprocessed or stacked.
   30,497, Venus 23,436, Mars 17,920, Jupiter 8,941, Saturn 4,179; asteroids ≤ 104 each. Fakes near planets are
   lost to the same veto, so the efficiency includes this.
 - Fake sets: set 1 here, set 2 on worker C, set 3 on worker B (truth, stage 1, stage 2 in two parts, merge).
+- Fake sets 2 (worker C) and 3 (worker B) done with d2156c2: stage 1 good orbits 2,336 / 2,384; stage 2 confirmed
+  139 / 139 fakes. Set 1 here: stage 1 good orbits 2,426.
+- **Real stage 1 (after the threshold was fixed):** 494,942 peaks, 263,305 kept, 48,514 chains, 7,519 with
+  n_ind ≥ 3, **50 good-orbit anchors** (base season 5; shuffle2 1). Most are slow (0.3–0.5 px/frame) and fall in
+  2010-06-16 → 07-27 (Y07/Y08, the Milky Way crossing).
+- **Stage-2 cost problem.** 25,203 "other" chains (n_ind ≥ 2, not sidereal); each anchor's coarse cloud passes
+  1,000–21,000 of them, ~1.1 CPU-s per pairwise fit: ~130–180 CPU-h in total, too long for the planned split. The
+  coarse cut cannot be tightened safely: in base-season visible fakes, accepted pairs reach 149.8 px of the 150 px
+  limit. Asked the user whether to run it on 3 sessions (~11–15 h) or add sessions.
+- `analyse.py` stage 2 made resumable for real/shuffle runs: per-anchor cache (candidate list, every pairwise fit,
+  finished record) in `y2010/s2cache/`, `VULCAN_DEADLINE_S` (clean stop, exit 3), cost-balanced parts from
+  `<mode>_s2cost.json`, `VULCAN_NPROC`. Checks: shuffle2 stopped at 485 s and resumed gives the identical record
+  (1,960 links, same ok/rms); fakes3 part 0 rerun on worker B with the new code is identical record by record (90
+  records). A name clash in the first version (`byid`) crashed fakes1 stage 2 after the first confirmed fake; fixed
+  (7c36e82) before any result was kept.
