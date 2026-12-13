@@ -293,7 +293,7 @@ def stage2(mode, chunks):
     # many seconds (exit code 3); rerun the same command to continue.
     deadline = float(os.environ.get("VULCAN_DEADLINE_S", "inf"))
     cdir = OUT / "s2cache"; cdir.mkdir(exist_ok=True)
-    byid = {t["id"]: t for t in trk}
+    trk_by_id = {t["id"]: t for t in trk}
     pool = Pool(NPROC)
 
     def save(cf, c):
@@ -332,7 +332,7 @@ def stage2(mode, chunks):
             c = dict(cand=cl, fits={})
             if not fakes:
                 save(cf, c)
-        cand = [(byid[i], tB, dc) for i, tB, dc in c["cand"]]
+        cand = [(trk_by_id[i], tB, dc) for i, tB, dc in c["cand"]]
         todo = [B for B, _, _ in cand if B["id"] not in c["fits"]]
         for k0 in range(0, len(todo), 240):
             blk = todo[k0:k0 + 240]
