@@ -631,3 +631,7 @@ preprocessed or stacked.
   - Shuffle2 peak counts (S/N ≥ 6, median per window): Y01 62, Y02 6, Y03 6, Y06 15, Y07 68, Y10 21, Y11 34, Y12 24;
     base A 50, B 10, C 2, D 8, E 33, F 14. Y01 and Y07 are as busy as base chunk A (Y01 is the same sky as A, one
     year on). The pre-registered threshold rule handles this; fakes measure the efficiency there.
+  - Y08 (2010-06-24 → 07-21) is the busiest chunk in either season: median 140 shuffle2 peaks per window at
+    S/N ≥ 6, n_ge_8 sum 2882 (Y01 1124). High through the whole chunk, not one bad day, so likely dense star fields
+    (HI-1A's field crosses the Milky Way near the anticentre in June–July, as it nears the galactic centre in
+    December for chunk A). `:260` invalid-subtract warning also seen in Y08 (5 windows); all windows ok.
