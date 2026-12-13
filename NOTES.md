@@ -670,3 +670,17 @@ preprocessed or stacked.
   (1,960 links, same ok/rms); fakes3 part 0 rerun on worker B with the new code is identical record by record (90
   records). A name clash in the first version (`byid`) crashed fakes1 stage 2 after the first confirmed fake; fixed
   (7c36e82) before any result was kept.
+- Fake set 1 stage 2 (here, after the fix): 147 fakes confirmed. Sets 2/3: 139/139.
+- **Year-2 scoring (hidden fakes; `summary.py`, VULCAN_SEASON=2010):** stage-1 threshold n_ind ≥ 3 (shuffle2: 1
+  at n ≥ 3, 0 at n ≥ 5; 0 confirmed). Confirmed, all a: ε_max 0.98 [0.97, 0.99], D50 4.84 [4.73, 4.94], D90 5.47
+  [5.15, 5.68], ε(5.7) 0.94 [0.91, 0.97]. Slightly less sensitive than the base season (D50 4.54), as expected
+  from the 0.17 mag lower response.
+- **Combined (pre-registered headline: `combine.py 2009 2010`, confirmed, all a):** ε_max 0.98 [0.97, 0.99], D50
+  4.59 [4.48, 4.69], **D90 5.32 [4.96, 5.55]**, ε(5.7) 0.95 [0.92, 0.97]. Base season alone: ε_max 0.96, D50
+  4.54, D90 5.23 [4.94, 5.55], ε(5.7) 0.94.
+  - The combined D90 is 0.09 km larger even though no fake does worse (a fake counts if found in either season).
+    The fit's plateau rose (0.96 → 0.98), and with the 4–5 km bin unchanged the 3-parameter curve is a little
+    shallower, so it crosses 0.9 later. The two intervals are nearly the same. The headline stays as defined.
+  - Per fake: year 2 confirms 4 hidden fakes the base season missed, all large (7.1–17.6 km), 3 of them at
+    a < 0.082 AU. It misses 9 near-threshold fakes (4.1–5.2 km) the base season confirmed. So year 2 fills in
+    geometry gaps at large D but does not move the threshold.
