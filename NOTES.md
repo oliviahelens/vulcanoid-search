@@ -701,3 +701,7 @@ preprocessed or stacked.
     Added `VULCAN_ORDER=desc` to analyse.py stage 2: the same part's anchors, costliest first. Plan: when part 0
     ends, run part 1 here from its costly end; B copies the finished per-anchor caches (`rec` set) from this
     branch at each resume and skips them. Records are per anchor (LOO too), so the merged result is unchanged.
+  - 17:28 UTC: part 0 63.2%, B 40.5% (~5,600/h), C 57.6% (~11,000/h). Added `VULCAN_ONLY=<ids>` (helper runs
+    take just those anchors of a part). Part 1's remaining anchors split: B 673, 5892, 1691, 509; C (after part 2)
+    6878, 3570; here (after part 0) 2189. The full part1of3 is then assembled here by rerunning part 1 with every
+    anchor's finished cache in place (records are read from cache, LOO reapplied).
