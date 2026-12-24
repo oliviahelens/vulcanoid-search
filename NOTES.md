@@ -684,3 +684,12 @@ preprocessed or stacked.
   - Per fake: year 2 confirms 4 hidden fakes the base season missed, all large (7.1–17.6 km), 3 of them at
     a < 0.082 AU. It misses 9 near-threshold fakes (4.1–5.2 km) the base season confirmed. So year 2 fills in
     geometry gaps at large D but does not move the threshold.
+- **Real stage 2, year 2 (split 3 ways by pair count; part 0 here, 1 on B, 2 on C; started ~01:00 UTC 2026-12-24):**
+  - The 17.5 h estimate was wrong. `s2_cost.py` timed fits in one process, where the parallel numba kernel
+    (`fastorb.apparent`, used for > 64 orbits) quietly ran on all 4 cores. Measured in production at 4 workers:
+    about 1.9 CPU-s per pair, 7–8k pairs/h per machine, so about 28–30 h per part (finish ~05:00–08:00 UTC
+    2026-12-25).
+  - Part 0 was restarted twice at checkpoints (03:17, 03:36): first with OPENBLAS_NUM_THREADS=1 (no effect; the
+    extra threads are numba's), then with NUMBA_NUM_THREADS=1 to stop 16 threads competing for 4 cores. No clear
+    speed change within the scatter of per-anchor fit cost. Results are unaffected (the serial and parallel
+    kernels are bit-identical; resume was validated on shuffle2).
