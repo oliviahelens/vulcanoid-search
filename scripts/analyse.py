@@ -9,7 +9,7 @@ confirmation, fake matching.
 MODE = real | shuffleN | fakesN. CHUNKS default "A,B,C". Criteria are module constants (fixed before real-mode
 tracklets are looked at; see NOTES.md).
 """
-import os, sys, time, pickle
+import os, sys, time, pickle, json
 from multiprocessing import Pool
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -76,7 +76,7 @@ def match_fake(pk, rows, tr):
     return j if frac[j] >= 0.8 else -1
 
 
-NPROC = 3
+NPROC = int(os.environ.get("VULCAN_NPROC", 3))
 _CTX = None
 
 
@@ -270,30 +270,79 @@ def stage2(mode, chunks):
     part = os.environ.get("VULCAN_PART")          # "i/n": this machine takes anchors i, i+n, ... (real/shuffle);
     if part:                                      # fakes: the anchors of fakes with id % n == i (fakes are independent)
         ip, npart = map(int, part.split("/"))
-        anchors = [a for a in anchors if a["fake"] % npart == ip] if fakes else anchors[ip::npart]
+        costf = OUT / f"{mode}_s2cost.json"       # real/shuffle: {anchor id: pair count} balances the parts
+        if fakes:
+            anchors = [a for a in anchors if a["fake"] % npart == ip]
+        elif costf.exists():                       # longest first into the least-loaded part (deterministic)
+            cost = {int(k): v for k, v in json.load(open(costf)).items()}
+            load, mine = np.zeros(npart), []
+            for a in sorted(anchors, key=lambda a: (-cost.get(a["id"], 0), a["id"])):
+                k = int(np.argmin(load)); load[k] += cost.get(a["id"], 0)
+                if k == ip:
+                    mine.append(a)
+            anchors = sorted(mine, key=lambda a: cost.get(a["id"], 0))
+        else:
+            anchors = anchors[ip::npart]
         print(f"{mode}: part {ip}/{npart}, {len(anchors)} anchors", flush=True)
     global _CTX
     _CTX = (pk, ctx)
     res, confirmed_fakes = [], set()
     tgrid = np.arange(pk.t0.min() - 1.0, pk.t0.max() + 1.5, 0.25)
+    # Real/shuffle runs are resumable: per anchor, the candidate list, every pairwise fit and the finished record are
+    # cached in OUT/s2cache (results identical to an uninterrupted run). VULCAN_DEADLINE_S: stop cleanly after that
+    # many seconds (exit code 3); rerun the same command to continue.
+    deadline = float(os.environ.get("VULCAN_DEADLINE_S", "inf"))
+    cdir = OUT / "s2cache"; cdir.mkdir(exist_ok=True)
+    trk_by_id = {t["id"]: t for t in trk}
     pool = Pool(NPROC)
+
+    def save(cf, c):
+        tmp = cf.with_suffix(".tmp"); pickle.dump(c, open(tmp, "wb")); tmp.replace(cf)
+
+    def stop_if_late(cf=None, c=None):
+        if time.time() - t0 > deadline:
+            if cf is not None:
+                save(cf, c)
+            pool.terminate()
+            print(f"{mode}: deadline reached after {time.time() - t0:.0f} s; rerun to resume", flush=True)
+            sys.exit(3)
+
     for A in anchors:
         if fakes and A["fake"] in confirmed_fakes:
             continue
+        stop_if_late()
+        cf = cdir / f"{mode}_A{A['id']}.pkl"
+        c = pickle.load(open(cf, "rb")) if (not fakes and cf.exists()) else {}
+        if "rec" in c:
+            res.append(c["rec"]); continue
         tA = 0.5 * (A["t_first"] + A["t_last"])
-        cand = []
-        for B in others:
-            if B["id"] == A["id"]:
-                continue
-            if fakes and B["fake"] != A["fake"]:
-                continue
-            tB = 0.5 * (B["t_first"] + B["t_last"])
-            if abs(tB - tA) < PASS_GAP:
-                continue
-            dc = link.cloud_distance(A["fit"], pk, B["rows"], ctx)
-            if dc <= COARSE_PX:
-                cand.append((B, tB, dc))
-        out = pool.map(_fit2, [(A["rows"], B["rows"]) for B, _, _ in cand]) if cand else []
+        if "cand" not in c:
+            cl = []
+            for B in others:
+                if B["id"] == A["id"]:
+                    continue
+                if fakes and B["fake"] != A["fake"]:
+                    continue
+                tB = 0.5 * (B["t_first"] + B["t_last"])
+                if abs(tB - tA) < PASS_GAP:
+                    continue
+                dc = link.cloud_distance(A["fit"], pk, B["rows"], ctx)
+                if dc <= COARSE_PX:
+                    cl.append((B["id"], tB, dc))
+            c = dict(cand=cl, fits={})
+            if not fakes:
+                save(cf, c)
+        cand = [(trk_by_id[i], tB, dc) for i, tB, dc in c["cand"]]
+        todo = [B for B, _, _ in cand if B["id"] not in c["fits"]]
+        for k0 in range(0, len(todo), 240):
+            blk = todo[k0:k0 + 240]
+            for B, o in zip(blk, pool.map(_fit2, [(A["rows"], B["rows"]) for B in blk])):
+                c["fits"][B["id"]] = o
+            if not fakes:
+                if k0 // 240 % 5 == 4:          # checkpoint every 1,200 fits
+                    save(cf, c)
+                stop_if_late(cf, c)
+        out = [c["fits"][B["id"]] for B, _, _ in cand]
         links = [dict(B=B["id"], tB=tB, coarse=dc, ok=ok, rms=rms, state=st) for (B, tB, dc), (ok, rms, st) in zip(cand, out)]
         tl = sorted(l["tB"] for l in links if l["ok"])
         gap_passes = 1 + int((np.diff(tl) > PASS_GAP).sum()) if tl else 0     # upper bound on geometric passes
@@ -304,6 +353,8 @@ def stage2(mode, chunks):
             fin = pool.apply(_final, ((A["rows"], tA, [(l["B"], byid[l["B"]]["rows"], l["tB"], l["state"]) for l in bs], tgrid),))
             r.update(final=fin, n_pass=fin["n_pass"], confirmed=fin["n_pass"] >= N_CONFIRM)
         res.append(r)
+        if not fakes:
+            c["rec"] = r; save(cf, c)
         if r["confirmed"]:
             confirmed_fakes.add(A["fake"])
     loo_confirm(res, trk, pool)

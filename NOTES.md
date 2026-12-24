@@ -640,3 +640,47 @@ preprocessed or stacked.
     real included (real 210 vs shuffle2 28 at S/N ≥ 6). Only this one aggregate number was seen, no candidate or
     position. Real stacks always have more peaks than shuffles (star residuals stack coherently only in time
     order; the sidereal veto removes them later), and nothing was tuned on it. Later checks skip real mode.
+
+## 2026-12-13 — Year-2 analysis (HI-1A, Y01–Y13)
+
+- Star-drift table extended with Y01–Y13 (`scripts/drift_table.py`): 1.447 → 1.480 → 1.447 px/frame over the year,
+  matching the base season at the same dates. Known objects computed for all 13 chunks.
+- `analyse.py`: `VULCAN_PART=i/n` now also splits fake-set stage 2, by fake id (each fake's anchors stay in one
+  part, so results equal an unsplit run). Needed to keep each worker task under 2 h.
+- **Threshold fixed (09:59 UTC, before any real-mode stage-1/2 run):** shuffle2, 13 chunks: 208,778 peaks, 117,409
+  kept (sidereal 6,640, known 86,621), 13,713 chains, 2,014 with n_ind ≥ 3, **1 with a good orbit**. That is ≤ 2
+  (`fa_max`), so the pre-registered rule keeps **n_ind ≥ 3**, as in the base season. Stage 2 on shuffle2: 1
+  anchor, 1,960 pairs tested, 0 accepted, **0 confirmed**.
+- The known-object veto removes 41% of shuffle2 peaks (base season 33%). Almost all are planet residuals: Mercury
+  30,497, Venus 23,436, Mars 17,920, Jupiter 8,941, Saturn 4,179; asteroids ≤ 104 each. Fakes near planets are
+  lost to the same veto, so the efficiency includes this.
+- Fake sets: set 1 here, set 2 on worker C, set 3 on worker B (truth, stage 1, stage 2 in two parts, merge).
+- Fake sets 2 (worker C) and 3 (worker B) done with d2156c2: stage 1 good orbits 2,336 / 2,384; stage 2 confirmed
+  139 / 139 fakes. Set 1 here: stage 1 good orbits 2,426.
+- **Real stage 1 (after the threshold was fixed):** 494,942 peaks, 263,305 kept, 48,514 chains, 7,519 with
+  n_ind ≥ 3, **50 good-orbit anchors** (base season 5; shuffle2 1). Most are slow (0.3–0.5 px/frame) and fall in
+  2010-06-16 → 07-27 (Y07/Y08, the Milky Way crossing).
+- **Stage-2 cost problem.** 25,203 "other" chains (n_ind ≥ 2, not sidereal); each anchor's coarse cloud passes
+  1,000–21,000 of them, ~1.1 CPU-s per pairwise fit: ~130–180 CPU-h in total, too long for the planned split. The
+  coarse cut cannot be tightened safely: in base-season visible fakes, accepted pairs reach 149.8 px of the 150 px
+  limit. Asked the user whether to run it on 3 sessions (~11–15 h) or add sessions.
+- `analyse.py` stage 2 made resumable for real/shuffle runs: per-anchor cache (candidate list, every pairwise fit,
+  finished record) in `y2010/s2cache/`, `VULCAN_DEADLINE_S` (clean stop, exit 3), cost-balanced parts from
+  `<mode>_s2cost.json`, `VULCAN_NPROC`. Checks: shuffle2 stopped at 485 s and resumed gives the identical record
+  (1,960 links, same ok/rms); fakes3 part 0 rerun on worker B with the new code is identical record by record (90
+  records). A name clash in the first version (`byid`) crashed fakes1 stage 2 after the first confirmed fake; fixed
+  (7c36e82) before any result was kept.
+- Fake set 1 stage 2 (here, after the fix): 147 fakes confirmed. Sets 2/3: 139/139.
+- **Year-2 scoring (hidden fakes; `summary.py`, VULCAN_SEASON=2010):** stage-1 threshold n_ind ≥ 3 (shuffle2: 1
+  at n ≥ 3, 0 at n ≥ 5; 0 confirmed). Confirmed, all a: ε_max 0.98 [0.97, 0.99], D50 4.84 [4.73, 4.94], D90 5.47
+  [5.15, 5.68], ε(5.7) 0.94 [0.91, 0.97]. Slightly less sensitive than the base season (D50 4.54), as expected
+  from the 0.17 mag lower response.
+- **Combined (pre-registered headline: `combine.py 2009 2010`, confirmed, all a):** ε_max 0.98 [0.97, 0.99], D50
+  4.59 [4.48, 4.69], **D90 5.32 [4.96, 5.55]**, ε(5.7) 0.95 [0.92, 0.97]. Base season alone: ε_max 0.96, D50
+  4.54, D90 5.23 [4.94, 5.55], ε(5.7) 0.94.
+  - The combined D90 is 0.09 km larger even though no fake does worse (a fake counts if found in either season).
+    The fit's plateau rose (0.96 → 0.98), and with the 4–5 km bin unchanged the 3-parameter curve is a little
+    shallower, so it crosses 0.9 later. The two intervals are nearly the same. The headline stays as defined.
+  - Per fake: year 2 confirms 4 hidden fakes the base season missed, all large (7.1–17.6 km), 3 of them at
+    a < 0.082 AU. It misses 9 near-threshold fakes (4.1–5.2 km) the base season confirmed. So year 2 fills in
+    geometry gaps at large D but does not move the threshold.
