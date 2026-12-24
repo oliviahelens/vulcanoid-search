@@ -705,3 +705,8 @@ preprocessed or stacked.
     take just those anchors of a part). Part 1's remaining anchors split: B 673, 5892, 1691, 509; C (after part 2)
     6878, 3570; here (after part 0) 2189. The full part1of3 is then assembled here by rerunning part 1 with every
     anchor's finished cache in place (records are read from cache, LOO reapplied).
+  - 21:30 UTC, at the user's question, the finished stage-2 records were inspected (41 of 50 anchors; the
+    threshold and all rules were fixed on 2026-12-13, nothing was changed). None reaches 3 geometric passes in
+    the joint fit, so none goes to the LOO test. Three anchors had >= 3 pairwise gap-passes (1339: 6, 6080: 5,
+    7239: 3), but the joint fit keeps only 1 pass for each. Long single-pass tracklets 3 (2010-07-12, 7.8 d,
+    n_ind 15) and 7 (2010-07-19, 7.0 d, n_ind 14) link to no other pass; they will be vetted (sungrazers).
