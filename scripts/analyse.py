@@ -283,6 +283,12 @@ def stage2(mode, chunks):
             anchors = sorted(mine, key=lambda a: cost.get(a["id"], 0))
         else:
             anchors = anchors[ip::npart]
+        if os.environ.get("VULCAN_ORDER") == "desc":   # helper run: take the same part from its costly end; the
+            anchors = anchors[::-1]                     # finished records it caches let the part's own run skip them
+        only = os.environ.get("VULCAN_ONLY")            # helper run: just these anchor ids of the part
+        if only:
+            keep = {int(x) for x in only.split(",")}
+            anchors = [a for a in anchors if a["id"] in keep]
         print(f"{mode}: part {ip}/{npart}, {len(anchors)} anchors", flush=True)
     global _CTX
     _CTX = (pk, ctx)
