@@ -693,3 +693,6 @@ preprocessed or stacked.
     extra threads are numba's), then with NUMBA_NUM_THREADS=1 to stop 16 threads competing for 4 cores. No clear
     speed change within the scatter of per-anchor fit cost. Results are unaffected (the serial and parallel
     kernels are bit-identical; resume was validated on shuffle2).
+  - The corrected runtime is over 24 h, so the user was asked (brief's rule). The user chose to keep running
+    (2026-12-24 ~07:50 UTC). Progress at 07:44: part 0 24.5%, part 1 (B) 14.8%, part 2 (C) 19.1%. B was at
+    load ~9 on 4 cores (same numba oversubscription); B and C switch to NUMBA_NUM_THREADS=1 at their next resume.
