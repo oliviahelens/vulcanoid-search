@@ -696,3 +696,8 @@ preprocessed or stacked.
   - The corrected runtime is over 24 h, so the user was asked (brief's rule). The user chose to keep running
     (2026-12-24 ~07:50 UTC). Progress at 07:44: part 0 24.5%, part 1 (B) 14.8%, part 2 (C) 19.1%. B was at
     load ~9 on 4 cores (same numba oversubscription); B and C switch to NUMBA_NUM_THREADS=1 at their next resume.
+  - 11:37 UTC: part 0 39.6% (~8,800 pairs/h), B 25.4% (~6,100/h even after the thread change; it also restarts
+    every ~1.8 h), C 32.5% (~7,900/h). Projected: part 0 ~03:00, C ~05:00, B ~13:00 UTC 2026-12-25.
+    Added `VULCAN_ORDER=desc` to analyse.py stage 2: the same part's anchors, costliest first. Plan: when part 0
+    ends, run part 1 here from its costly end; B copies the finished per-anchor caches (`rec` set) from this
+    branch at each resume and skips them. Records are per anchor (LOO too), so the merged result is unchanged.
