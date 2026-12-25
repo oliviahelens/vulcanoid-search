@@ -750,8 +750,8 @@ were added to `vet.py`. Both are for explaining candidates only; no veto or thre
     18 for 2009 (`results/known/periodic_*.npz`).
   - `vet.py` adds them to its nearest-known check only. The stage-1 vetoes are left as pre-registered: a missed
     comet can only add peaks, not remove fakes.
-  - Encke was ≥ 1,900 px outside the field until late August 2010, and then at V 16–17. No candidate is within
-    10 px of any of these comets. The nearest is 384P at 25 px from 4228, but at V 24.7, far too faint.
+  - Encke entered the field only in late August 2010, at V 16–17; the nearest candidate (2046, Sep 1) is 237 px
+    from it. No candidate is within 10 px of any of these comets. The nearest is 384P at 25 px from 4228, but at V 24.7, far too faint.
   - The base-season vet is unchanged with these added.
 - **Sungrazers.** 4228 (2010-05-28/29) moves toward the Sun at 2.5 px/frame. Its orbit fits are retrograde
   (vulcanoid range i = 160°; free fit q = 0.035 AU, i = 140°, close to the Kreutz i ≈ 144°). Kreutz comets
