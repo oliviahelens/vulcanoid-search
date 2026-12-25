@@ -789,3 +789,7 @@ were added to `vet.py`. Both are for explaining candidates only; no veto or thre
     `real_stage2_part*of3.pkl.gz` (`analyse.py merge2 real 3`).
   - Base-season cutouts still carry the "S/N 0.0" labels: those chunks' prepared frames are no longer on any
     machine, and the README says so.
+
+## 2026-12-25 — Stopped after two seasons
+The user chose to stop here rather than add a third HI-1A year. Final result: no vulcanoid. Headline limit
+(both seasons, pre-registered): D90 5.32 km [4.96, 5.55], ε(5.7 km) 0.95, D50 4.59 km (albedo 0.05).
