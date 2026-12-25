@@ -714,3 +714,5 @@ preprocessed or stacked.
     confirmed 0"; caches at b5a546b on its branch). Anchor 3570 moved from C to B; C takes only 6878 after part 2.
   - Part 0 finished 00:51 UTC: "real: anchors 17, tested pairs 219031, accepted 11, confirmed 0 [76548 s]".
     Committed as real_stage2_part0of3.pkl.gz. Helper for part-1 anchor 2189 started here at 00:52.
+  - Part 2 finished on C at 01:00 UTC: "real: anchors 17, tested pairs 218911, accepted 24, confirmed 0 [5732 s]"
+    (C's last run). Pulled from C (4735bb0). C then started part-1 anchor 6878.
