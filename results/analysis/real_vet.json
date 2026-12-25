@@ -40,6 +40,18 @@
   "loo_offsets_px": null,
   "confirmed": false,
   "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Mercury",
+    "offset_px": 1527.374627134762,
+    "scatter_px": 28.544400727032723
+   },
+   "direct": {
+    "planet": "Mercury",
+    "offset_px": 1223.0069614459412,
+    "scatter_px": 110.80297638148647
+   }
+  },
   "nearest_known": {
    "name": "889",
    "kind": "asteroid",
@@ -93,6 +105,18 @@
   "loo_offsets_px": null,
   "confirmed": false,
   "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Mercury",
+    "offset_px": 383.6541273234622,
+    "scatter_px": 25.688360029349578
+   },
+   "direct": {
+    "planet": "Mercury",
+    "offset_px": 344.1430450543094,
+    "scatter_px": 118.1230034441835
+   }
+  },
   "nearest_known": {
    "name": "983",
    "kind": "asteroid",
@@ -150,6 +174,18 @@
   "loo_offsets_px": null,
   "confirmed": false,
   "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Mercury",
+    "offset_px": 187.1030893599604,
+    "scatter_px": 6.552143745029315
+   },
+   "direct": {
+    "planet": "Mercury",
+    "offset_px": 433.6252027085172,
+    "scatter_px": 21.56558431160064
+   }
+  },
   "nearest_known": {
    "name": "769",
    "kind": "asteroid",
@@ -205,6 +241,18 @@
   "loo_offsets_px": null,
   "confirmed": false,
   "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 1050.9175272717393,
+    "scatter_px": 7.015359237709257
+   },
+   "direct": {
+    "planet": "Saturn",
+    "offset_px": 1329.6404480607353,
+    "scatter_px": 33.673660274753416
+   }
+  },
   "nearest_known": {
    "name": "1481",
    "kind": "asteroid",
@@ -260,6 +308,18 @@
   "loo_offsets_px": null,
   "confirmed": false,
   "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Mercury",
+    "offset_px": 56.76430274498628,
+    "scatter_px": 21.01332723116888
+   },
+   "direct": {
+    "planet": "Mercury",
+    "offset_px": 607.3320970063751,
+    "scatter_px": 29.124273161337825
+   }
+  },
   "nearest_known": {
    "name": "578",
    "kind": "asteroid",

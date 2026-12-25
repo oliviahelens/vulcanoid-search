@@ -20,7 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent)); sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np
 from astropy.time import Time
-from vulcan import link, REPO, SCCONF, ANALYSIS
+from vulcan import link, REPO, SCCONF, ANALYSIS, sc_of_chunk, season_of_chunks
 import analyse as an
 
 A = ANALYSIS                       # per season (VULCAN_SEASON)
@@ -50,8 +50,37 @@ def nearest_known(pk, rows, kn, ctx):
     return best
 
 
+GHOST_C = np.array([511.5, 511.5])   # HI-1 internal-reflection ghost: the planet's point reflection through the image centre
+
+
+def planet_ghost(pk, rows, kn, ctx):
+    """Tests against the bright planets (median V <= 3) over the chain's peaks: 'mirror' = offset from the planet's
+    point reflection through the image centre (a ghost sits on it), 'direct' = offset from the planet itself (an
+    artefact that moves with the planet keeps a fixed offset). Returns the best of each: (planet, |mean offset| px,
+    scatter px), or None."""
+    ts = pk.t0[rows]
+    out = {}
+    for name, kind, X, Y, V in kn.at(ts, ctx, pk.sc[rows[0]]):
+        fin = np.isfinite(X)
+        if kind != "planet" or fin.sum() < 0.8 * len(X) or np.nanmedian(V) > 3:
+            continue
+        Q = np.stack([X, Y], -1)[fin]; P = pk.P[rows, 0][fin]
+        for how, G in (("mirror", 2 * GHOST_C - Q), ("direct", Q)):
+            off = P - G
+            m, s = float(np.hypot(*off.mean(0))), float(np.hypot(*off.std(0)))
+            if how not in out or m < out[how][1]:
+                out[how] = (name, m, s)
+    return out
+
+
 def main(mode, chunks, nbest):
     ctx, kn = an.context(chunks)
+    season = season_of_chunks(chunks)
+    for sc in sorted({sc_of_chunk(c) for c in chunks}):   # periodic comets the known tables miss: vetting only
+        f = REPO / "results" / "known" / ("periodic_" + season + ("" if sc == "A" else "_" + sc) + ".npz")
+        if f.exists():
+            z = np.load(f, allow_pickle=True)
+            kn.parts.append(dict(names=z["names"], kind=z["kind"], jd=z["jd"], ra=z["ra"], dec=z["dec"], V=z["V"], sc=sc))
     pk = link.Peaks(chunks, mode)
     s1 = pickle.load(open(A / f"{mode}_stage1.pkl", "rb"))["tracklets"]
     p2 = A / f"{mode}_stage2.pkl"
@@ -86,7 +115,17 @@ def main(mode, chunks, nbest):
         if np.hypot(*mot) < 0.15: fails.append("stationary in the Sun-fixed frame (warm pixel / artefact)")
         nk = nearest_known(pk, rows, kn, ctx)
         if nk and nk["dist_px"] < 10: fails.append(f"within {nk['dist_px']:.1f} px of known {nk['kind']} {nk['name']}")
+        gh = planet_ghost(pk, rows, kn, ctx)
+        span = float(np.hypot(*(pk.P[rows, 0].max(0) - pk.P[rows, 0].min(0))))
+        g = gh.get("mirror")
+        if g and g[1] < 25 and g[2] < 8:
+            fails.append(f"ghost of {g[0]}: {g[1]:.0f} px from its reflection through the image centre, "
+                         f"scatter {g[2]:.1f} px")
         notes = []
+        g = gh.get("direct")
+        if g and g[2] < 5 and span > 10 and g[1] < 400:
+            notes.append(f"keeps a fixed offset from {g[0]} ({g[1]:.0f} px, scatter {g[2]:.1f} px) while moving "
+                         f"{span:.0f} px: likely a {g[0]} artefact")
         if f is not None and f["elements"][2] > 40:
             notes.append(f"vulcanoid-range fit is highly inclined (i = {f['elements'][2]:.0f} deg)")
         if ff is not None and ff["elements"][0] > link.A_RNG[1] and (f is None or ff["rms"] < f["rms"] - 0.1):
@@ -112,6 +151,7 @@ def main(mode, chunks, nbest):
             stage1=an.stage1_ok(t, nthr), n_pass=r2.get("n_pass", 0), n_pass_loo=r2.get("n_pass_loo"),
             loo_offsets_px=r2.get("loo"), confirmed=bool(r2.get("confirmed", False)),
             other_pass_chains=(r2.get("final") or {}).get("kept", []),
+            planet_ghost={k: dict(planet=v[0], offset_px=v[1], scatter_px=v[2]) for k, v in gh.items()},
             nearest_known=nk, fails=fails, notes=notes)
         out.append(rec)
         byid = {x["id"]: x for x in s1}

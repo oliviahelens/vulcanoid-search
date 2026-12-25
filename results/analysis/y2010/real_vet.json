@@ -1,0 +1,3319 @@
+[
+ {
+  "id": 1339,
+  "spacecraft": "A",
+  "chunks": [
+   "Y08"
+  ],
+  "t_first": "2010-07-11T20:03",
+  "t_last": "2010-07-12T20:03",
+  "n_win": 4,
+  "n_ind": 3,
+  "snr_sum": 41.187,
+  "snr_max": 13.144,
+  "x": 596.75,
+  "y": 472.5,
+  "motion_px_per_frame": [
+   0.17800559179280523,
+   0.03758931344951895
+  ],
+  "motion_toward_sun": 0.18031083542872908,
+  "star_drift_offset": 1.2940146807692625,
+  "fit": {
+   "rms": 0.44602399442257407,
+   "maxres": 0.8429078455566257,
+   "a": 0.23723868493294173,
+   "e": 0.5033005436090888,
+   "i": 176.38920156057753
+  },
+  "free_fit": {
+   "rms": 0.4354048501879883,
+   "maxres": 0.8586885271356113,
+   "a": 0.8328387571499147,
+   "e": 0.26845163395519817,
+   "q": 0.6092618319718037,
+   "i": 0.2678648353606316
+  },
+  "stage1": true,
+  "n_pass": 1,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [
+   10009
+  ],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 6.237577830568715,
+    "scatter_px": 3.4362153450261355
+   },
+   "direct": {
+    "planet": "Mars",
+    "offset_px": 135.14495208451285,
+    "scatter_px": 5.985300312059324
+   }
+  },
+  "nearest_known": {
+   "name": "673",
+   "kind": "asteroid",
+   "dist_px": 14.967408620775144,
+   "V": 15.621,
+   "median_dist_px": 33.68283501741328
+  },
+  "fails": [
+   "ghost of Venus: 6 px from its reflection through the image centre, scatter 3.4 px",
+   "not confirmed: reappears in 1 other passes (need 3)"
+  ],
+  "notes": [
+   "vulcanoid-range fit is highly inclined (i = 176 deg)"
+  ]
+ },
+ {
+  "id": 4228,
+  "spacecraft": "A",
+  "chunks": [
+   "Y07"
+  ],
+  "t_first": "2010-05-28T14:03",
+  "t_last": "2010-05-29T20:03",
+  "n_win": 4,
+  "n_ind": 3,
+  "snr_sum": 27.82,
+  "snr_max": 7.413,
+  "x": 707.25,
+  "y": 606.0,
+  "motion_px_per_frame": [
+   2.466782878085884,
+   0.3618051520298751
+  ],
+  "motion_toward_sun": 2.3732250564312527,
+  "star_drift_offset": 1.0423557687341054,
+  "fit": {
+   "rms": 0.5259037764889412,
+   "maxres": 1.2709649879569793,
+   "a": 0.21989138472916314,
+   "e": 0.5003794385504851,
+   "i": 159.59896243358062
+  },
+  "free_fit": {
+   "rms": 0.5125988362315488,
+   "maxres": 1.3028318901722309,
+   "a": 0.3161271752965801,
+   "e": 0.890718082149082,
+   "q": 0.03454698400120362,
+   "i": 139.72372317477587
+  },
+  "stage1": true,
+  "n_pass": 1,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [
+   8109
+  ],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Mars",
+    "offset_px": 484.1089813964603,
+    "scatter_px": 52.46541340453733
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 257.21044379943737,
+    "scatter_px": 48.37066327972917
+   }
+  },
+  "nearest_known": {
+   "name": "384P/Kowalski",
+   "kind": "comet",
+   "dist_px": 24.809607602230493,
+   "V": 24.739376111999153,
+   "median_dist_px": 51.9214773258291
+  },
+  "fails": [
+   "not confirmed: reappears in 1 other passes (need 3)"
+  ],
+  "notes": [
+   "vulcanoid-range fit is highly inclined (i = 160 deg)",
+   "free fit has a sungrazer-like perihelion (q < 0.06 AU)"
+  ]
+ },
+ {
+  "id": 6080,
+  "spacecraft": "A",
+  "chunks": [
+   "Y11"
+  ],
+  "t_first": "2010-09-18T20:03",
+  "t_last": "2010-09-19T20:03",
+  "n_win": 4,
+  "n_ind": 3,
+  "snr_sum": 24.429,
+  "snr_max": 6.735,
+  "x": 653.75,
+  "y": 501.25,
+  "motion_px_per_frame": [
+   -1.051258154647499,
+   0.15905560732074198
+  ],
+  "motion_toward_sun": -1.0456736978109422,
+  "star_drift_offset": 2.506751627333048,
+  "fit": {
+   "rms": 0.5464236105838344,
+   "maxres": 1.4990502177568978,
+   "a": 0.3260660717055567,
+   "e": 0.34487902868534875,
+   "i": 3.4289860324701107
+  },
+  "free_fit": {
+   "rms": 0.5264946606222782,
+   "maxres": 1.437599251506894,
+   "a": 0.9986618833455159,
+   "e": 0.8904445971813908,
+   "q": 0.10940880490950891,
+   "i": 3.785906792874765
+  },
+  "stage1": true,
+  "n_pass": 1,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [
+   745
+  ],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 731.66620256455,
+    "scatter_px": 18.418128506931314
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 1010.9181986218399,
+    "scatter_px": 10.289556837323934
+   }
+  },
+  "nearest_known": {
+   "name": "1680",
+   "kind": "asteroid",
+   "dist_px": 25.488251919503867,
+   "V": 15.971,
+   "median_dist_px": 29.40332665867708
+  },
+  "fails": [
+   "not confirmed: reappears in 1 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 7239,
+  "spacecraft": "A",
+  "chunks": [
+   "Y05"
+  ],
+  "t_first": "2010-04-21T20:03",
+  "t_last": "2010-04-23T02:03",
+  "n_win": 4,
+  "n_ind": 3,
+  "snr_sum": 22.934,
+  "snr_max": 6.105,
+  "x": 531.0,
+  "y": 414.75,
+  "motion_px_per_frame": [
+   0.8829268292359133,
+   0.04959349593135234
+  ],
+  "motion_toward_sun": 0.8804461332281861,
+  "star_drift_offset": 0.5958318247206714,
+  "fit": {
+   "rms": 0.47162007801542816,
+   "maxres": 1.4136390448599674,
+   "a": 0.350011065185101,
+   "e": 0.3978723149706994,
+   "i": 5.72171322171833
+  },
+  "free_fit": {
+   "rms": 0.4693766093721291,
+   "maxres": 1.4166113313709428,
+   "a": 2.2020945460599366,
+   "e": 0.8900577870408516,
+   "q": 0.2421031475391008,
+   "i": 6.223974191297955
+  },
+  "stage1": true,
+  "n_pass": 1,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [
+   2088
+  ],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Mercury",
+    "offset_px": 497.393592738027,
+    "scatter_px": 1.852472398220881
+   },
+   "direct": {
+    "planet": "Mercury",
+    "offset_px": 558.3595391465273,
+    "scatter_px": 28.74248690442993
+   }
+  },
+  "nearest_known": {
+   "name": "1129",
+   "kind": "asteroid",
+   "dist_px": 70.1241535668519,
+   "V": 15.909,
+   "median_dist_px": 70.91405538873587
+  },
+  "fails": [
+   "not confirmed: reappears in 1 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 3,
+  "spacecraft": "A",
+  "chunks": [
+   "Y08"
+  ],
+  "t_first": "2010-07-12T14:03",
+  "t_last": "2010-07-20T08:03",
+  "n_win": 26,
+  "n_ind": 15,
+  "snr_sum": 264.47,
+  "snr_max": 12.14,
+  "x": 633.3846153846154,
+  "y": 479.15384615384613,
+  "motion_px_per_frame": [
+   0.2835928766686364,
+   0.052236532888618355
+  ],
+  "motion_toward_sun": 0.28648540619881224,
+  "star_drift_offset": 1.1874769890075358,
+  "fit": {
+   "rms": 0.4294601251753521,
+   "maxres": 1.196729717360137,
+   "a": 0.3695668351580268,
+   "e": 0.6439925270899353,
+   "i": 1.5481702019425654
+  },
+  "free_fit": {
+   "rms": 1.21577857317847,
+   "maxres": 4.327799862061772,
+   "a": 1.1030852989478976,
+   "e": 0.8999999700343329,
+   "q": 0.11030856294947666,
+   "i": 2.249642779744213
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 4.070308198796343,
+    "scatter_px": 4.875586185493626
+   },
+   "direct": {
+    "planet": "Mars",
+    "offset_px": 165.32888937422462,
+    "scatter_px": 19.354725281177764
+   }
+  },
+  "nearest_known": {
+   "name": "673",
+   "kind": "asteroid",
+   "dist_px": 29.609847895910015,
+   "V": 15.61331916534663,
+   "median_dist_px": 121.91950452503177
+  },
+  "fails": [
+   "ghost of Venus: 4 px from its reflection through the image centre, scatter 4.9 px",
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 7,
+  "spacecraft": "A",
+  "chunks": [
+   "Y08",
+   "Y09"
+  ],
+  "t_first": "2010-07-19T14:03",
+  "t_last": "2010-07-26T14:03",
+  "n_win": 27,
+  "n_ind": 14,
+  "snr_sum": 212.01399999999998,
+  "snr_max": 9.692,
+  "x": 699.7037037037037,
+  "y": 491.51851851851853,
+  "motion_px_per_frame": [
+   0.2611405311728316,
+   0.059092411235938065
+  ],
+  "motion_toward_sun": 0.2639069017413006,
+  "star_drift_offset": 1.208256537728166,
+  "fit": {
+   "rms": 0.469455826262939,
+   "maxres": 1.957420116843035,
+   "a": 0.36519288101647907,
+   "e": 0.6570843144579971,
+   "i": 1.2542073058298904
+  },
+  "free_fit": {
+   "rms": 0.4502226222202831,
+   "maxres": 1.9418906232681263,
+   "a": 1.3966073904661644,
+   "e": 0.09084638957962969,
+   "q": 1.2697306513820854,
+   "i": 5.01614729011868
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 18.998801431820272,
+    "scatter_px": 3.6712357693595874
+   },
+   "direct": {
+    "planet": "Mars",
+    "offset_px": 225.11609896051044,
+    "scatter_px": 16.646891011280957
+   }
+  },
+  "nearest_known": {
+   "name": "73",
+   "kind": "asteroid",
+   "dist_px": 26.835142503411397,
+   "V": 14.42131916534663,
+   "median_dist_px": 65.60702563838035
+  },
+  "fails": [
+   "ghost of Venus: 19 px from its reflection through the image centre, scatter 3.7 px",
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 135,
+  "spacecraft": "A",
+  "chunks": [
+   "Y07"
+  ],
+  "t_first": "2010-06-16T20:03",
+  "t_last": "2010-06-19T20:03",
+  "n_win": 8,
+  "n_ind": 6,
+  "snr_sum": 97.486,
+  "snr_max": 13.896,
+  "x": 546.0,
+  "y": 397.25,
+  "motion_px_per_frame": [
+   0.3644476603915194,
+   -0.2917269657469757
+  ],
+  "motion_toward_sun": 0.30701103348998493,
+  "star_drift_offset": 1.1570848407820329,
+  "fit": {
+   "rms": 0.4555278899230601,
+   "maxres": 0.989225359369387,
+   "a": 0.3555144481813791,
+   "e": 0.6069033344095139,
+   "i": 5.86004702640093
+  },
+  "free_fit": {
+   "rms": 0.39128127722294215,
+   "maxres": 0.872652441962606,
+   "a": 0.5554409362263184,
+   "e": 0.426812850170491,
+   "q": 0.31837160713419754,
+   "i": 3.288185936341128
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Mars",
+    "offset_px": 236.99518811021844,
+    "scatter_px": 29.544709575167666
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 253.51938673112602,
+    "scatter_px": 23.05384921191387
+   }
+  },
+  "nearest_known": {
+   "name": "79",
+   "kind": "asteroid",
+   "dist_px": 58.044660495357256,
+   "V": 13.107,
+   "median_dist_px": 61.29389534429197
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 149,
+  "spacecraft": "A",
+  "chunks": [
+   "Y07"
+  ],
+  "t_first": "2010-06-16T20:03",
+  "t_last": "2010-06-20T02:03",
+  "n_win": 8,
+  "n_ind": 6,
+  "snr_sum": 93.484,
+  "snr_max": 14.176,
+  "x": 537.75,
+  "y": 497.25,
+  "motion_px_per_frame": [
+   0.31758448059793337,
+   0.22642886941743712
+  ],
+  "motion_toward_sun": 0.3247166919473474,
+  "star_drift_offset": 1.1770922008372866,
+  "fit": {
+   "rms": 0.5335382503444711,
+   "maxres": 1.246282981276208,
+   "a": 0.3529915532816861,
+   "e": 0.5985469721185838,
+   "i": 1.532455266738603
+  },
+  "free_fit": {
+   "rms": 0.5111134760062738,
+   "maxres": 1.1822788179835122,
+   "a": 0.9375737244210969,
+   "e": 0.014590411884077907,
+   "q": 0.9238941376101041,
+   "i": 0.11255202020578738
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Mars",
+    "offset_px": 225.92069187188565,
+    "scatter_px": 29.623941783916017
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 196.91170256607535,
+    "scatter_px": 23.356474876553513
+   }
+  },
+  "nearest_known": {
+   "name": "365",
+   "kind": "asteroid",
+   "dist_px": 42.29912575730808,
+   "V": 15.041,
+   "median_dist_px": 44.28910890985024
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 208,
+  "spacecraft": "A",
+  "chunks": [
+   "Y08"
+  ],
+  "t_first": "2010-07-03T02:03",
+  "t_last": "2010-07-06T08:03",
+  "n_win": 7,
+  "n_ind": 6,
+  "snr_sum": 83.325,
+  "snr_max": 12.877,
+  "x": 695.1428571428571,
+  "y": 660.8571428571429,
+  "motion_px_per_frame": [
+   0.48077184399781403,
+   0.026430221496913073
+  ],
+  "motion_toward_sun": 0.45766471618881827,
+  "star_drift_offset": 0.9931237223641408,
+  "fit": {
+   "rms": 0.543408226933201,
+   "maxres": 1.430962136061076,
+   "a": 0.35981288437684106,
+   "e": 0.6254396632224049,
+   "i": 2.903379030381363
+  },
+  "free_fit": {
+   "rms": 1.1331709274110928,
+   "maxres": 2.9867286912462836,
+   "a": 0.9236624775784416,
+   "e": 0.8999999781087666,
+   "q": 0.092366267977955,
+   "i": 18.614870854456317
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 277.148447146092,
+    "scatter_px": 5.790686709462012
+   },
+   "direct": {
+    "planet": "Mars",
+    "offset_px": 170.38914338532928,
+    "scatter_px": 3.2293672270601115
+   }
+  },
+  "nearest_known": {
+   "name": "447",
+   "kind": "asteroid",
+   "dist_px": 16.52888243774574,
+   "V": 14.869,
+   "median_dist_px": 37.35535764878359
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "keeps a fixed offset from Mars (170 px, scatter 3.2 px) while moving 57 px: likely a Mars artefact"
+  ]
+ },
+ {
+  "id": 216,
+  "spacecraft": "A",
+  "chunks": [
+   "Y07"
+  ],
+  "t_first": "2010-06-18T02:03",
+  "t_last": "2010-06-21T02:03",
+  "n_win": 7,
+  "n_ind": 6,
+  "snr_sum": 81.935,
+  "snr_max": 13.545,
+  "x": 563.1428571428571,
+  "y": 445.2857142857143,
+  "motion_px_per_frame": [
+   0.36361334201210777,
+   0.11979958034778579
+  ],
+  "motion_toward_sun": 0.37469050735714576,
+  "star_drift_offset": 1.1176316848249117,
+  "fit": {
+   "rms": 0.5548813193329424,
+   "maxres": 1.4175304801099837,
+   "a": 0.3559139883135384,
+   "e": 0.6046302345853292,
+   "i": 4.4994874231251965
+  },
+  "free_fit": {
+   "rms": 0.39896406640964194,
+   "maxres": 0.9769729667083762,
+   "a": 0.7185875328571198,
+   "e": 0.6162418546823175,
+   "q": 0.27576381885765755,
+   "i": 3.4466471389868945
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Mars",
+    "offset_px": 185.1388396179031,
+    "scatter_px": 29.472802617460466
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 196.44148156312608,
+    "scatter_px": 22.964444274052116
+   }
+  },
+  "nearest_known": {
+   "name": "365",
+   "kind": "asteroid",
+   "dist_px": 12.366528404977721,
+   "V": 15.032,
+   "median_dist_px": 23.342856783920798
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "a distant orbit fits better (a = 0.72 AU, rms 0.40 px)"
+  ]
+ },
+ {
+  "id": 338,
+  "spacecraft": "A",
+  "chunks": [
+   "Y08",
+   "Y09"
+  ],
+  "t_first": "2010-07-20T14:03",
+  "t_last": "2010-07-25T02:03",
+  "n_win": 9,
+  "n_ind": 6,
+  "snr_sum": 68.418,
+  "snr_max": 10.067,
+  "x": 534.6666666666666,
+  "y": 352.22222222222223,
+  "motion_px_per_frame": [
+   0.6994428056356935,
+   -0.3938708620110791
+  ],
+  "motion_toward_sun": 0.5870347971005618,
+  "star_drift_offset": 0.8757290311682334,
+  "fit": {
+   "rms": 0.459745023616112,
+   "maxres": 1.2204980292181593,
+   "a": 0.3521002000056481,
+   "e": 0.5319697197351311,
+   "i": 6.4543303493016175
+  },
+  "free_fit": {
+   "rms": 0.44935697811189473,
+   "maxres": 1.1800990476941942,
+   "a": 0.2902772165799696,
+   "e": 0.8568338325211405,
+   "q": 0.041557876604185084,
+   "i": 51.682870439008255
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 226.38269995161096,
+    "scatter_px": 34.11695771613118
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 282.0263228406637,
+    "scatter_px": 60.890596928859544
+   }
+  },
+  "nearest_known": {
+   "name": "556",
+   "kind": "asteroid",
+   "dist_px": 23.866029084368616,
+   "V": 14.622319165346628,
+   "median_dist_px": 32.64200046152296
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "free fit has a sungrazer-like perihelion (q < 0.06 AU)"
+  ]
+ },
+ {
+  "id": 694,
+  "spacecraft": "A",
+  "chunks": [
+   "Y09"
+  ],
+  "t_first": "2010-07-26T14:03",
+  "t_last": "2010-07-30T08:03",
+  "n_win": 8,
+  "n_ind": 6,
+  "snr_sum": 51.956,
+  "snr_max": 7.566,
+  "x": 588.375,
+  "y": 556.375,
+  "motion_px_per_frame": [
+   0.31872403876683914,
+   -0.26138743920017277
+  ],
+  "motion_toward_sun": 0.3333502112450399,
+  "star_drift_offset": 1.1836462595851052,
+  "fit": {
+   "rms": 0.5874691434850299,
+   "maxres": 1.6779067887468968,
+   "a": 0.3561197453450072,
+   "e": 0.622352854559066,
+   "i": 0.9803477377671751
+  },
+  "free_fit": {
+   "rms": 0.582752886328403,
+   "maxres": 1.691234708934783,
+   "a": 0.8518256785561322,
+   "e": 0.08615955099858044,
+   "q": 0.7784327605626747,
+   "i": 0.11965202266905155
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 195.48893499814207,
+    "scatter_px": 16.071012815762796
+   },
+   "direct": {
+    "planet": "Mercury",
+    "offset_px": 254.3361465411471,
+    "scatter_px": 50.57724925319879
+   }
+  },
+  "nearest_known": {
+   "name": "102",
+   "kind": "asteroid",
+   "dist_px": 16.881171161315173,
+   "V": 15.218,
+   "median_dist_px": 44.739350979487185
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 872,
+  "spacecraft": "A",
+  "chunks": [
+   "Y12"
+  ],
+  "t_first": "2010-10-24T02:03",
+  "t_last": "2010-10-28T20:03",
+  "n_win": 7,
+  "n_ind": 6,
+  "snr_sum": 47.541,
+  "snr_max": 9.242,
+  "x": 606.7142857142857,
+  "y": 454.42857142857144,
+  "motion_px_per_frame": [
+   1.1408603363116574,
+   0.18672781495062718
+  ],
+  "motion_toward_sun": 1.1541309239845008,
+  "star_drift_offset": 0.34569964886768323,
+  "fit": {
+   "rms": 0.5459943021195334,
+   "maxres": 1.280622822251873,
+   "a": 0.35020045168074604,
+   "e": 0.4114047844098643,
+   "i": 173.7393096428349
+  },
+  "free_fit": {
+   "rms": 0.7467730266139687,
+   "maxres": 1.9631226581640304,
+   "a": 0.1468116634518992,
+   "e": 0.8701957054302965,
+   "q": 0.019056784408978504,
+   "i": 169.95150481830038
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 1200.7449261759214,
+    "scatter_px": 47.727449209319836
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 1380.4352198665947,
+    "scatter_px": 81.721319348319
+   }
+  },
+  "nearest_known": {
+   "name": "288",
+   "kind": "asteroid",
+   "dist_px": 9.552442472718088,
+   "V": 15.373,
+   "median_dist_px": 23.677877744204544
+  },
+  "fails": [
+   "within 9.6 px of known asteroid 288",
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "vulcanoid-range fit is highly inclined (i = 174 deg)",
+   "free fit has a sungrazer-like perihelion (q < 0.06 AU)"
+  ]
+ },
+ {
+  "id": 1110,
+  "spacecraft": "A",
+  "chunks": [
+   "Y09"
+  ],
+  "t_first": "2010-07-26T08:03",
+  "t_last": "2010-07-30T14:03",
+  "n_win": 7,
+  "n_ind": 6,
+  "snr_sum": 43.915000000000006,
+  "snr_max": 7.837,
+  "x": 583.5714285714286,
+  "y": 534.7142857142857,
+  "motion_px_per_frame": [
+   0.36074712643544177,
+   -0.2087068965509253
+  ],
+  "motion_toward_sun": 0.3656281013646515,
+  "star_drift_offset": 1.1309481271885296,
+  "fit": {
+   "rms": 0.5300420362976077,
+   "maxres": 1.0950205143591498,
+   "a": 0.36239128922736613,
+   "e": 0.6183652677407571,
+   "i": 4.868776190109763
+  },
+  "free_fit": {
+   "rms": 0.8127091182532525,
+   "maxres": 2.3311250850237957,
+   "a": 1.8163472071470983,
+   "e": 0.8914634150023388,
+   "q": 0.1971401230337855,
+   "i": 4.723721069272909
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 194.7874478454687,
+    "scatter_px": 14.988219872956721
+   },
+   "direct": {
+    "planet": "Mercury",
+    "offset_px": 260.9723655180929,
+    "scatter_px": 65.66255043595395
+   }
+  },
+  "nearest_known": {
+   "name": "102",
+   "kind": "asteroid",
+   "dist_px": 25.68812623595363,
+   "V": 15.215,
+   "median_dist_px": 51.26620320582682
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 145,
+  "spacecraft": "A",
+  "chunks": [
+   "Y07"
+  ],
+  "t_first": "2010-06-16T02:03",
+  "t_last": "2010-06-18T20:03",
+  "n_win": 7,
+  "n_ind": 5,
+  "snr_sum": 93.86100000000002,
+  "snr_max": 14.165,
+  "x": 529.1428571428571,
+  "y": 386.42857142857144,
+  "motion_px_per_frame": [
+   0.37555344718162553,
+   -0.4180898165667504
+  ],
+  "motion_toward_sun": 0.2903677404518346,
+  "star_drift_offset": 1.187641251231038,
+  "fit": {
+   "rms": 0.5984755199855093,
+   "maxres": 1.32281701834675,
+   "a": 0.35439197053202326,
+   "e": 0.6065906297228418,
+   "i": 4.489287007333637
+  },
+  "free_fit": {
+   "rms": 0.549998950748806,
+   "maxres": 1.1664824311809707,
+   "a": 4.128417140927921,
+   "e": 0.8901702763164054,
+   "q": 0.453422913838729,
+   "i": 33.76446887210956
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Jupiter",
+    "offset_px": 157.585108938925,
+    "scatter_px": 72.38051385837518
+   },
+   "direct": {
+    "planet": "Jupiter",
+    "offset_px": 252.0030018352363,
+    "scatter_px": 51.21934095122154
+   }
+  },
+  "nearest_known": {
+   "name": "79",
+   "kind": "asteroid",
+   "dist_px": 77.08897168330634,
+   "V": 13.107,
+   "median_dist_px": 81.85187827424947
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 177,
+  "spacecraft": "A",
+  "chunks": [
+   "Y07"
+  ],
+  "t_first": "2010-06-16T02:03",
+  "t_last": "2010-06-19T02:03",
+  "n_win": 7,
+  "n_ind": 5,
+  "snr_sum": 88.542,
+  "snr_max": 13.868,
+  "x": 526.2857142857143,
+  "y": 341.85714285714283,
+  "motion_px_per_frame": [
+   0.3512368024110098,
+   -0.23371040723792683
+  ],
+  "motion_toward_sun": 0.28283015789263766,
+  "star_drift_offset": 1.1555116032337234,
+  "fit": {
+   "rms": 0.4137671674038015,
+   "maxres": 1.1113878536371262,
+   "a": 0.3533281780882251,
+   "e": 0.6077286382078873,
+   "i": 3.957669815416789
+  },
+  "free_fit": {
+   "rms": 0.34709248077452126,
+   "maxres": 0.7573657189327712,
+   "a": 0.5131541224438231,
+   "e": 0.7776995268111304,
+   "q": 0.11407440423808099,
+   "i": 32.94086751461091
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Jupiter",
+    "offset_px": 187.68665362637637,
+    "scatter_px": 86.8469345025959
+   },
+   "direct": {
+    "planet": "Jupiter",
+    "offset_px": 302.90617446996646,
+    "scatter_px": 62.65059137384536
+   }
+  },
+  "nearest_known": {
+   "name": "382",
+   "kind": "asteroid",
+   "dist_px": 88.98771136256954,
+   "V": 14.13,
+   "median_dist_px": 109.34187539262257
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 222,
+  "spacecraft": "A",
+  "chunks": [
+   "Y08"
+  ],
+  "t_first": "2010-07-12T08:03",
+  "t_last": "2010-07-15T20:03",
+  "n_win": 7,
+  "n_ind": 5,
+  "snr_sum": 81.471,
+  "snr_max": 14.516,
+  "x": 752.0,
+  "y": 629.7142857142857,
+  "motion_px_per_frame": [
+   0.4910263600634283,
+   -0.38315573004018
+  ],
+  "motion_toward_sun": 0.5652552790211994,
+  "star_drift_offset": 1.0615128905920348,
+  "fit": {
+   "rms": 0.4984201408780976,
+   "maxres": 1.5692649067317568,
+   "a": 0.35741236927263664,
+   "e": 0.6119615739847847,
+   "i": 12.300707762964892
+  },
+  "free_fit": {
+   "rms": 0.48157861072289027,
+   "maxres": 1.5940893248588777,
+   "a": 0.8774736873408295,
+   "e": 0.07000599491150047,
+   "q": 0.8160452688498718,
+   "i": 0.8689864423296668
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 205.7282930060524,
+    "scatter_px": 16.928425292011067
+   },
+   "direct": {
+    "planet": "Mars",
+    "offset_px": 91.03150824649995,
+    "scatter_px": 13.981098102868197
+   }
+  },
+  "nearest_known": {
+   "name": "110",
+   "kind": "asteroid",
+   "dist_px": 19.843680149396075,
+   "V": 13.348,
+   "median_dist_px": 26.49530314877028
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 306,
+  "spacecraft": "A",
+  "chunks": [
+   "Y08"
+  ],
+  "t_first": "2010-07-05T02:03",
+  "t_last": "2010-07-08T20:03",
+  "n_win": 8,
+  "n_ind": 5,
+  "snr_sum": 71.072,
+  "snr_max": 10.473,
+  "x": 825.5,
+  "y": 521.375,
+  "motion_px_per_frame": [
+   0.438230330815707,
+   -0.0473461330277239
+  ],
+  "motion_toward_sun": 0.43845920483984757,
+  "star_drift_offset": 1.037651002346888,
+  "fit": {
+   "rms": 0.48762179970915615,
+   "maxres": 1.1086941033235875,
+   "a": 0.32736243532436204,
+   "e": 0.7177063488116848,
+   "i": 2.142243655389594
+  },
+  "free_fit": {
+   "rms": 2.07432228746058,
+   "maxres": 4.759415488899518,
+   "a": 1.0222925848243782,
+   "e": 0.8999999491318982,
+   "q": 0.10222931048452112,
+   "i": 1.6601832762363828
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 301.7311805927767,
+    "scatter_px": 6.77122408159676
+   },
+   "direct": {
+    "planet": "Mars",
+    "offset_px": 210.5087649363428,
+    "scatter_px": 6.9477883522800195
+   }
+  },
+  "nearest_known": {
+   "name": "834",
+   "kind": "asteroid",
+   "dist_px": 13.332669003293057,
+   "V": 14.991,
+   "median_dist_px": 27.67023328747741
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 352,
+  "spacecraft": "A",
+  "chunks": [
+   "Y08"
+  ],
+  "t_first": "2010-07-08T02:03",
+  "t_last": "2010-07-10T20:03",
+  "n_win": 6,
+  "n_ind": 5,
+  "snr_sum": 67.51400000000001,
+  "snr_max": 13.151,
+  "x": 665.1666666666666,
+  "y": 626.3333333333334,
+  "motion_px_per_frame": [
+   0.4844902110303621,
+   -0.07411645054633971
+  ],
+  "motion_toward_sun": 0.48979047031462847,
+  "star_drift_offset": 0.993161223516394,
+  "fit": {
+   "rms": 0.524136095464192,
+   "maxres": 1.199977333587781,
+   "a": 0.3569101861983174,
+   "e": 0.6075729557423644,
+   "i": 3.8605799014740194
+  },
+  "free_fit": {
+   "rms": 0.4738027091315993,
+   "maxres": 1.3608308582717703,
+   "a": 0.868986391715048,
+   "e": 0.08072292278376345,
+   "q": 0.7988392703164929,
+   "i": 0.3551264198798659
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 190.21023937744908,
+    "scatter_px": 6.602386449231132
+   },
+   "direct": {
+    "planet": "Mars",
+    "offset_px": 86.84131999560412,
+    "scatter_px": 4.4170615618446005
+   }
+  },
+  "nearest_known": {
+   "name": "110",
+   "kind": "asteroid",
+   "dist_px": 64.25585979339749,
+   "V": 13.384319165346628,
+   "median_dist_px": 77.95259665519913
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "keeps a fixed offset from Mars (87 px, scatter 4.4 px) while moving 42 px: likely a Mars artefact"
+  ]
+ },
+ {
+  "id": 515,
+  "spacecraft": "A",
+  "chunks": [
+   "Y09"
+  ],
+  "t_first": "2010-07-22T14:03",
+  "t_last": "2010-07-25T14:03",
+  "n_win": 8,
+  "n_ind": 5,
+  "snr_sum": 57.601,
+  "snr_max": 8.265,
+  "x": 537.875,
+  "y": 377.125,
+  "motion_px_per_frame": [
+   0.4776643100251258,
+   0.021654883477336247
+  ],
+  "motion_toward_sun": 0.47212685746223126,
+  "star_drift_offset": 0.9911159326055697,
+  "fit": {
+   "rms": 0.5183113466010609,
+   "maxres": 1.1567520483845501,
+   "a": 0.35058772225238155,
+   "e": 0.5667564748845105,
+   "i": 5.105342065762167
+  },
+  "free_fit": {
+   "rms": 1.2108945689246962,
+   "maxres": 2.9835030663232294,
+   "a": 1.2347283167051304,
+   "e": 0.899999990495382,
+   "q": 0.12347284340613397,
+   "i": 11.687354435931613
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 220.7746068987857,
+    "scatter_px": 4.799294554623315
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 279.28196261674987,
+    "scatter_px": 26.378451852719675
+   }
+  },
+  "nearest_known": {
+   "name": "556",
+   "kind": "asteroid",
+   "dist_px": 54.1528895568048,
+   "V": 14.641319165346628,
+   "median_dist_px": 60.26628978486052
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 1212,
+  "spacecraft": "A",
+  "chunks": [
+   "Y08",
+   "Y09"
+  ],
+  "t_first": "2010-07-20T02:03",
+  "t_last": "2010-07-23T02:03",
+  "n_win": 7,
+  "n_ind": 5,
+  "snr_sum": 42.594,
+  "snr_max": 7.028,
+  "x": 514.0,
+  "y": 621.5714285714286,
+  "motion_px_per_frame": [
+   0.33327086456527344,
+   -0.04761681659089113
+  ],
+  "motion_toward_sun": 0.336655232045869,
+  "star_drift_offset": 1.1383575856056136,
+  "fit": {
+   "rms": 0.5604719651064798,
+   "maxres": 1.2584956682124744,
+   "a": 0.35192929256566785,
+   "e": 0.5854488609919093,
+   "i": 4.396208933544609
+  },
+  "free_fit": {
+   "rms": 0.9871241324489053,
+   "maxres": 2.9364906635475454,
+   "a": 2.1787828395020803,
+   "e": 0.8911888022987833,
+   "q": 0.2370759702970792,
+   "i": 5.118471570321324
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 221.18217332400187,
+    "scatter_px": 4.717404701803175
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 206.18194922222278,
+    "scatter_px": 23.774675942888546
+   }
+  },
+  "nearest_known": {
+   "name": "1245",
+   "kind": "asteroid",
+   "dist_px": 80.31794823134673,
+   "V": 15.774319165346629,
+   "median_dist_px": 99.76463614675538
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 2591,
+  "spacecraft": "A",
+  "chunks": [
+   "Y09"
+  ],
+  "t_first": "2010-07-27T02:03",
+  "t_last": "2010-07-30T02:03",
+  "n_win": 6,
+  "n_ind": 5,
+  "snr_sum": 32.773,
+  "snr_max": 5.901,
+  "x": 637.6666666666666,
+  "y": 678.3333333333334,
+  "motion_px_per_frame": [
+   0.5259491466341674,
+   0.29327760361903127
+  ],
+  "motion_toward_sun": 0.43102929995071404,
+  "star_drift_offset": 0.97925905574717,
+  "fit": {
+   "rms": 0.5426822470998022,
+   "maxres": 1.2268980890861,
+   "a": 0.3563013394238508,
+   "e": 0.6057710603419808,
+   "i": 4.029198899587283
+  },
+  "free_fit": {
+   "rms": 1.0135012980581108,
+   "maxres": 2.0311172452238226,
+   "a": 0.6648815115492007,
+   "e": 0.4121125062266074,
+   "q": 0.39087552548092463,
+   "i": 1.348562706829972
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 219.15253177874177,
+    "scatter_px": 10.29069153199933
+   },
+   "direct": {
+    "planet": "Mercury",
+    "offset_px": 259.6429977134935,
+    "scatter_px": 49.81090744456925
+   }
+  },
+  "nearest_known": {
+   "name": "1567",
+   "kind": "asteroid",
+   "dist_px": 100.96062739712075,
+   "V": 15.529319165346628,
+   "median_dist_px": 108.46334907227148
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 2763,
+  "spacecraft": "A",
+  "chunks": [
+   "Y11"
+  ],
+  "t_first": "2010-09-25T14:03",
+  "t_last": "2010-09-29T02:03",
+  "n_win": 6,
+  "n_ind": 5,
+  "snr_sum": 32.045,
+  "snr_max": 5.693,
+  "x": 712.8333333333334,
+  "y": 424.5,
+  "motion_px_per_frame": [
+   -1.4301420064025787,
+   0.08825774927406327
+  ],
+  "motion_toward_sun": -1.3900900266074379,
+  "star_drift_offset": 2.88192894079363,
+  "fit": {
+   "rms": 0.5891835848514989,
+   "maxres": 1.5517531125999824,
+   "a": 0.19931749977114535,
+   "e": 0.08996526622899757,
+   "i": 9.427286384607081
+  },
+  "free_fit": {
+   "rms": 1.0675584124389361,
+   "maxres": 2.796703408131013,
+   "a": 0.2044401553713969,
+   "e": 0.861973226349168,
+   "q": 0.028218215050588736,
+   "i": 18.084439928370863
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 779.128193712379,
+    "scatter_px": 72.4228350681956
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 1153.9442324891954,
+    "scatter_px": 47.291987882505154
+   }
+  },
+  "nearest_known": {
+   "name": "986",
+   "kind": "asteroid",
+   "dist_px": 19.711267397272238,
+   "V": 14.981319165346628,
+   "median_dist_px": 66.86085869409098
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "free fit has a sungrazer-like perihelion (q < 0.06 AU)"
+  ]
+ },
+ {
+  "id": 124,
+  "spacecraft": "A",
+  "chunks": [
+   "Y07"
+  ],
+  "t_first": "2010-06-17T02:03",
+  "t_last": "2010-06-19T20:03",
+  "n_win": 8,
+  "n_ind": 4,
+  "snr_sum": 99.383,
+  "snr_max": 13.411,
+  "x": 524.0,
+  "y": 526.0,
+  "motion_px_per_frame": [
+   0.42389743589463036,
+   0.02415384615244909
+  ],
+  "motion_toward_sun": 0.4236511343011614,
+  "star_drift_offset": 1.0534298823739712,
+  "fit": {
+   "rms": 0.5723554242816353,
+   "maxres": 1.7453426523022886,
+   "a": 0.3500853335693506,
+   "e": 0.5710164789791901,
+   "i": 0.6700284562792356
+  },
+  "free_fit": {
+   "rms": 0.5520067982394453,
+   "maxres": 1.7380603208663874,
+   "a": 1.0713111076892887,
+   "e": 0.8900561652938267,
+   "q": 0.1177840513426786,
+   "i": 2.8016553083660813
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 233.91354602964304,
+    "scatter_px": 3.922215198819592
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 200.73827863080507,
+    "scatter_px": 26.718256787013473
+   }
+  },
+  "nearest_known": {
+   "name": "892",
+   "kind": "asteroid",
+   "dist_px": 20.064599961905174,
+   "V": 15.696,
+   "median_dist_px": 44.78489326061348
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 259,
+  "spacecraft": "A",
+  "chunks": [
+   "Y08"
+  ],
+  "t_first": "2010-07-08T20:03",
+  "t_last": "2010-07-10T14:03",
+  "n_win": 7,
+  "n_ind": 4,
+  "snr_sum": 75.30999999999999,
+  "snr_max": 12.008,
+  "x": 782.1428571428571,
+  "y": 662.4285714285714,
+  "motion_px_per_frame": [
+   0.4989376168511113,
+   0.022565017849758184
+  ],
+  "motion_toward_sun": 0.4678197853879107,
+  "star_drift_offset": 0.9738269728529212,
+  "fit": {
+   "rms": 0.5923740406024128,
+   "maxres": 1.4332652369237295,
+   "a": 0.2487149608794413,
+   "e": 0.6672998109436985,
+   "i": 12.751842341360339
+  },
+  "free_fit": {
+   "rms": 0.4696896399118774,
+   "maxres": 1.293737644499227,
+   "a": 0.3238497932294194,
+   "e": 0.7078146432651479,
+   "q": 0.09462416736324601,
+   "i": 10.137696210356875
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 294.73786161444104,
+    "scatter_px": 3.5007830345424966
+   },
+   "direct": {
+    "planet": "Mars",
+    "offset_px": 169.7995539197908,
+    "scatter_px": 1.5504278631663708
+   }
+  },
+  "nearest_known": {
+   "name": "59",
+   "kind": "asteroid",
+   "dist_px": 42.77129973910253,
+   "V": 13.766319165346628,
+   "median_dist_px": 60.10955244527843
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "keeps a fixed offset from Mars (170 px, scatter 1.6 px) while moving 30 px: likely a Mars artefact"
+  ]
+ },
+ {
+  "id": 309,
+  "spacecraft": "A",
+  "chunks": [
+   "Y07"
+  ],
+  "t_first": "2010-06-18T02:03",
+  "t_last": "2010-06-20T20:03",
+  "n_win": 6,
+  "n_ind": 4,
+  "snr_sum": 70.768,
+  "snr_max": 13.793,
+  "x": 566.0,
+  "y": 397.1666666666667,
+  "motion_px_per_frame": [
+   0.35279263220041235,
+   -0.5013368983907152
+  ],
+  "motion_toward_sun": 0.2554006003244181,
+  "star_drift_offset": 1.2415010899770365,
+  "fit": {
+   "rms": 0.5191293271129559,
+   "maxres": 1.4756943397244129,
+   "a": 0.3560392218368043,
+   "e": 0.6140985840636979,
+   "i": 7.067311140742138
+  },
+  "free_fit": {
+   "rms": 0.48937281495673257,
+   "maxres": 1.4713220460174503,
+   "a": 0.9571731780126452,
+   "e": 0.00447041473296888,
+   "q": 0.9528942169356549,
+   "i": 0.1393100053335015
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Mars",
+    "offset_px": 194.64720039881763,
+    "scatter_px": 33.65234564111885
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 229.70576051834786,
+    "scatter_px": 27.413852219539304
+   }
+  },
+  "nearest_known": {
+   "name": "79",
+   "kind": "asteroid",
+   "dist_px": 47.58286508168636,
+   "V": 13.105,
+   "median_dist_px": 52.46686675628443
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 368,
+  "spacecraft": "A",
+  "chunks": [
+   "Y07",
+   "Y08"
+  ],
+  "t_first": "2010-06-21T14:03",
+  "t_last": "2010-06-24T02:03",
+  "n_win": 6,
+  "n_ind": 4,
+  "snr_sum": 66.194,
+  "snr_max": 13.664,
+  "x": 614.0,
+  "y": 377.3333333333333,
+  "motion_px_per_frame": [
+   0.33863920099573214,
+   -0.3224094881354039
+  ],
+  "motion_toward_sun": 0.2567808501197596,
+  "star_drift_offset": 1.189873277353856,
+  "fit": {
+   "rms": 0.5907548561084532,
+   "maxres": 1.6211162600677789,
+   "a": 0.35840997252809703,
+   "e": 0.6291493442737129,
+   "i": 5.927719741027946
+  },
+  "free_fit": {
+   "rms": 0.5314085193670842,
+   "maxres": 1.5693478915802042,
+   "a": 0.6171596121629028,
+   "e": 0.6194844191548133,
+   "q": 0.2348388482963571,
+   "i": 2.695520373154836
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Saturn",
+    "offset_px": 44.11632430567251,
+    "scatter_px": 53.049344724940944
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 207.34113843971525,
+    "scatter_px": 22.95609946682609
+   }
+  },
+  "nearest_known": {
+   "name": "79",
+   "kind": "asteroid",
+   "dist_px": 48.18266234048172,
+   "V": 13.09,
+   "median_dist_px": 68.10096578500182
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 673,
+  "spacecraft": "A",
+  "chunks": [
+   "Y07"
+  ],
+  "t_first": "2010-05-27T02:03",
+  "t_last": "2010-05-29T02:03",
+  "n_win": 6,
+  "n_ind": 4,
+  "snr_sum": 52.511,
+  "snr_max": 10.577,
+  "x": 784.6666666666666,
+  "y": 402.5,
+  "motion_px_per_frame": [
+   1.183999999979538,
+   0.00419047619033467
+  ],
+  "motion_toward_sun": 1.1453839005643482,
+  "star_drift_offset": 0.2968023843248531,
+  "fit": {
+   "rms": 0.5773658375868598,
+   "maxres": 2.2672139546272887,
+   "a": 0.35039008228149393,
+   "e": 0.49701978184658957,
+   "i": 1.7196995594167759
+  },
+  "free_fit": {
+   "rms": 0.9413555854763966,
+   "maxres": 2.954603351255134,
+   "a": 0.9006309422898201,
+   "e": 0.3134009776567549,
+   "q": 0.6183723244682661,
+   "i": 0.7803461432722991
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Mars",
+    "offset_px": 420.57477120248996,
+    "scatter_px": 43.81823915076029
+   },
+   "direct": {
+    "planet": "Mercury",
+    "offset_px": 239.5507687617813,
+    "scatter_px": 29.936842835539416
+   }
+  },
+  "nearest_known": {
+   "name": "157P/Tritton",
+   "kind": "comet",
+   "dist_px": 12.797566571769275,
+   "V": 18.378376111999156,
+   "median_dist_px": 29.368082237739742
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 950,
+  "spacecraft": "A",
+  "chunks": [
+   "Y08"
+  ],
+  "t_first": "2010-07-06T02:03",
+  "t_last": "2010-07-07T20:03",
+  "n_win": 7,
+  "n_ind": 4,
+  "snr_sum": 46.019000000000005,
+  "snr_max": 7.969,
+  "x": 591.4285714285714,
+  "y": 340.57142857142856,
+  "motion_px_per_frame": [
+   1.1083572110505688,
+   0.1572110792714987
+  ],
+  "motion_toward_sun": 1.1093678136115173,
+  "star_drift_offset": 0.38854607191614743,
+  "fit": {
+   "rms": 0.5434620422415761,
+   "maxres": 1.3210004664670971,
+   "a": 0.3515657506234986,
+   "e": 0.5018885838163091,
+   "i": 4.334699724955637
+  },
+  "free_fit": {
+   "rms": 0.48402380559064623,
+   "maxres": 1.2386299395984848,
+   "a": 0.8784688605581408,
+   "e": 0.07013283851962468,
+   "q": 0.816859345816098,
+   "i": 0.4184640857761587
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 138.60928359859284,
+    "scatter_px": 15.604975349742114
+   },
+   "direct": {
+    "planet": "Mars",
+    "offset_px": 200.61079334162721,
+    "scatter_px": 11.927112349535628
+   }
+  },
+  "nearest_known": {
+   "name": "1059",
+   "kind": "asteroid",
+   "dist_px": 152.20307260594814,
+   "V": 16.05331916534663,
+   "median_dist_px": 154.05259073247092
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 1311,
+  "spacecraft": "A",
+  "chunks": [
+   "Y08",
+   "Y09"
+  ],
+  "t_first": "2010-07-20T20:03",
+  "t_last": "2010-07-22T20:03",
+  "n_win": 6,
+  "n_ind": 4,
+  "snr_sum": 41.455999999999996,
+  "snr_max": 7.476,
+  "x": 499.6666666666667,
+  "y": 389.8333333333333,
+  "motion_px_per_frame": [
+   0.6087470449063411,
+   -0.4577423167760877
+  ],
+  "motion_toward_sun": 0.5187286889433191,
+  "star_drift_offset": 0.9862225535716369,
+  "fit": {
+   "rms": 0.4737482865888873,
+   "maxres": 1.341714446458253,
+   "a": 0.3502351163156559,
+   "e": 0.5172464605786571,
+   "i": 6.6057616346571235
+  },
+  "free_fit": {
+   "rms": 0.47020081587426765,
+   "maxres": 1.3806323286251165,
+   "a": 0.31190655855805105,
+   "e": 0.5861463697998552,
+   "q": 0.12908366154248346,
+   "i": 8.999541648513922
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 222.99075549647537,
+    "scatter_px": 13.818208622406395
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 223.00167584487264,
+    "scatter_px": 23.313246158688727
+   }
+  },
+  "nearest_known": {
+   "name": "734",
+   "kind": "asteroid",
+   "dist_px": 46.95936836843471,
+   "V": 16.119319165346628,
+   "median_dist_px": 56.19012424979506
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 1691,
+  "spacecraft": "A",
+  "chunks": [
+   "Y08"
+  ],
+  "t_first": "2010-07-03T14:03",
+  "t_last": "2010-07-05T08:03",
+  "n_win": 5,
+  "n_ind": 4,
+  "snr_sum": 37.943,
+  "snr_max": 9.03,
+  "x": 649.8,
+  "y": 684.0,
+  "motion_px_per_frame": [
+   0.7836563645708844,
+   -0.13183167452019928
+  ],
+  "motion_toward_sun": 0.7896723840049037,
+  "star_drift_offset": 0.7078508767108699,
+  "fit": {
+   "rms": 0.5886421014295189,
+   "maxres": 1.9187824967777591,
+   "a": 0.35007972556907163,
+   "e": 0.4894072540531792,
+   "i": 15.03228076298038
+  },
+  "free_fit": {
+   "rms": 0.5787266719786852,
+   "maxres": 1.8889313150782114,
+   "a": 1.797914241384735,
+   "e": 0.8904756552269615,
+   "q": 0.19691537924577773,
+   "i": 15.482706819905314
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 271.74866469507015,
+    "scatter_px": 9.05217366956455
+   },
+   "direct": {
+    "planet": "Mars",
+    "offset_px": 167.59245419838817,
+    "scatter_px": 5.037838391789103
+   }
+  },
+  "nearest_known": {
+   "name": "C/2010 S4",
+   "kind": "comet",
+   "dist_px": 24.64709921857238,
+   "V": null,
+   "median_dist_px": 36.55588614193893
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 2046,
+  "spacecraft": "A",
+  "chunks": [
+   "Y10"
+  ],
+  "t_first": "2010-09-01T20:03",
+  "t_last": "2010-09-03T20:03",
+  "n_win": 5,
+  "n_ind": 4,
+  "snr_sum": 35.729,
+  "snr_max": 8.639,
+  "x": 796.8,
+  "y": 502.2,
+  "motion_px_per_frame": [
+   1.4674878836569991,
+   -0.9391491653007572
+  ],
+  "motion_toward_sun": 1.4285839084603031,
+  "star_drift_offset": 0.9640189244371382,
+  "fit": {
+   "rms": 0.47372372274735824,
+   "maxres": 1.0404066277720292,
+   "a": 0.35008917536634093,
+   "e": 0.45375781804787685,
+   "i": 137.0441587411532
+  },
+  "free_fit": {
+   "rms": 0.46868140849986084,
+   "maxres": 1.0564401938398615,
+   "a": 0.6274124343862006,
+   "e": 0.25498024595618246,
+   "q": 0.46743465755044,
+   "i": 8.198622407278366
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Mercury",
+    "offset_px": 200.65225546991542,
+    "scatter_px": 40.391986733417134
+   },
+   "direct": {
+    "planet": "Mercury",
+    "offset_px": 715.9389254167655,
+    "scatter_px": 42.55140355833872
+   }
+  },
+  "nearest_known": {
+   "name": "208",
+   "kind": "asteroid",
+   "dist_px": 30.04752949953594,
+   "V": 14.791,
+   "median_dist_px": 56.38038823518666
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "vulcanoid-range fit is highly inclined (i = 137 deg)"
+  ]
+ },
+ {
+  "id": 2414,
+  "spacecraft": "A",
+  "chunks": [
+   "Y08",
+   "Y09"
+  ],
+  "t_first": "2010-07-21T20:03",
+  "t_last": "2010-07-23T20:03",
+  "n_win": 5,
+  "n_ind": 4,
+  "snr_sum": 33.479,
+  "snr_max": 7.131,
+  "x": 502.2,
+  "y": 463.6,
+  "motion_px_per_frame": [
+   0.4391092553864765,
+   -0.34029227556865643
+  ],
+  "motion_toward_sun": 0.411602130779324,
+  "star_drift_offset": 1.0924242550754468,
+  "fit": {
+   "rms": 0.3737584582098893,
+   "maxres": 0.8897324846519036,
+   "a": 0.3362819331667272,
+   "e": 0.5148633338166791,
+   "i": 3.0583006823724683
+  },
+  "free_fit": {
+   "rms": 0.33612235573283866,
+   "maxres": 0.806062561763149,
+   "a": 2.065807935915757,
+   "e": 0.8900824790838865,
+   "q": 0.22706848700469348,
+   "i": 1.9363545406134082
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 211.86953094448953,
+    "scatter_px": 8.822274829323002
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 193.6200847895407,
+    "scatter_px": 12.674087367525686
+   }
+  },
+  "nearest_known": {
+   "name": "509",
+   "kind": "asteroid",
+   "dist_px": 63.52926171069967,
+   "V": 14.51,
+   "median_dist_px": 67.1846749639178
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 2585,
+  "spacecraft": "A",
+  "chunks": [
+   "Y06"
+  ],
+  "t_first": "2010-05-08T16:03",
+  "t_last": "2010-05-10T16:03",
+  "n_win": 5,
+  "n_ind": 4,
+  "snr_sum": 32.802,
+  "snr_max": 8.649,
+  "x": 813.2,
+  "y": 582.2,
+  "motion_px_per_frame": [
+   1.3045054087004682,
+   0.19872867179195317
+  ],
+  "motion_toward_sun": 1.2595930750816848,
+  "star_drift_offset": 0.245043405030267,
+  "fit": {
+   "rms": 0.5911503382795467,
+   "maxres": 1.3994476976607226,
+   "a": 0.13471189976102546,
+   "e": 0.5001577267194347,
+   "i": 171.93387370249917
+  },
+  "free_fit": {
+   "rms": 0.5893462819776403,
+   "maxres": 1.4164385157926271,
+   "a": 0.11194483246139751,
+   "e": 0.8900290639131491,
+   "q": 0.012310678015865582,
+   "i": 169.66854937112552
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Mercury",
+    "offset_px": 427.47100851287496,
+    "scatter_px": 38.110719089903434
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 395.8866308512204,
+    "scatter_px": 40.957863748215665
+   }
+  },
+  "nearest_known": {
+   "name": "133",
+   "kind": "asteroid",
+   "dist_px": 78.7156812825041,
+   "V": 13.975319173337377,
+   "median_dist_px": 88.22873357128628
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "vulcanoid-range fit is highly inclined (i = 172 deg)",
+   "free fit has a sungrazer-like perihelion (q < 0.06 AU)"
+  ]
+ },
+ {
+  "id": 509,
+  "spacecraft": "A",
+  "chunks": [
+   "Y08"
+  ],
+  "t_first": "2010-06-25T08:03",
+  "t_last": "2010-06-26T08:03",
+  "n_win": 5,
+  "n_ind": 3,
+  "snr_sum": 57.815,
+  "snr_max": 12.725,
+  "x": 650.4,
+  "y": 352.0,
+  "motion_px_per_frame": [
+   0.43118279567514434,
+   0.053763440857758575
+  ],
+  "motion_toward_sun": 0.42900079567044513,
+  "star_drift_offset": 1.0452044830663205,
+  "fit": {
+   "rms": 0.4589558639923571,
+   "maxres": 1.3008269773551093,
+   "a": 0.262402306635196,
+   "e": 0.5175894451206685,
+   "i": 12.783432238695251
+  },
+  "free_fit": {
+   "rms": 0.4139317473009504,
+   "maxres": 1.0538101268217,
+   "a": 1.5867646947452243,
+   "e": 0.8903911707601434,
+   "q": 0.17392342047016246,
+   "i": 12.860944187409805
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Mars",
+    "offset_px": 132.46793879978733,
+    "scatter_px": 12.055224536298942
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 225.06358751816268,
+    "scatter_px": 9.497863441950544
+   }
+  },
+  "nearest_known": {
+   "name": "32",
+   "kind": "asteroid",
+   "dist_px": 56.799328034797185,
+   "V": 12.638319165346628,
+   "median_dist_px": 61.491241343978835
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 1656,
+  "spacecraft": "A",
+  "chunks": [
+   "Y08"
+  ],
+  "t_first": "2010-07-15T20:03",
+  "t_last": "2010-07-17T08:03",
+  "n_win": 4,
+  "n_ind": 3,
+  "snr_sum": 38.194,
+  "snr_max": 11.788,
+  "x": 776.25,
+  "y": 352.25,
+  "motion_px_per_frame": [
+   1.403827212576472,
+   -0.12072604474169231
+  ],
+  "motion_toward_sun": 1.2732598538185544,
+  "star_drift_offset": 0.15938530455480507,
+  "fit": {
+   "rms": 0.47800317577672885,
+   "maxres": 1.573453710659868,
+   "a": 0.33984998959434937,
+   "e": 0.5007604548433013,
+   "i": 160.45005070826568
+  },
+  "free_fit": {
+   "rms": 0.4633669707289026,
+   "maxres": 1.5253157043351153,
+   "a": 1.5432288120707318,
+   "e": 0.890607615146886,
+   "q": 0.1688174801264554,
+   "i": 160.5613446933913
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 187.67149072599136,
+    "scatter_px": 20.17002327058064
+   },
+   "direct": {
+    "planet": "Mars",
+    "offset_px": 187.1646496045557,
+    "scatter_px": 16.006960527660887
+   }
+  },
+  "nearest_known": {
+   "name": "1036",
+   "kind": "asteroid",
+   "dist_px": 105.09243290111034,
+   "V": 15.245,
+   "median_dist_px": 109.36743152731555
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "vulcanoid-range fit is highly inclined (i = 160 deg)"
+  ]
+ },
+ {
+  "id": 1837,
+  "spacecraft": "A",
+  "chunks": [
+   "Y08"
+  ],
+  "t_first": "2010-07-15T02:03",
+  "t_last": "2010-07-16T14:03",
+  "n_win": 4,
+  "n_ind": 3,
+  "snr_sum": 36.949,
+  "snr_max": 13.646,
+  "x": 541.25,
+  "y": 403.25,
+  "motion_px_per_frame": [
+   0.9213451526462233,
+   0.011256507668971143
+  ],
+  "motion_toward_sun": 0.9102074832208028,
+  "star_drift_offset": 0.5496303811047059,
+  "fit": {
+   "rms": 0.5563418211583343,
+   "maxres": 1.3034136200509214,
+   "a": 0.16152693577469263,
+   "e": 0.5000641180918057,
+   "i": 170.67699409909892
+  },
+  "free_fit": {
+   "rms": 0.5433345185189682,
+   "maxres": 1.3152671508044478,
+   "a": 0.9412181696325482,
+   "e": 0.8901827348873863,
+   "q": 0.10336200526334656,
+   "i": 167.81799144699505
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 120.32266578676733,
+    "scatter_px": 11.270154760439077
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 204.8899920737728,
+    "scatter_px": 24.40943995939762
+   }
+  },
+  "nearest_known": {
+   "name": "1036",
+   "kind": "asteroid",
+   "dist_px": 150.76657172856557,
+   "V": 15.266319165346628,
+   "median_dist_px": 154.49087633163268
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "vulcanoid-range fit is highly inclined (i = 171 deg)"
+  ]
+ },
+ {
+  "id": 2031,
+  "spacecraft": "A",
+  "chunks": [
+   "Y08",
+   "Y09"
+  ],
+  "t_first": "2010-07-21T20:03",
+  "t_last": "2010-07-23T08:03",
+  "n_win": 5,
+  "n_ind": 3,
+  "snr_sum": 35.799,
+  "snr_max": 8.349,
+  "x": 528.8,
+  "y": 616.2,
+  "motion_px_per_frame": [
+   0.6059891740743522,
+   0.49877771956262035
+  ],
+  "motion_toward_sun": 0.5314917069419234,
+  "star_drift_offset": 0.9850332851714373,
+  "fit": {
+   "rms": 0.4565695390103741,
+   "maxres": 1.0804023223119121,
+   "a": 0.3501478662603117,
+   "e": 0.5225971245259189,
+   "i": 6.833239167045801
+  },
+  "free_fit": {
+   "rms": 0.43417490911711615,
+   "maxres": 0.9064726730568683,
+   "a": 2.1196254728398936,
+   "e": 0.8902762094551138,
+   "q": 0.23257334141548994,
+   "i": 4.161146521411197
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 216.91529094257496,
+    "scatter_px": 10.265588995091269
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 232.72195882354217,
+    "scatter_px": 22.049747381723876
+   }
+  },
+  "nearest_known": {
+   "name": "1245",
+   "kind": "asteroid",
+   "dist_px": 123.38725126620473,
+   "V": 15.756,
+   "median_dist_px": 136.54694658169294
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 2189,
+  "spacecraft": "A",
+  "chunks": [
+   "Y05"
+  ],
+  "t_first": "2010-04-03T14:03",
+  "t_last": "2010-04-04T20:03",
+  "n_win": 4,
+  "n_ind": 3,
+  "snr_sum": 34.838,
+  "snr_max": 13.283,
+  "x": 553.0,
+  "y": 329.75,
+  "motion_px_per_frame": [
+   1.0048780487468174,
+   0.016260162601960112
+  ],
+  "motion_toward_sun": 0.9714889520125566,
+  "star_drift_offset": 0.47003428453422824,
+  "fit": {
+   "rms": 0.5660332632383835,
+   "maxres": 1.5132008768377851,
+   "a": 0.3500302903377601,
+   "e": 0.32117354853709273,
+   "i": 164.41996061515079
+  },
+  "free_fit": {
+   "rms": 0.4195952614160238,
+   "maxres": 1.1280122220111903,
+   "a": 2.2905171780015174,
+   "e": 0.8905798016026244,
+   "q": 0.2506288440495229,
+   "i": 5.374198824337751
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Mercury",
+    "offset_px": 368.5446198016972,
+    "scatter_px": 13.267372847259916
+   },
+   "direct": {
+    "planet": "Mercury",
+    "offset_px": 380.7265653754812,
+    "scatter_px": 44.49629108912011
+   }
+  },
+  "nearest_known": {
+   "name": "628",
+   "kind": "asteroid",
+   "dist_px": 85.6829770736668,
+   "V": 14.549,
+   "median_dist_px": 86.81478880165244
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "vulcanoid-range fit is highly inclined (i = 164 deg)",
+   "a distant orbit fits better (a = 2.29 AU, rms 0.42 px)"
+  ]
+ },
+ {
+  "id": 2375,
+  "spacecraft": "A",
+  "chunks": [
+   "Y04"
+  ],
+  "t_first": "2010-03-08T20:03",
+  "t_last": "2010-03-11T02:03",
+  "n_win": 4,
+  "n_ind": 3,
+  "snr_sum": 33.666,
+  "snr_max": 11.916,
+  "x": 622.0,
+  "y": 309.5,
+  "motion_px_per_frame": [
+   1.293971319856456,
+   -0.17339771729297024
+  ],
+  "motion_toward_sun": 1.1649558175257415,
+  "star_drift_offset": 0.2681103272348715,
+  "fit": {
+   "rms": 0.4375820356165563,
+   "maxres": 1.232864318795699,
+   "a": 0.350017538460804,
+   "e": 0.3502400461230567,
+   "i": 13.33671019238425
+  },
+  "free_fit": {
+   "rms": 0.41717828482537,
+   "maxres": 1.0073841342419314,
+   "a": 1.1203365530313283,
+   "e": 0.8900083446817006,
+   "q": 0.12322767198151346,
+   "i": 24.591217076254825
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 1651.1812873875338,
+    "scatter_px": 24.651593079268284
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 1420.0028054049583,
+    "scatter_px": 47.90347018713548
+   }
+  },
+  "nearest_known": {
+   "name": "1269",
+   "kind": "asteroid",
+   "dist_px": 91.1620374583422,
+   "V": 15.372,
+   "median_dist_px": 101.69655521911784
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 3570,
+  "spacecraft": "A",
+  "chunks": [
+   "Y10"
+  ],
+  "t_first": "2010-08-19T20:03",
+  "t_last": "2010-08-21T14:03",
+  "n_win": 4,
+  "n_ind": 3,
+  "snr_sum": 29.521,
+  "snr_max": 10.044,
+  "x": 550.25,
+  "y": 424.5,
+  "motion_px_per_frame": [
+   0.9933993399175873,
+   -0.4255068363878945
+  ],
+  "motion_toward_sun": 0.9244212080495382,
+  "star_drift_offset": 0.6482264672274741,
+  "fit": {
+   "rms": 0.5952590528607561,
+   "maxres": 1.3708958385377783,
+   "a": 0.1967247149512995,
+   "e": 0.5008208450030904,
+   "i": 10.070420220328971
+  },
+  "free_fit": {
+   "rms": 0.5774422330795074,
+   "maxres": 1.3576874543809263,
+   "a": 0.1676570555805183,
+   "e": 0.8907563074878958,
+   "q": 0.018315475827322902,
+   "i": 27.55730068802526
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Mercury",
+    "offset_px": 303.8135769726455,
+    "scatter_px": 15.332473875279232
+   },
+   "direct": {
+    "planet": "Mercury",
+    "offset_px": 297.231550198699,
+    "scatter_px": 34.26225404337307
+   }
+  },
+  "nearest_known": {
+   "name": "508",
+   "kind": "asteroid",
+   "dist_px": 87.86560762364395,
+   "V": 14.237,
+   "median_dist_px": 100.11107397732681
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "free fit has a sungrazer-like perihelion (q < 0.06 AU)"
+  ]
+ },
+ {
+  "id": 3588,
+  "spacecraft": "A",
+  "chunks": [
+   "Y04"
+  ],
+  "t_first": "2010-03-13T02:03",
+  "t_last": "2010-03-14T02:03",
+  "n_win": 4,
+  "n_ind": 3,
+  "snr_sum": 29.464,
+  "snr_max": 10.321,
+  "x": 672.75,
+  "y": 480.75,
+  "motion_px_per_frame": [
+   1.5023299160417574,
+   0.6585896240684151
+  ],
+  "motion_toward_sun": 1.5446648550625983,
+  "star_drift_offset": 0.6294283348313637,
+  "fit": {
+   "rms": 0.5115768723146235,
+   "maxres": 1.1920479840092677,
+   "a": 0.3500247100002287,
+   "e": 0.3700936095407312,
+   "i": 164.3647134664193
+  },
+  "free_fit": {
+   "rms": 0.5069472564409617,
+   "maxres": 1.196852974809659,
+   "a": 2.032218943221198,
+   "e": 0.8901368008016013,
+   "q": 0.22326607457386977,
+   "i": 166.51266059443694
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 1633.267418563215,
+    "scatter_px": 17.229752390200662
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 1309.2325815975041,
+    "scatter_px": 26.32794317597049
+   }
+  },
+  "nearest_known": {
+   "name": "1057",
+   "kind": "asteroid",
+   "dist_px": 36.6022951348914,
+   "V": 15.909319165346629,
+   "median_dist_px": 57.63418057462313
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "vulcanoid-range fit is highly inclined (i = 164 deg)"
+  ]
+ },
+ {
+  "id": 3855,
+  "spacecraft": "A",
+  "chunks": [
+   "Y06"
+  ],
+  "t_first": "2010-05-11T22:03",
+  "t_last": "2010-05-13T22:03",
+  "n_win": 5,
+  "n_ind": 3,
+  "snr_sum": 28.715000000000003,
+  "snr_max": 6.503,
+  "x": 596.4,
+  "y": 586.4,
+  "motion_px_per_frame": [
+   -1.1821135221065782,
+   0.06791712639389828
+  ],
+  "motion_toward_sun": -1.182650784329349,
+  "star_drift_offset": 2.662108376706097,
+  "fit": {
+   "rms": 0.5094617947107263,
+   "maxres": 1.2938551396662026,
+   "a": 0.3510944348384521,
+   "e": 0.032847030721781606,
+   "i": 5.80533862300237
+  },
+  "free_fit": {
+   "rms": 0.46058158970574953,
+   "maxres": 1.3730064272387,
+   "a": 2.4765297363397543,
+   "e": 0.890009533190202,
+   "q": 0.2723946617683554,
+   "i": 6.453880895852785
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Mercury",
+    "offset_px": 597.404065653778,
+    "scatter_px": 17.329175649981117
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 570.9844533667743,
+    "scatter_px": 21.204205988432225
+   }
+  },
+  "nearest_known": {
+   "name": "2443",
+   "kind": "asteroid",
+   "dist_px": 63.25980495564934,
+   "V": 15.865,
+   "median_dist_px": 112.02016622963149
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ },
+ {
+  "id": 4630,
+  "spacecraft": "A",
+  "chunks": [
+   "Y12"
+  ],
+  "t_first": "2010-10-25T14:03",
+  "t_last": "2010-10-26T14:03",
+  "n_win": 4,
+  "n_ind": 3,
+  "snr_sum": 26.946,
+  "snr_max": 9.3,
+  "x": 900.25,
+  "y": 529.5,
+  "motion_px_per_frame": [
+   1.8822615718141005,
+   -0.030444237342032703
+  ],
+  "motion_toward_sun": 1.8822974874073568,
+  "star_drift_offset": 0.4389193343383543,
+  "fit": {
+   "rms": 0.5591211432313569,
+   "maxres": 1.5160254347577142,
+   "a": 0.09154367303114373,
+   "e": 0.5009940860082412,
+   "i": 2.45384025180772
+  },
+  "free_fit": {
+   "rms": 0.5382061630080924,
+   "maxres": 1.3987411306751714,
+   "a": 0.07263462452141735,
+   "e": 0.8922478818823666,
+   "q": 0.007826534640861714,
+   "i": 177.3951339501682
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 895.9959826171358,
+    "scatter_px": 18.975682987832716
+   },
+   "direct": {
+    "planet": "Mercury",
+    "offset_px": 1483.0178876254788,
+    "scatter_px": 33.18937154863631
+   }
+  },
+  "nearest_known": {
+   "name": "184",
+   "kind": "asteroid",
+   "dist_px": 45.24199960143684,
+   "V": 14.308319165346628,
+   "median_dist_px": 58.46712901912296
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "free fit has a sungrazer-like perihelion (q < 0.06 AU)"
+  ]
+ },
+ {
+  "id": 4685,
+  "spacecraft": "A",
+  "chunks": [
+   "Y13"
+  ],
+  "t_first": "2010-11-17T20:03",
+  "t_last": "2010-11-19T02:03",
+  "n_win": 4,
+  "n_ind": 3,
+  "snr_sum": 26.822000000000003,
+  "snr_max": 8.153,
+  "x": 899.75,
+  "y": 435.75,
+  "motion_px_per_frame": [
+   0.94227642274572,
+   -0.1300813008050636
+  ],
+  "motion_toward_sun": 0.8800972701463351,
+  "star_drift_offset": 0.5295078110590579,
+  "fit": {
+   "rms": 0.5351118996566049,
+   "maxres": 1.1136168100009163,
+   "a": 0.22962582606937093,
+   "e": 0.5007307845908481,
+   "i": 166.4223727128698
+  },
+  "free_fit": {
+   "rms": 0.5240886489841401,
+   "maxres": 1.0970936809717977,
+   "a": 1.0481798974210985,
+   "e": 0.8904529400985898,
+   "q": 0.11482502601024311,
+   "i": 166.43744351701625
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Jupiter",
+    "offset_px": 792.8723482953294,
+    "scatter_px": 33.08191346465528
+   },
+   "direct": {
+    "planet": "Mercury",
+    "offset_px": 707.3070952193548,
+    "scatter_px": 29.26565313993705
+   }
+  },
+  "nearest_known": {
+   "name": "2407",
+   "kind": "asteroid",
+   "dist_px": 95.4206422806659,
+   "V": 15.712,
+   "median_dist_px": 105.30494443581193
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "vulcanoid-range fit is highly inclined (i = 166 deg)"
+  ]
+ },
+ {
+  "id": 4839,
+  "spacecraft": "A",
+  "chunks": [
+   "Y03"
+  ],
+  "t_first": "2010-02-28T20:03",
+  "t_last": "2010-03-02T08:03",
+  "n_win": 5,
+  "n_ind": 3,
+  "snr_sum": 26.554000000000002,
+  "snr_max": 5.563,
+  "x": 612.6,
+  "y": 588.8,
+  "motion_px_per_frame": [
+   1.2536468538693706,
+   -0.031569780101273426
+  ],
+  "motion_toward_sun": 1.2492224646851504,
+  "star_drift_offset": 0.2212102826491932,
+  "fit": {
+   "rms": 0.5719788422446719,
+   "maxres": 2.04185674168731,
+   "a": 0.35002691567001654,
+   "e": 0.3985231071032044,
+   "i": 172.25191507707495
+  },
+  "free_fit": {
+   "rms": 0.5670895451199511,
+   "maxres": 2.0309249029414573,
+   "a": 1.9120004189564033,
+   "e": 0.8901917549498137,
+   "q": 0.20995341054082353,
+   "i": 172.28117884289603
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 1747.773776333678,
+    "scatter_px": 14.366082754404886
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 1551.2050689300147,
+    "scatter_px": 29.504353459895036
+   }
+  },
+  "nearest_known": {
+   "name": "422",
+   "kind": "asteroid",
+   "dist_px": 64.47208327665281,
+   "V": 14.997319165346628,
+   "median_dist_px": 72.32788782218212
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "vulcanoid-range fit is highly inclined (i = 172 deg)"
+  ]
+ },
+ {
+  "id": 5160,
+  "spacecraft": "A",
+  "chunks": [
+   "Y03"
+  ],
+  "t_first": "2010-02-21T14:03",
+  "t_last": "2010-02-23T02:03",
+  "n_win": 4,
+  "n_ind": 3,
+  "snr_sum": 25.929,
+  "snr_max": 7.52,
+  "x": 883.75,
+  "y": 417.75,
+  "motion_px_per_frame": [
+   0.9438581679862749,
+   -0.07555930772517495
+  ],
+  "motion_toward_sun": 0.8829264432530003,
+  "star_drift_offset": 0.5304054801433783,
+  "fit": {
+   "rms": 0.5701297478987465,
+   "maxres": 1.5243392125954822,
+   "a": 0.2284740860955868,
+   "e": 0.5025404021348107,
+   "i": 165.4354577543025
+  },
+  "free_fit": {
+   "rms": 0.5358537134772938,
+   "maxres": 1.4334678413919437,
+   "a": 1.1000006614871998,
+   "e": 0.8914536691054765,
+   "q": 0.1194010357859843,
+   "i": 165.33648589593713
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 2127.9797107914274,
+    "scatter_px": 8.358328901026308
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 1378.1753634915344,
+    "scatter_px": 24.480428622079234
+   }
+  },
+  "nearest_known": {
+   "name": "62",
+   "kind": "asteroid",
+   "dist_px": 10.639320671638718,
+   "V": 13.992319165346629,
+   "median_dist_px": 18.002753896946388
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "vulcanoid-range fit is highly inclined (i = 165 deg)"
+  ]
+ },
+ {
+  "id": 5892,
+  "spacecraft": "A",
+  "chunks": [
+   "Y08"
+  ],
+  "t_first": "2010-07-20T08:03",
+  "t_last": "2010-07-21T14:03",
+  "n_win": 4,
+  "n_ind": 3,
+  "snr_sum": 24.715999999999998,
+  "snr_max": 6.468,
+  "x": 847.75,
+  "y": 379.25,
+  "motion_px_per_frame": [
+   1.2406504064729447,
+   -0.0853658536493011
+  ],
+  "motion_toward_sun": 1.133126659460728,
+  "star_drift_offset": 0.25357194517408266,
+  "fit": {
+   "rms": 0.5018323426001176,
+   "maxres": 1.271747300451551,
+   "a": 0.10223661660576783,
+   "e": 0.4565026251435882,
+   "i": 156.6157375600296
+  },
+  "free_fit": {
+   "rms": 0.5017970396315121,
+   "maxres": 1.2715714589027545,
+   "a": 0.10707632878515301,
+   "e": 0.41354364899341506,
+   "q": 0.0627955930585222,
+   "i": 156.87222983101753
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Venus",
+    "offset_px": 192.9789522786226,
+    "scatter_px": 12.51372150595334
+   },
+   "direct": {
+    "planet": "Mars",
+    "offset_px": 160.91170601916605,
+    "scatter_px": 9.317004195234857
+   }
+  },
+  "nearest_known": {
+   "name": "1036",
+   "kind": "asteroid",
+   "dist_px": 65.72924456442868,
+   "V": 15.185319165346629,
+   "median_dist_px": 66.50745798498387
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "vulcanoid-range fit is highly inclined (i = 157 deg)"
+  ]
+ },
+ {
+  "id": 6878,
+  "spacecraft": "A",
+  "chunks": [
+   "Y07"
+  ],
+  "t_first": "2010-05-29T14:03",
+  "t_last": "2010-05-30T14:03",
+  "n_win": 4,
+  "n_ind": 3,
+  "snr_sum": 23.382,
+  "snr_max": 6.666,
+  "x": 785.75,
+  "y": 301.75,
+  "motion_px_per_frame": [
+   2.5408511958802027,
+   -0.004659832245520137
+  ],
+  "motion_toward_sun": 2.2743094969718634,
+  "star_drift_offset": 1.061294155789892,
+  "fit": {
+   "rms": 0.47338076774005095,
+   "maxres": 1.267275725444998,
+   "a": 0.3500248691775941,
+   "e": 0.2447950985525351,
+   "i": 161.09595491081902
+  },
+  "free_fit": {
+   "rms": 0.47026483109784567,
+   "maxres": 1.2634914555491417,
+   "a": 2.2695582649788,
+   "e": 0.8900616798176327,
+   "q": 0.24951142320777728,
+   "i": 161.09653834602642
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Mars",
+    "offset_px": 410.0985848154725,
+    "scatter_px": 41.26020731343046
+   },
+   "direct": {
+    "planet": "Venus",
+    "offset_px": 332.25906986650875,
+    "scatter_px": 38.11944769683373
+   }
+  },
+  "nearest_known": {
+   "name": "Mercury",
+   "kind": "planet",
+   "dist_px": 61.95472002898862,
+   "V": 3.6405741891073125,
+   "median_dist_px": 62.91867618869931
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": [
+   "vulcanoid-range fit is highly inclined (i = 161 deg)"
+  ]
+ },
+ {
+  "id": 7537,
+  "spacecraft": "A",
+  "chunks": [
+   "Y05"
+  ],
+  "t_first": "2010-04-01T08:03",
+  "t_last": "2010-04-03T14:03",
+  "n_win": 4,
+  "n_ind": 3,
+  "snr_sum": 22.58,
+  "snr_max": 7.249,
+  "x": 550.0,
+  "y": 429.75,
+  "motion_px_per_frame": [
+   0.6366553752845928,
+   -0.1116657752397974
+  ],
+  "motion_toward_sun": 0.6164003024996509,
+  "star_drift_offset": 0.849412345656278,
+  "fit": {
+   "rms": 0.5974400951041275,
+   "maxres": 1.3537104373571989,
+   "a": 0.35148249670479104,
+   "e": 0.5475773615985814,
+   "i": 1.774699247144935
+  },
+  "free_fit": {
+   "rms": 0.5767786849270253,
+   "maxres": 1.3026976950934601,
+   "a": 0.5777154095171169,
+   "e": 0.8900327820572197,
+   "q": 0.06352975634727137,
+   "i": 14.955322785564277
+  },
+  "stage1": true,
+  "n_pass": 0,
+  "n_pass_loo": null,
+  "loo_offsets_px": null,
+  "confirmed": false,
+  "other_pass_chains": [],
+  "planet_ghost": {
+   "mirror": {
+    "planet": "Mercury",
+    "offset_px": 457.7709190643219,
+    "scatter_px": 37.43445886965392
+   },
+   "direct": {
+    "planet": "Mercury",
+    "offset_px": 412.2949734694335,
+    "scatter_px": 76.20424218204215
+   }
+  },
+  "nearest_known": {
+   "name": "628",
+   "kind": "asteroid",
+   "dist_px": 31.708293707332256,
+   "V": 14.549,
+   "median_dist_px": 38.60112537994745
+  },
+  "fails": [
+   "not confirmed: reappears in 0 other passes (need 3)"
+  ],
+  "notes": []
+ }
+]
