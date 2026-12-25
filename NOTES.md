@@ -684,3 +684,33 @@ preprocessed or stacked.
   - Per fake: year 2 confirms 4 hidden fakes the base season missed, all large (7.1–17.6 km), 3 of them at
     a < 0.082 AU. It misses 9 near-threshold fakes (4.1–5.2 km) the base season confirmed. So year 2 fills in
     geometry gaps at large D but does not move the threshold.
+- **Real stage 2, year 2 (split 3 ways by pair count; part 0 here, 1 on B, 2 on C; started ~01:00 UTC 2026-12-24):**
+  - The 17.5 h estimate was wrong. `s2_cost.py` timed fits in one process, where the parallel numba kernel
+    (`fastorb.apparent`, used for > 64 orbits) quietly ran on all 4 cores. Measured in production at 4 workers:
+    about 1.9 CPU-s per pair, 7–8k pairs/h per machine, so about 28–30 h per part (finish ~05:00–08:00 UTC
+    2026-12-25).
+  - Part 0 was restarted twice at checkpoints (03:17, 03:36): first with OPENBLAS_NUM_THREADS=1 (no effect; the
+    extra threads are numba's), then with NUMBA_NUM_THREADS=1 to stop 16 threads competing for 4 cores. No clear
+    speed change within the scatter of per-anchor fit cost. Results are unaffected (the serial and parallel
+    kernels are bit-identical; resume was validated on shuffle2).
+  - The corrected runtime is over 24 h, so the user was asked (brief's rule). The user chose to keep running
+    (2026-12-24 ~07:50 UTC). Progress at 07:44: part 0 24.5%, part 1 (B) 14.8%, part 2 (C) 19.1%. B was at
+    load ~9 on 4 cores (same numba oversubscription); B and C switch to NUMBA_NUM_THREADS=1 at their next resume.
+  - 11:37 UTC: part 0 39.6% (~8,800 pairs/h), B 25.4% (~6,100/h even after the thread change; it also restarts
+    every ~1.8 h), C 32.5% (~7,900/h). Projected: part 0 ~03:00, C ~05:00, B ~13:00 UTC 2026-12-25.
+    Added `VULCAN_ORDER=desc` to analyse.py stage 2: the same part's anchors, costliest first. Plan: when part 0
+    ends, run part 1 here from its costly end; B copies the finished per-anchor caches (`rec` set) from this
+    branch at each resume and skips them. Records are per anchor (LOO too), so the merged result is unchanged.
+  - 17:28 UTC: part 0 63.2%, B 40.5% (~5,600/h), C 57.6% (~11,000/h). Added `VULCAN_ONLY=<ids>` (helper runs
+    take just those anchors of a part). Part 1's remaining anchors split: B 673, 5892, 1691, 509; C (after part 2)
+    6878, 3570; here (after part 0) 2189. The full part1of3 is then assembled here by rerunning part 1 with every
+    anchor's finished cache in place (records are read from cache, LOO reapplied).
+  - 21:30 UTC, at the user's question, the finished stage-2 records were inspected (41 of 50 anchors; the
+    threshold and all rules were fixed on 2026-12-13, nothing was changed). None reaches 3 geometric passes in
+    the joint fit, so none goes to the LOO test. Three anchors had >= 3 pairwise gap-passes (1339: 6, 6080: 5,
+    7239: 3), but the joint fit keeps only 1 pass for each. Long single-pass tracklets 3 (2010-07-12, 7.8 d,
+    n_ind 15) and 7 (2010-07-19, 7.0 d, n_ind 14) link to no other pass; they will be vetted (sungrazers).
+  - 2026-12-25 00:51 UTC: B finished its 4 helper-split anchors ("anchors 4, tested pairs 79150, accepted 2,
+    confirmed 0"; caches at b5a546b on its branch). Anchor 3570 moved from C to B; C takes only 6878 after part 2.
+  - Part 0 finished 00:51 UTC: "real: anchors 17, tested pairs 219031, accepted 11, confirmed 0 [76548 s]".
+    Committed as real_stage2_part0of3.pkl.gz. Helper for part-1 anchor 2189 started here at 00:52.
