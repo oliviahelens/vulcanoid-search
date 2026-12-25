@@ -781,3 +781,11 @@ were added to `vet.py`. Both are for explaining candidates only; no veto or thre
   - So the June–July excess (31 of 50 between Jun 16 and Jul 31) coincides with Venus, Mars, Jupiter, Saturn and
     Mercury in or beside the field, not with star crowding. 7239 (Apr 21–23) and 6080 (Sep 18–19) do fall in or
     just after the crossings.
+- **Report.** README updated for both seasons: the verdict, the combined headline limit (D90 5.32 km, as
+  pre-registered), a per-season detection-rate table, and a year-2 candidates section. That section has the five
+  best by the vet ranking (1339, 4228, 6080, 7239, 3), with track stacks (`top5_stacks.png`) and the Venus-ghost
+  and Mercury-column plots (`planet_tests.png`, `scripts/y2010_figures.py`).
+  - The merged `y2010/real_stage2.pkl` (95 MB) is not in git. It is the concatenation of the three committed
+    `real_stage2_part*of3.pkl.gz` (`analyse.py merge2 real 3`).
+  - Base-season cutouts still carry the "S/N 0.0" labels: those chunks' prepared frames are no longer on any
+    machine, and the README says so.
