@@ -712,3 +712,5 @@ preprocessed or stacked.
     n_ind 15) and 7 (2010-07-19, 7.0 d, n_ind 14) link to no other pass; they will be vetted (sungrazers).
   - 2026-12-25 00:51 UTC: B finished its 4 helper-split anchors ("anchors 4, tested pairs 79150, accepted 2,
     confirmed 0"; caches at b5a546b on its branch). Anchor 3570 moved from C to B; C takes only 6878 after part 2.
+  - Part 0 finished 00:51 UTC: "real: anchors 17, tested pairs 219031, accepted 11, confirmed 0 [76548 s]".
+    Committed as real_stage2_part0of3.pkl.gz. Helper for part-1 anchor 2189 started here at 00:52.
