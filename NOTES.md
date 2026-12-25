@@ -710,3 +710,5 @@ preprocessed or stacked.
     the joint fit, so none goes to the LOO test. Three anchors had >= 3 pairwise gap-passes (1339: 6, 6080: 5,
     7239: 3), but the joint fit keeps only 1 pass for each. Long single-pass tracklets 3 (2010-07-12, 7.8 d,
     n_ind 15) and 7 (2010-07-19, 7.0 d, n_ind 14) link to no other pass; they will be vetted (sungrazers).
+  - 2026-12-25 00:51 UTC: B finished its 4 helper-split anchors ("anchors 4, tested pairs 79150, accepted 2,
+    confirmed 0"; caches at b5a546b on its branch). Anchor 3570 moved from C to B; C takes only 6878 after part 2.
