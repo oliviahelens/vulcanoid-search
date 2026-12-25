@@ -161,7 +161,7 @@ def main(mode, chunks, nbest):
             for r in rr:
                 ch = str(pk.df.chunk.values[r]); d = pk.df.iloc[r]
                 req.setdefault(ch, {}).setdefault(name, []).append(dict(
-                    tref0=float(d.tref0), x=float(d.x), y=float(d.y), ox=[float(d[f"ox{s}"]) for s in range(3)],
+                    tref0=float(d.tref0), x=float(d.x), y=float(d.y), snr=float(d.snr), ox=[float(d[f"ox{s}"]) for s in range(3)],
                     oy=[float(d[f"oy{s}"]) for s in range(3)], cells=[int(d[f"cell{s}"]) for s in range(3)]))
         print(json.dumps(rec, default=float), flush=True)
     json.dump(out, open(A / f"{mode}_vet.json", "w"), indent=1, default=float)
