@@ -1,73 +1,106 @@
-# Vulcanoid search in STEREO HI-1 images, December 2008 – May 2009
+# Vulcanoid search in STEREO HI-1 images, December 2008 – December 2010
 
 ## Verdict
 
-**No vulcanoid was found.** This project searched 162 days of STEREO-A HI-1 images and 80 days of STEREO-B HI-1 images,
-about 8,700 frames, by stacking them along about a million trial vulcanoid orbits.
-- Five faint single-pass detections came out. None reappeared on any other pass, and none is a real object:
+**No vulcanoid was found.** This project searched two seasons of STEREO HI-1 images by stacking them along about a
+million trial vulcanoid orbits:
+- **2008–09:** 162 days of STEREO-A HI-1 and 80 days of STEREO-B HI-1, about 8,700 frames.
+- **2009–10:** a full year of STEREO-A HI-1 (2009-12-10 to 2010-12-08), about 12,800 frames.
+
+Nothing passed the brief's test, a detection that reappears at predicted positions on 3 or more other passes.
+- 2008–09: five faint single-pass detections. None reappeared on any other pass, and none is a real object:
   - two are leftovers of bright stars;
   - one is a reflection ghost of Venus;
   - two are residual clutter in crowded or bright parts of the field.
-- The same pipeline found no false alarms that passed the full test in three time-shuffled control runs.
+- 2009–10: 50 single-pass detections. None reappeared on more than one other pass.
+  - The best are a reflection ghost of Venus, readout smear from Mercury and residual clutter.
+  - 31 of the 50 fall between mid-June and July 2010, when Venus, Mars, Jupiter, Saturn and Mercury were all in or
+    beside the field.
+- The same pipeline found no false alarms that passed the full test in the time-shuffled control runs (three for
+  2008–09, one for 2009–10).
 
 **Size limit.** This assumes albedo 0.05, Mercury's phase curve and orbits with a = 0.07–0.21 AU, e ≤ 0.15,
-i ≤ 15°.
-- Any vulcanoid **5.2 km across or larger** would have been found with at least 90 % probability (16–84 % range
-  4.9–5.6 km).
-- One **5.7 km across**, the size limit of Steffl et al. 2013, would have been found with probability **94 %**
-  (92–96 %).
-- Half of all vulcanoids **4.5 km** across would have been found.
+i ≤ 15°. A synthetic vulcanoid counts as found if either season confirmed it.
+- Any vulcanoid **5.3 km across or larger** would have been found with at least 90 % probability (16–84 % range
+  5.0–5.5 km).
+- One **5.7 km across**, the size limit of Steffl et al. 2013, would have been found with probability **95 %**
+  (92–97 %).
+- Half of all vulcanoids **4.6 km** across would have been found.
+- Each season alone: 2008–09 gives 5.2 km (4.9–5.6) and 94 % at 5.7 km; 2009–10 gives 5.5 km (5.2–5.7) and 94 %.
 
-**Compared with Steffl et al. 2013 (5.7 km):** this limit is somewhat tighter, about 9 % smaller in diameter, or
-0.2 mag fainter. It is not a large step.
+**Why the second year did not tighten the limit.**
+- The limit is set by how faint a vulcanoid can be and still show up in a single half-day stack. A second year
+  gives more chances to see one, not a deeper look.
+- HI-1A was also 0.17 mag less sensitive in 2009–10 than on the same days a year earlier (measured on known
+  asteroids).
+- What the year did add: it confirmed 4 large hidden fakes (7–18 km) that 2008–09 missed, 3 of them on the
+  innermost orbits.
+- The combined 90 % size is 0.1 km larger than 2008–09's alone. No synthetic vulcanoid does worse, but the
+  fitted curve's plateau rose from 96 % to 98 %, which makes it a little shallower. The two ranges are almost the
+  same. The combined number was chosen as the headline before scoring, so it stands.
+
+**Compared with Steffl et al. 2013 (5.7 km):** this limit is somewhat tighter, about 7 % smaller in diameter, or
+0.15 mag fainter. It is not a large step.
 - The two limits are defined differently. Steffl et al.'s 5.7 km is a 3σ by-eye limit. Mine is the size at which
   90 % of hidden synthetic vulcanoids passed the whole pipeline, including the multi-pass confirmation.
-- The diameter scales as albedo^−½: 3.7 km for albedo 0.10, 6.8 km for 0.03.
+- The diameter scales as albedo^−½: 3.8 km for albedo 0.10, 6.9 km for 0.03.
 
 All numbers below were measured on the hidden half of 1,200 synthetic vulcanoids. They were injected into the raw
-images and never looked at while the pipeline was designed.
+images and never looked at while the pipeline was designed. The same 1,200 orbits were injected into both seasons,
+into 2009–10 with that year's lower sensitivity.
 
 ## Detection rate vs. diameter (hidden fakes only)
 
-| Diameter (km) | Hidden fakes | Found once (stage 1) | Confirmed (≥ 3 other passes) |
-|---|---|---|---|
-| 0.5–1 | 98 | 0 (0%) | 0 (0%) |
-| 1–2 | 117 | 0 (0%) | 0 (0%) |
-| 2–3 | 75 | 0 (0%) | 0 (0%) |
-| 3–4 | 48 | 5 (10%) | 0 (0%) |
-| 4–5 | 44 | 27 (61%) | 19 (43%) |
-| 5–6 | 25 | 20 (80%) | 20 (80%) |
-| 6–8 | 45 | 44 (98%) | 44 (98%) |
-| 8–10 | 25 | 23 (92%) | 22 (88%) |
-| 10–14 | 54 | 52 (96%) | 52 (96%) |
-| 14–20 | 69 | 69 (100%) | 68 (99%) |
+Confirmed means found on one pass and then seen again on 3 or more other passes.
 
-![Detection efficiency](results/figures/efficiency.png)
+| Diameter (km) | Hidden fakes | Found once, 2008–09 | Confirmed, 2008–09 | Confirmed, 2009–10 | Confirmed in either (headline) |
+|---|---|---|---|---|---|
+| 0.5–1 | 98 | 0 (0%) | 0 (0%) | 0 (0%) | 0 (0%) |
+| 1–2 | 117 | 0 (0%) | 0 (0%) | 0 (0%) | 0 (0%) |
+| 2–3 | 75 | 0 (0%) | 0 (0%) | 0 (0%) | 0 (0%) |
+| 3–4 | 48 | 5 (10%) | 0 (0%) | 0 (0%) | 0 (0%) |
+| 4–5 | 44 | 27 (61%) | 19 (43%) | 11 (25%) | 19 (43%) |
+| 5–6 | 25 | 20 (80%) | 20 (80%) | 19 (76%) | 20 (80%) |
+| 6–8 | 45 | 44 (98%) | 44 (98%) | 45 (100%) | 45 (100%) |
+| 8–10 | 25 | 23 (92%) | 22 (88%) | 23 (92%) | 23 (92%) |
+| 10–14 | 54 | 52 (96%) | 52 (96%) | 53 (98%) | 53 (98%) |
+| 14–20 | 69 | 69 (100%) | 68 (99%) | 69 (100%) | 69 (100%) |
+
+![Detection efficiency, seasons combined](results/figures/efficiency_combined_2009_2010.png)
+
+Each season's own curve: `results/figures/efficiency.png` (2008–09) and `results/figures/y2010/efficiency.png`
+(2009–10).
 
 Fitted curve and how the limit is defined (fixed in `NOTES.md` before the hidden fakes were scored):
 - The confirmed fraction is fitted with ε(D) = ε_max / (1 + (D/D50)^−k), by maximum likelihood on all 600 hidden
   fakes.
 - Ranges are bootstrap 16–84 %.
-- Results: ε_max = 0.96 (0.94–0.97); D50 = 4.54 km (4.44–4.65); D90 = 5.23 km (4.94–5.55); ε(5.7 km) = 0.94
+- Combined (headline): ε_max = 0.98 (0.97–0.99); D50 = 4.59 km (4.48–4.69); D90 = 5.32 km (4.96–5.55);
+  ε(5.7 km) = 0.95 (0.92–0.97).
+- 2008–09: ε_max = 0.96 (0.94–0.97); D50 = 4.54 km (4.44–4.65); D90 = 5.23 km (4.94–5.55); ε(5.7 km) = 0.94
   (0.92–0.96).
-- For a ≥ 0.10 AU only: D90 = 4.7 km and ε(5.7 km) = 0.99. That fit is a sharp step, so its error range is too
+- 2009–10: ε_max = 0.98 (0.97–0.99); D50 = 4.84 km (4.73–4.94); D90 = 5.47 km (5.15–5.68); ε(5.7 km) = 0.94
+  (0.91–0.97).
+- For a ≥ 0.10 AU only (2008–09): D90 = 4.7 km and ε(5.7 km) = 0.99. That fit is a sharp step, so its error range is too
   narrow to mean much.
 
 The innermost orbits are hardest:
-- Hidden fakes of 6 km and up are confirmed 89 % of the time (50 of 56) at a = 0.07–0.10 AU, and 94–100 %
-  beyond that.
+- Hidden fakes of 6 km and up are confirmed 89 % of the time (50 of 56) at a = 0.07–0.10 AU in 2008–09, and
+  94–100 % beyond that. In 2009–10 the innermost bin reaches 95 % (53 of 56), and 100 % beyond.
 - Close to the Sun, the passes are short and fast and sit against the brightest corona.
-- Every hidden fake crossed a camera's field at least 4 times during the season, so the number of passes was not
+- Every hidden fake crossed a camera's field at least 4 times in each season, so the number of passes was not
   the limit.
 
 False alarms come from the same pipeline run on the frames in shuffled time order. Shuffling destroys real moving
 objects but keeps noise, warm pixels and streamers.
-- Single-pass false alarms per season: 0, 1 and 0 in shuffles 1, 2 and 3.
+- 2008–09: single-pass false alarms 0, 1 and 0 in shuffles 1, 2 and 3.
+- 2009–10 (one shuffle, a full year): 1 single-pass false alarm.
 - None passed the multi-pass test.
 - The threshold rule was fixed in advance: keep "≥ 3 independent half-day windows" unless shuffles 2–3 average
-  more than one false alarm per season. Shuffle 1 was used to design the cuts. The rule kept 3.
+  more than one false alarm per season (2008–09) or the year-2 shuffle gives more than two (2009–10, the same rate).
+  Shuffle 1 was used to design the cuts. The rule kept 3 both times.
 
-## The five candidates
+## Candidates, 2008–09 (STEREO-A and -B)
 
 These are every real-data detection that passed the single-pass stage (stage 1); there were five. The brief's
 test then needs each to reappear at predicted positions on 3 or more other passes that were not used to fit its
@@ -140,6 +173,80 @@ Every stack shows a sharp vertical stripe.
   toward Venus (V −4.5, just outside the search region). It moves at −1.9 px/frame while Venus moves at +1.7.
 - The point-source filter picked up the vertical tip of the arc.
 
+## Candidates, 2009–10 (STEREO-A, one year)
+
+50 detections passed the single-pass stage, against 1 in the time-shuffled control. **None passed the brief's
+test.**
+- The multi-pass test checked 656,325 detection–chain pairs. 40 pairs fitted a common orbit two at a time. In the
+  joint fit, no detection kept more than one other pass: 46 kept none and 4 kept one. Three are needed.
+- The excess over the shuffle is the kind a shuffle cannot reproduce: artefacts that stay coherent in time order.
+  - 31 of the 50 fall between June 16 and July 31, 2010. Venus (V −4), Jupiter (−2.9), Mercury, Mars and Saturn
+    were all in or beside the field then. The field was 40–60° from the Milky Way, so this was not star crowding.
+  - 7 are tied directly to a planet. Three are a ghost image of Venus. Four are readout smear: HI has no shutter,
+    so a bright planet smears along its CCD column while the detector is read out.
+  - 38 of the 50 fit a vulcanoid-range orbit only at the outer edge of the allowed range (a > 0.3 AU, against
+    0.21 AU for vulcanoids), and 14 fit only a retrograde one.
+
+The five best are ranked by a rule fixed before vetting: other passes kept, then independent windows, then S/N.
+
+| # | Dates (2010) | Windows (independent) | Peak S/N | Motion (px/frame; stars ≈ 1.46) | Other pass kept | What it is |
+|---|---|---|---|---|---|---|
+| 1339 | Jul 11–12 | 4 (3) | 13.1 | (0.18, 0.04) | 1: Apr 7, clutter | **reflection ghost of Venus** |
+| 4228 | May 28–29 | 4 (3) | 7.4 | (2.47, 0.36) | 1: Oct 11–12, clumpy residue | **readout smear from Mercury** |
+| 6080 | Sep 18–19 | 4 (3) | 6.7 | (−1.05, 0.16) | 1: Jun 28, readout smear from Saturn | extended clutter, Milky Way crossing |
+| 7239 | Apr 21–23 | 4 (3) | 6.1 | (0.88, 0.05) | 1: May 28–29, a bright-star residual | faint, at the noise level |
+| 3 (and 7) | Jul 12–26 | 26 (15) + 27 (14) | 12.1 | (0.28, 0.05) | 0 | **the same Venus ghost**, 14 days |
+
+![Year-2 best detections](results/figures/candidates/y2010/top5_stacks.png)
+
+Each row shows up to 8 half-day stacks along the detection's own track, in S/N units from −3 to +6. Each "other
+pass" row is the chain from another pass that the multi-pass test linked to the detection above it. Full panels
+per window and sub-window: `results/figures/candidates/y2010/real_c<id>_<chunk>.png`.
+
+![Planet tests](results/figures/candidates/y2010/planet_tests.png)
+
+### 1339, 3 and 7: a reflection ghost of Venus
+One object crossed the field from July 11 to July 26: first 1339, then 3 and 7, split where the chain had a gap.
+- It sits 4–19 px from Venus's position reflected through the image centre. For 14 days it follows that reflected
+  track (scatter under 5 px), moving opposite to Venus. Venus, at V −4, was just outside the search region.
+- The reflection centres fitted from the three tracks are (510, 510), (502, 509) and (515, 511) px, next to the
+  image centre (511.5, 511.5).
+- The stacks show a compact point, as a ghost would.
+- 1339's one linked pass (April 7) is clumpy residue from the Milky Way crossing.
+
+### 4228: readout smear from Mercury
+- Over its 1.25 days, its x position matches Mercury's to 0.6 px (scatter 0.8 px), 369 px along Mercury's
+  column. The stacks show a sharp vertical stripe.
+- 6878 follows the same column the next day, 63 px from Mercury. 222 and 352 follow Mars's column in July.
+- Its orbit fits are retrograde, as a sungrazing comet's would be. But no catalogued sungrazer comes within 570 px,
+  and the column match explains it.
+- Its linked pass (October 11–12) is clumpy residue moving 0.2 px/frame off the star rate.
+
+### 6080: extended clutter
+- It is a diffuse patch about 10 px wide, not a point source, flanked by dark bands where the background
+  subtraction overshoots.
+- On September 18–19 the field was crossing the Milky Way near the Galactic centre.
+- Its one linked pass (June 28) lies exactly on Saturn's CCD column (0.1 px), so it is readout smear from Saturn.
+  The link was chance.
+
+### 7239: a faint detection at the noise level
+- S/N 5–7 per window; it is barely visible in single stacks.
+- It falls a week after the field crossed the Milky Way near the Galactic anticentre. 235 and 267 came from the
+  same part of the sky at the same time of year in 2009.
+- Its one linked pass (May 28–29) is a bright compact source moving within 0.15 px/frame of the stars, so it is a
+  bright-star residual.
+
+Checks applied to all 50:
+- **Known asteroids, comets and sungrazers.** None is within 10 px of a detection except 872, which is 9.6 px from
+  asteroid 288 in one window. 288 is V 15.4, too faint to produce that detection, and 24 px away on average. The
+  median distance to the nearest known object is 47 px.
+  - The 173 SOHO/STEREO sungrazers with perihelion in 2009–10 were vetoed in the pipeline.
+  - The comet list had a gap: it missed periodic comets whose perihelion inside a season was not their latest, such
+    as 2P/Encke in August 2010. Those (34 comets for 2009–10, 18 for 2008–09) were added for vetting. None is near
+    any detection in either season.
+- **Planets.** The ghost and column tests above; 7 of the 50 fail them. In the 2008–09 season none does.
+- **Warm pixels.** All 50 move at 0.18 px/frame or more (median 0.77), so none is a stationary hot pixel.
+
 ## What limited the search
 
 1. **Depth of a single pass.** Nothing smaller than about 4 km was detected even once, at any orbit.
@@ -153,23 +260,31 @@ Every stack shows a sharp vertical stripe.
      all five real detections.
    - Near the occulter the inner corona and streamers dominate. In late March–May the field crosses the Milky
      Way and is crowded with stars.
-3. **Mercury and Venus.** The glare and ghosts of planets in or beside the field raise the noise:
-   - in HI-1A, Mercury in late December–early January;
-   - in HI-1B, Mercury and Venus in late January.
+3. **Planets.** The glare, ghosts and readout smear of planets in or beside the field raise the noise and make
+   false detections:
+   - in HI-1A, Mercury in late December–early January 2009;
+   - in HI-1B, Mercury and Venus in late January 2009;
+   - in HI-1A, Venus, Jupiter, Mars, Saturn and Mercury together from mid-June to July 2010. In 2009–10 the
+     known-object veto removed 41 % of all candidate peaks in the shuffled run, nearly all of them planet
+     residuals.
 
    They are masked identically in real data and fakes, so the detection rates include the loss.
 4. **The innermost orbits (a < 0.10 AU):** short, fast passes against the brightest background (89 % vs 94–100 %
    for D ≥ 6 km).
 5. **HI-1B is about 0.25 mag less sensitive than HI-1A** (measured on known asteroids in both cameras). Its fakes
    were injected with its own calibration. Its pointing also jitters more from frame to frame.
-6. **The shuffled-time test cannot reproduce artefacts that stay coherent in time order**, such as star residuals
-   or ghosts moving with a planet.
-   - This is why the real data gave 5 single-pass detections against 0–1 per season in the shuffles.
+6. **The shuffled-time test cannot reproduce artefacts that stay coherent in time order**, such as star residuals,
+   ghosts moving with a planet, or a planet's readout smear.
+   - This is why the real data gave 5 single-pass detections against 0–1 per season in the shuffles in 2008–09,
+     and 50 against 1 in 2009–10.
    - The multi-pass requirement removes them, but it costs efficiency: a real vulcanoid must be seen at least 4
      times.
-7. **One season.** Other years of HI-1 data (HI-1A from 2007 to today, HI-1B 2007–2014) would add independent
-   chances to catch a rare object. Each 80-day season costs about 12 h of computing here. They would not make the limit
-   deeper.
+7. **More years add chances, not depth.** The second year confirmed four large synthetic vulcanoids the first had
+   missed, but it did not move the threshold.
+   - HI-1A has data from 2007 to today and HI-1B from 2007 to 2014.
+   - Later years are shallower. HI-1A lost 0.17 mag of sensitivity between the two seasons here.
+   - A year also costs more than its length suggests. With 50 single-pass detections to cross-check, the
+     multi-pass test alone took about 30 hours on three machines.
 
 ## How the search works
 
@@ -178,8 +293,11 @@ Every stack shows a sharp vertical stripe.
 - Vulcanoids appear 4–13° from the Sun as seen from STEREO, so only the sunward half of each field was searched.
 - STEREO-A: 2008-12-10 to 2009-05-20, 162 days, about 5,800 frames (chunks A–F).
 - STEREO-B: 2008-12-10 to 2009-02-28, 80 days, about 2,900 frames (chunks SB1–SB3).
+- STEREO-A, second year: 2009-12-10 to 2010-12-08, 364 days, about 12,800 frames (chunks Y01–Y13). It was run
+  with the same pipeline and parameters. The threshold was fixed from its own shuffle before its real data were
+  searched. Its detections were linked only to each other, not to the first season's.
 
-This covers Steffl et al.'s season (2008-12-08 to 2009-03-01, both spacecraft) and doubles it for STEREO-A.
+The first season covers Steffl et al.'s (2008-12-08 to 2009-03-01, both spacecraft) and doubles it for STEREO-A.
 
 **1. Clean each frame.**
 1. **Stars.** For each 64-px tile, subtract the median of 7 frames taken 4–24 h earlier or later, warped onto this
@@ -220,7 +338,9 @@ removal. The whole pipeline was then run on them.
 - Diameters 0.5–20 km, log-uniform; a 0.07–0.21 AU; e ≤ 0.15; i ≤ 15°.
 - Albedo 0.05 and Mercury's phase curve.
 - Each is trailed over the 30 exposures of every image.
-- Each camera's own photometric zero point, measured on known asteroids.
+- Each camera's own photometric zero point, measured on known asteroids. For 2009–10 it was lowered by the
+  0.17 mag that HI-1A lost, measured on known asteroids on the same days as in 2008–09.
+- The same 1,200 orbits were used in both seasons.
 
 Half were flagged hidden at creation and only scored at the end.
 
@@ -242,6 +362,16 @@ STEREO-B, all moving at about 1.40 px/frame.
 The hidden fakes were scored only after this fix. Everything else was fixed before real candidates were seen; the
 order of events is in `NOTES.md`.
 
+**Second year.** The plan, the threshold rule and the scoring, including which number is the headline, were
+written down before any year-2 frame was processed. Nothing in the pipeline changed after year-2 detections were
+seen.
+- The multi-pass test took about 30 hours, not the 17.5 estimated, because the estimate timed the orbit fits on
+  all four cores of a machine. That is over the brief's 24-hour line, so it went ahead only with approval.
+- After the year-2 detections were seen, three vetting tests were added: planet ghosts, planet readout columns,
+  and periodic comets missing from the known-object list.
+  - They explain detections. They change no pass or fail: all 50 had already failed the multi-pass rule.
+  - The 2008–09 vetting was rerun with them and did not change.
+
 ## Prior art
 
 Before starting, this project searched arXiv and the web, including ADS-indexed pages, for a shift-and-stack vulcanoid search
@@ -252,8 +382,9 @@ in STEREO data, and found none. ADS full text could not be queried directly. The
 | What | Where |
 |---|---|
 | Log of what was tried and what failed | `NOTES.md` |
-| Detection rates and limit fits | `results/analysis/summary.json`, `results/figures/efficiency.png` |
-| Vetting of the five | `results/analysis/real_vet.json`, `real_sbident.json`, `results/figures/candidates/` |
-| Pipeline | `vulcan/` (library), `scripts/run_chunk.py` (prep and stacking per chunk), `scripts/analyse.py` (linking, orbit fits, stages 1–2), `scripts/summary.py`, `scripts/vet.py`, `scripts/cutouts.py` |
+| Detection rates and limit fits | `results/analysis/summary.json`, `results/figures/efficiency.png` (2008–09); `results/analysis/y2010/summary.json`, `results/figures/y2010/efficiency.png` (2009–10); `results/analysis/combined_2009_2010.json`, `results/figures/efficiency_combined_2009_2010.png` (headline) |
+| Vetting, 2008–09 | `results/analysis/real_vet.json`, `real_sbident.json`, `results/figures/candidates/` |
+| Vetting, 2009–10 | `results/analysis/y2010/real_vet.json` (all 50), `results/figures/candidates/y2010/`, `results/known/periodic_*.npz` |
+| Pipeline | `vulcan/` (library), `scripts/run_chunk.py` (prep and stacking per chunk), `scripts/analyse.py` (linking, orbit fits, stages 1–2), `scripts/summary.py`, `scripts/combine.py`, `scripts/vet.py`, `scripts/cutouts.py`, `scripts/periodic_comets.py`, `scripts/y2010_figures.py` |
 
 Raw and prepared frames are not in git; `vulcan/fetch.py` re-downloads them.
