@@ -43,6 +43,11 @@
    10009
   ],
   "planet_ghost": {
+   "column": {
+    "planet": "Mars",
+    "offset_px": 117.64568204381726,
+    "scatter_px": 5.9591978473624305
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 6.237577830568715,
@@ -113,6 +118,11 @@
    8109
   ],
   "planet_ghost": {
+   "column": {
+    "planet": "Mercury",
+    "offset_px": 0.6401884201518726,
+    "scatter_px": 0.7729705508425924
+   },
    "mirror": {
     "planet": "Mars",
     "offset_px": 484.1089813964603,
@@ -132,6 +142,7 @@
    "median_dist_px": 51.9214773258291
   },
   "fails": [
+   "on the CCD column of Mercury (-369 px away along it; column offset 0.6 px, scatter 0.8 px): readout smear",
    "not confirmed: reappears in 1 other passes (need 3)"
   ],
   "notes": [
@@ -183,6 +194,11 @@
    745
   ],
   "planet_ghost": {
+   "column": {
+    "planet": "Mercury",
+    "offset_px": 246.28695750556483,
+    "scatter_px": 57.050497213222464
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 731.66620256455,
@@ -250,6 +266,11 @@
    2088
   ],
   "planet_ghost": {
+   "column": {
+    "planet": "Mercury",
+    "offset_px": 535.2045018028523,
+    "scatter_px": 28.43326641216026
+   },
    "mirror": {
     "planet": "Mercury",
     "offset_px": 497.393592738027,
@@ -315,6 +336,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mars",
+    "offset_px": 154.352498793599,
+    "scatter_px": 18.877670929427047
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 4.070308198796343,
@@ -382,6 +408,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mars",
+    "offset_px": 220.62731495243744,
+    "scatter_px": 16.219247643223138
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 18.998801431820272,
@@ -448,6 +479,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 171.81971474224622,
+    "scatter_px": 21.396419517325562
+   },
    "mirror": {
     "planet": "Mars",
     "offset_px": 236.99518811021844,
@@ -513,6 +549,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 177.04930292169746,
+    "scatter_px": 21.15381333574195
+   },
    "mirror": {
     "planet": "Mars",
     "offset_px": 225.92069187188565,
@@ -578,6 +619,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mars",
+    "offset_px": 120.28120790606236,
+    "scatter_px": 2.594836932389758
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 277.148447146092,
@@ -645,6 +691,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 140.44114292751289,
+    "scatter_px": 22.305157687657807
+   },
    "mirror": {
     "planet": "Mars",
     "offset_px": 185.1388396179031,
@@ -713,6 +764,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 221.26980478205246,
+    "scatter_px": 57.5597251498048
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 226.38269995161096,
@@ -780,6 +836,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mercury",
+    "offset_px": 251.0019034597928,
+    "scatter_px": 49.90793433207974
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 195.48893499814207,
@@ -845,6 +906,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 1379.3924082827373,
+    "scatter_px": 81.27621425687984
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 1200.7449261759214,
@@ -914,6 +980,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mercury",
+    "offset_px": 260.31607358315637,
+    "scatter_px": 65.59987257281772
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 194.7874478454687,
@@ -979,6 +1050,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Jupiter",
+    "offset_px": 119.72025233604893,
+    "scatter_px": 49.189327130862544
+   },
    "mirror": {
     "planet": "Jupiter",
     "offset_px": 157.585108938925,
@@ -1044,6 +1120,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Jupiter",
+    "offset_px": 143.5290184387505,
+    "scatter_px": 61.79829776207848
+   },
    "mirror": {
     "planet": "Jupiter",
     "offset_px": 187.68665362637637,
@@ -1109,6 +1190,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mars",
+    "offset_px": 1.3836287458865886,
+    "scatter_px": 3.0447663847213087
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 205.7282930060524,
@@ -1128,6 +1214,7 @@
    "median_dist_px": 26.49530314877028
   },
   "fails": [
+   "on the CCD column of Mars (-88 px away along it; column offset 1.4 px, scatter 3.0 px): readout smear",
    "not confirmed: reappears in 0 other passes (need 3)"
   ],
   "notes": []
@@ -1174,6 +1261,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mars",
+    "offset_px": 209.6938139766514,
+    "scatter_px": 5.900165853780381
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 301.7311805927767,
@@ -1239,6 +1331,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mars",
+    "offset_px": 1.9464274935792598,
+    "scatter_px": 3.8711925633983384
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 190.21023937744908,
@@ -1258,6 +1355,7 @@
    "median_dist_px": 77.95259665519913
   },
   "fails": [
+   "on the CCD column of Mars (-86 px away along it; column offset 1.9 px, scatter 3.9 px): readout smear",
    "not confirmed: reappears in 0 other passes (need 3)"
   ],
   "notes": [
@@ -1306,6 +1404,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 237.20030861301456,
+    "scatter_px": 26.12133087816885
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 220.7746068987857,
@@ -1372,6 +1475,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 184.83093834768064,
+    "scatter_px": 23.549233284077925
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 221.18217332400187,
@@ -1437,6 +1545,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mercury",
+    "offset_px": 202.2124315594042,
+    "scatter_px": 47.228149560899055
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 219.15253177874177,
@@ -1502,6 +1615,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 1153.4343718942798,
+    "scatter_px": 47.0730423342513
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 779.128193712379,
@@ -1569,6 +1687,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 192.31049537265284,
+    "scatter_px": 26.65488757136744
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 233.91354602964304,
@@ -1634,6 +1757,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mars",
+    "offset_px": 117.12654116595009,
+    "scatter_px": 1.0467731362492096
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 294.73786161444104,
@@ -1701,6 +1829,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 135.7174958200993,
+    "scatter_px": 21.75814387614021
+   },
    "mirror": {
     "planet": "Mars",
     "offset_px": 194.64720039881763,
@@ -1767,6 +1900,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 47.61104574548068,
+    "scatter_px": 21.13503016971894
+   },
    "mirror": {
     "planet": "Saturn",
     "offset_px": 44.11632430567251,
@@ -1832,6 +1970,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mercury",
+    "offset_px": 176.65838155609723,
+    "scatter_px": 29.83499311140542
+   },
    "mirror": {
     "planet": "Mars",
     "offset_px": 420.57477120248996,
@@ -1897,6 +2040,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mars",
+    "offset_px": 22.542224570613598,
+    "scatter_px": 11.482978642960338
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 138.60928359859284,
@@ -1963,6 +2111,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 173.79582899406725,
+    "scatter_px": 21.389411221906716
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 222.99075549647537,
@@ -2028,6 +2181,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mars",
+    "offset_px": 86.13619480934858,
+    "scatter_px": 4.355127435065694
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 271.74866469507015,
@@ -2093,6 +2251,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mercury",
+    "offset_px": 703.7586306396361,
+    "scatter_px": 35.06848825702122
+   },
    "mirror": {
     "planet": "Mercury",
     "offset_px": 200.65225546991542,
@@ -2161,6 +2324,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 183.9085536390246,
+    "scatter_px": 12.470839139933487
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 211.86953094448953,
@@ -2226,6 +2394,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 395.7893239503786,
+    "scatter_px": 40.29500558958467
+   },
    "mirror": {
     "planet": "Mercury",
     "offset_px": 427.47100851287496,
@@ -2294,6 +2467,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 22.708657447178826,
+    "scatter_px": 9.45632292170551
+   },
    "mirror": {
     "planet": "Mars",
     "offset_px": 132.46793879978733,
@@ -2359,6 +2537,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mars",
+    "offset_px": 19.873210865077027,
+    "scatter_px": 15.540133195643483
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 187.67149072599136,
@@ -2426,6 +2609,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 151.05494351247773,
+    "scatter_px": 24.36414804119544
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 120.32266578676733,
@@ -2494,6 +2682,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 215.0320396626962,
+    "scatter_px": 18.954618665798623
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 216.91529094257496,
@@ -2559,6 +2752,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mercury",
+    "offset_px": 272.4086524326357,
+    "scatter_px": 44.47016995194925
+   },
    "mirror": {
     "planet": "Mercury",
     "offset_px": 368.5446198016972,
@@ -2627,6 +2825,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 1411.425901711957,
+    "scatter_px": 47.4667320191208
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 1651.1812873875338,
@@ -2692,6 +2895,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mercury",
+    "offset_px": 294.7422350305112,
+    "scatter_px": 33.39812517347111
+   },
    "mirror": {
     "planet": "Mercury",
     "offset_px": 303.8135769726455,
@@ -2759,6 +2967,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 1309.192846407972,
+    "scatter_px": 24.89556489152075
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 1633.267418563215,
@@ -2826,6 +3039,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 570.9038483381001,
+    "scatter_px": 21.17787553838073
+   },
    "mirror": {
     "planet": "Mercury",
     "offset_px": 597.404065653778,
@@ -2891,6 +3109,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mercury",
+    "offset_px": 1483.0150685011333,
+    "scatter_px": 33.052835584007454
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 895.9959826171358,
@@ -2958,6 +3181,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mercury",
+    "offset_px": 706.9581893798955,
+    "scatter_px": 29.05332277265254
+   },
    "mirror": {
     "planet": "Jupiter",
     "offset_px": 792.8723482953294,
@@ -3025,6 +3253,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 1545.4468158907227,
+    "scatter_px": 29.48370656584983
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 1747.773776333678,
@@ -3092,6 +3325,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Venus",
+    "offset_px": 1377.8006230191263,
+    "scatter_px": 24.257498675737455
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 2127.9797107914274,
@@ -3159,6 +3397,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mars",
+    "offset_px": 28.536208366302304,
+    "scatter_px": 8.724762825020568
+   },
    "mirror": {
     "planet": "Venus",
     "offset_px": 192.9789522786226,
@@ -3226,6 +3469,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mercury",
+    "offset_px": 0.3462682860370023,
+    "scatter_px": 0.4925919913498871
+   },
    "mirror": {
     "planet": "Mars",
     "offset_px": 410.0985848154725,
@@ -3245,6 +3493,7 @@
    "median_dist_px": 62.91867618869931
   },
   "fails": [
+   "on the CCD column of Mercury (-63 px away along it; column offset 0.3 px, scatter 0.5 px): readout smear",
    "not confirmed: reappears in 0 other passes (need 3)"
   ],
   "notes": [
@@ -3293,6 +3542,11 @@
   "confirmed": false,
   "other_pass_chains": [],
   "planet_ghost": {
+   "column": {
+    "planet": "Mercury",
+    "offset_px": 380.74012190507744,
+    "scatter_px": 75.73820769861356
+   },
    "mirror": {
     "planet": "Mercury",
     "offset_px": 457.7709190643219,

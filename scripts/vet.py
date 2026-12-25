@@ -54,17 +54,24 @@ GHOST_C = np.array([511.5, 511.5])   # HI-1 internal-reflection ghost: the plane
 
 
 def planet_ghost(pk, rows, kn, ctx):
-    """Tests against the bright planets (median V <= 3) over the chain's peaks: 'mirror' = offset from the planet's
-    point reflection through the image centre (a ghost sits on it), 'direct' = offset from the planet itself (an
-    artefact that moves with the planet keeps a fixed offset). Returns the best of each: (planet, |mean offset| px,
-    scatter px), or None."""
+    """Tests against the bright planets over the chain's peaks: 'column' (V <= 4) = x offset from the planet's CCD
+    column (HI has no shutter: bright objects smear along their column during readout); 'mirror' (V <= 3) = offset
+    from the planet's point reflection through the image centre (a ghost sits on it); 'direct' (V <= 3) = offset
+    from the planet itself (an artefact that moves with the planet keeps a fixed offset). Returns the best of each:
+    (planet, |mean offset| px, scatter px[, distance along the column])."""
     ts = pk.t0[rows]
     out = {}
     for name, kind, X, Y, V in kn.at(ts, ctx, pk.sc[rows[0]]):
         fin = np.isfinite(X)
-        if kind != "planet" or fin.sum() < 0.8 * len(X) or np.nanmedian(V) > 3:
+        if kind != "planet" or fin.sum() < 0.8 * len(X) or np.nanmedian(V) > 4:
             continue
         Q = np.stack([X, Y], -1)[fin]; P = pk.P[rows, 0][fin]
+        dx = P[:, 0] - Q[:, 0]                       # 'column': on the planet's CCD column (shutterless readout smear)
+        c = (name, float(abs(dx.mean())), float(dx.std()), float(np.median(Q[:, 1] - P[:, 1])))
+        if "column" not in out or c[1] < out["column"][1]:
+            out["column"] = c
+        if np.nanmedian(V) > 3:
+            continue
         for how, G in (("mirror", 2 * GHOST_C - Q), ("direct", Q)):
             off = P - G
             m, s = float(np.hypot(*off.mean(0))), float(np.hypot(*off.std(0)))
@@ -117,6 +124,10 @@ def main(mode, chunks, nbest):
         if nk and nk["dist_px"] < 10: fails.append(f"within {nk['dist_px']:.1f} px of known {nk['kind']} {nk['name']}")
         gh = planet_ghost(pk, rows, kn, ctx)
         span = float(np.hypot(*(pk.P[rows, 0].max(0) - pk.P[rows, 0].min(0))))
+        g = gh.get("column")
+        if g and g[1] < 3 and g[2] < 4:
+            fails.append(f"on the CCD column of {g[0]} ({g[3]:+.0f} px away along it; column offset "
+                         f"{g[1]:.1f} px, scatter {g[2]:.1f} px): readout smear")
         g = gh.get("mirror")
         if g and g[1] < 25 and g[2] < 8:
             fails.append(f"ghost of {g[0]}: {g[1]:.0f} px from its reflection through the image centre, "
@@ -151,7 +162,7 @@ def main(mode, chunks, nbest):
             stage1=an.stage1_ok(t, nthr), n_pass=r2.get("n_pass", 0), n_pass_loo=r2.get("n_pass_loo"),
             loo_offsets_px=r2.get("loo"), confirmed=bool(r2.get("confirmed", False)),
             other_pass_chains=(r2.get("final") or {}).get("kept", []),
-            planet_ghost={k: dict(planet=v[0], offset_px=v[1], scatter_px=v[2]) for k, v in gh.items()},
+            planet_ghost={k: dict(planet=v[0], offset_px=v[1], scatter_px=v[2]) for k, v in gh.items()},  # column: offset in x
             nearest_known=nk, fails=fails, notes=notes)
         out.append(rec)
         byid = {x["id"]: x for x in s1}

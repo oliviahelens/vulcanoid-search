@@ -764,3 +764,20 @@ were added to `vet.py`. Both are for explaining candidates only; no veto or thre
 - **Images.** Cutouts for the five best (1339, 4228, 6080, 7239, 3, and the other-pass chains that 1339, 4228,
   6080 and 7239 linked to) are made on the machine that holds each chunk's prepared frames: Y05 here, Y07/Y08 on
   B, Y11 on C. `vet.py` now passes each peak's S/N to `cutouts.py`, which fixes the "S/N 0.0" labels.
+- **Planet columns.** HI has no shutter, so a bright object smears along its CCD column during readout. A third
+  test compares the track's x with the planet's x (planets with V ≤ 4).
+  - 4228 runs along Mercury's column (mean |dx| 0.6 px, scatter 0.8 px, 369 px from Mercury). That explains it
+    better than a sungrazer; its stacks show a sharp vertical stripe.
+  - 6878 also follows Mercury's column (0.3 ± 0.5 px); 222 and 352 follow Mars's (1.4 ± 3.0, 1.9 ± 3.9 px).
+  - Rule: |mean dx| < 3 px and scatter < 4 px. The base season has none.
+  - In all, 7 of the 50 year-2 detections are tied to a planet: the Venus ghost (1339, 3, 7) and planet columns
+    (4228, 6878, 222, 352). Three more (208, 259, 352) keep a fixed offset from Mars.
+- **Correction.** The entry above said the June–July 2010 detections fall in "the Milky Way crossing". That is
+  wrong.
+  - The HI-1A field's galactic latitude, from STEREO-A's position (Sun direction plus 4–24° east): +46 to +60° from
+    June 1 to July 25, 2010.
+  - The field crosses the Milky Way around April 1–15 (anticentre; base season the same) and mid-September 2010
+    (centre).
+  - So the June–July excess (31 of 50 between Jun 16 and Jul 31) coincides with Venus, Mars, Jupiter, Saturn and
+    Mercury in or beside the field, not with star crowding. 7239 (Apr 21–23) and 6080 (Sep 18–19) do fall in or
+    just after the crossings.
