@@ -716,3 +716,51 @@ preprocessed or stacked.
     Committed as real_stage2_part0of3.pkl.gz. Helper for part-1 anchor 2189 started here at 00:52.
   - Part 2 finished on C at 01:00 UTC: "real: anchors 17, tested pairs 218911, accepted 24, confirmed 0 [5732 s]"
     (C's last run). Pulled from C (4735bb0). C then started part-1 anchor 6878.
+  - Part 1 finished from its pieces: helper 2189 here (02:54 UTC, 22,849 pairs, 0 accepted), 3570 on B (21,394, 0),
+    6878 on C (03:20 UTC, 24,141, 2 accepted). All 16 part-1 caches were copied here and checked (`rec` set, fit
+    count = pair count), and part 1 was assembled from cache: "real: anchors 16, tested pairs 218383, accepted 5,
+    confirmed 0".
+- **Year-2 real stage 2 result: `merge2 real 3` → 50 anchors, 656,325 pairs tested, 40 accepted pairwise,
+  0 confirmed.** No anchor reaches 3 geometric passes in the joint fit, so none goes to the LOO test.
+
+## 2026-12-25 — Vetting the year-2 detections
+
+`vet.py real Y01,…,Y13` covers all 50 stage-1 detections. All fail the brief's rule (≥ 3 other passes). Two checks
+were added to `vet.py`. Both are for explaining candidates only; no veto or threshold changed.
+- **Planet ghosts.** In June–July 2010 the HI-1A field held Venus (V −4.0), Jupiter (−2.9), Mercury (to −1.5),
+  Mars (1.5) and Saturn (0.9) at once. The test: for each planet with median V ≤ 3, measure the track's offset
+  from the planet's point reflection through the image centre (511.5, 511.5) and from the planet itself, as a
+  mean and a scatter over the track's peaks.
+  - **1339, 3 and 7 are a Venus ghost.** They sit 6, 4 and 19 px from the reflected Venus, with scatter 3.4, 4.9
+    and 3.7 px. The reflection centres fitted from the tracks are (515, 511), (510, 510) and (502, 509).
+  - 3 and 7 are one crossing of 2010-07-12 → 07-26, split at a gap; it is the strongest year-2 detection (n_ind 15
+    and 14).
+  - The ghost moves opposite to Venus at Venus's speed (Venus −0.30 px/frame in x, the track +0.28). Ghost
+    criterion: offset < 25 px and scatter < 8 px. Only these three meet it.
+  - Three more (208, 259, 1691; July) keep a fixed offset of about 170 px from Mars, with scatter < 5 px, while
+    moving. They are noted as likely Mars artefacts but not failed on it.
+  - Base season: no detection meets either test. 2081's Venus ghost there is a different, arc-shaped reflection,
+    found in the raw frames.
+- **Periodic comets missing from the known tables.** `known_objects.py` selects comets by SBDB's `tp`. For a
+  periodic comet, `tp` is the perihelion of the current (2020s) orbit, so earlier apparitions inside a season were
+  not picked up: 2P/Encke (perihelion 2010-08-06), 141P, 169P, P/1999 J6 (SOHO), 210P/Christensen (2009-01), 67P,
+  and others.
+  - `scripts/periodic_comets.py` lists them (q < 1.3 AU, P < 30 yr, a perihelion within 120 d of the span) and
+    fetches Horizons positions for that apparition (`CAP<year`) from STEREO-A/-B. That gives 34 comets for 2010 and
+    18 for 2009 (`results/known/periodic_*.npz`).
+  - `vet.py` adds them to its nearest-known check only. The stage-1 vetoes are left as pre-registered: a missed
+    comet can only add peaks, not remove fakes.
+  - Encke was ≥ 1,900 px outside the field until late August 2010, and then at V 16–17. No candidate is within
+    10 px of any of these comets. The nearest is 384P at 25 px from 4228, but at V 24.7, far too faint.
+  - The base-season vet is unchanged with these added.
+- **Sungrazers.** 4228 (2010-05-28/29) moves toward the Sun at 2.5 px/frame. Its orbit fits are retrograde
+  (vulcanoid range i = 160°; free fit q = 0.035 AU, i = 140°, close to the Kreutz i ≈ 144°). Kreutz comets
+  C/2010 K9–K12 reached perihelion May 28 – Jun 1 (SOHO C2), but none of the 173 sungrazer orbits comes within
+  570 px of it.
+  - As a test, every year-2 sungrazer orbit was refitted with its perihelion time free. The best is 60 px rms off,
+    so 4228 is sungrazer-like but not identified.
+  - 6080 and 7239 match no sungrazer either: 534 px and 480 px to the nearest, and family templates are 135–310 px
+    rms off.
+- **Images.** Cutouts for the five best (1339, 4228, 6080, 7239, 3, and the other-pass chains that 1339, 4228,
+  6080 and 7239 linked to) are made on the machine that holds each chunk's prepared frames: Y05 here, Y07/Y08 on
+  B, Y11 on C. `vet.py` now passes each peak's S/N to `cutouts.py`, which fixes the "S/N 0.0" labels.
